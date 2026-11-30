@@ -479,6 +479,8 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:telegram.manage')->name('telegram-kasko.bots.update');
     Route::post('/telegram-kasko/bots/{channel}/test', [TelegramKaskoNotificationController::class, 'testChannel'])
         ->middleware(['permission:telegram.manage', 'throttle:6,1'])->name('telegram-kasko.bots.test');
+    Route::post('/telegram-kasko/run-now', [TelegramKaskoNotificationController::class, 'runNow'])
+        ->middleware(['permission:telegram.manage', 'throttle:6,1'])->name('telegram-kasko.run-now');
 
     /*
     |--------------------------------------------------------------------------

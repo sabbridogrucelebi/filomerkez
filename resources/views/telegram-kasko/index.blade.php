@@ -189,6 +189,71 @@
             </section>
         @endif
     </section>
+
+    <details class="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-3 text-base font-black text-slate-900">
+            <span>🔍 Sistem Teşhis &amp; Manuel Kontrol</span>
+            <span class="rounded-full px-3 py-1 text-xs font-bold {{ ($diagnostic['cron_active'] ?? false) ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
+                {{ ($diagnostic['cron_active'] ?? false) ? 'Zamanlayıcı Aktif' : 'Zamanlayıcı Kaydı Yok / Eski' }}
+            </span>
+        </summary>
+        <div class="mt-5 space-y-4 border-t border-slate-200 pt-5 text-sm text-slate-700">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p><b>Sunucu Saati (TR):</b> {{ $diagnostic['now'] ?? '-' }}</p>
+                    <p><b>Zamanlayıcı Notu:</b> {{ $scheduler_note }}</p>
+                    <p><b>Aktif Araç Sayısı:</b> {{ $diagnostic['active_vehicles'] ?? 0 }}</p>
+                </div>
+                <form method="POST" action="{{ route('telegram-kasko.run-now') }}">
+                    @csrf
+                    <button type="submit" class="inline-flex min-h-[2.75rem] items-center justify-center rounded-xl bg-sky-700 px-4 py-2 text-sm font-extrabold text-white hover:bg-sky-800">
+                        ⚡ Şimdi Kontrol Et &amp; Gönder
+                    </button>
+                </form>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500">
+                            <th class="py-2 pr-3">Kanal</th>
+                            <th class="py-2 pr-3">Durum</th>
+                            <th class="py-2 pr-3">Kayıtlı Tarih</th>
+                            <th class="py-2 pr-3">Yaklaşan</th>
+                            <th class="py-2 pr-3">Süresi Geçen</th>
+                            <th class="py-2">Son Otomatik Kontrol</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach($cards as $key => $item)
+                            @php($stat = $diagnostic['channels'][$key] ?? null)
+                            @php($chk = $automatic_checks[$key] ?? null)
+                            <tr>
+                                <td class="py-2 pr-3 font-bold text-slate-900">{{ $item['icon'] }} {{ $item['label'] }}</td>
+                                <td class="py-2 pr-3">{{ $item['is_enabled'] ? 'Etkin' : 'Kapalı' }}</td>
+                                <td class="py-2 pr-3">{{ $stat ? $stat['with_date'] : '-' }}</td>
+                                <td class="py-2 pr-3">{{ $stat ? $stat['upcoming'] : '-' }}</td>
+                                <td class="py-2 pr-3">
+                                    {{ $stat ? $stat['overdue'] : '-' }}
+                                    @if(($stat['card_only_kasko'] ?? 0) > 0)
+                                        <span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-900">
+                                            {{ $stat['card_only_kasko'] }} araçta dosya yüklenmemiş
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="py-2">
+                                    @if($chk)
+                                        {{ $chk['checked_at'] ?? '-' }} · {{ $chk['state'] ?? '-' }} ({{ $chk['summary'] ?? '-' }})
+                                    @else
+                                        Kayıt yok
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </details>
 </div>
 <script>
     (() => {

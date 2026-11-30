@@ -21,13 +21,14 @@ use Throwable;
 
 class TelegramKaskoNotificationService
 {
-    public function sendScheduledNotifications(bool $scheduled = false): int
+    public function sendScheduledNotifications(bool $scheduled = false, ?int $companyId = null): int
     {
         $sentCount = 0;
         $today = now(TelegramAlertSchedule::TIMEZONE)->startOfDay();
 
         TelegramKaskoNotificationSetting::query()
             ->where('is_enabled', true)
+            ->when($companyId !== null, fn ($q) => $q->where('company_id', $companyId))
             ->get()
             ->each(function (TelegramKaskoNotificationSetting $setting) use ($today, $scheduled, &$sentCount) {
                 $sentCount += TelegramScheduledCheck::run($setting, $scheduled,

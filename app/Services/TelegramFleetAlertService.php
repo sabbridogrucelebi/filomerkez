@@ -21,7 +21,7 @@ class TelegramFleetAlertService
     {
     }
 
-    public function sendScheduledNotifications(bool $scheduled = false): int
+    public function sendScheduledNotifications(bool $scheduled = false, ?int $companyId = null): int
     {
         if (!$this->settings->available()) {
             return 0;
@@ -29,12 +29,15 @@ class TelegramFleetAlertService
 
         $today = now(TelegramAlertSchedule::TIMEZONE)->startOfDay();
         $sent = 0;
-        TelegramAlertBot::with('company')->where('is_enabled', true)->eachById(function (TelegramAlertBot $bot) use ($today, $scheduled, &$sent) {
-            if (isset(TelegramAlertBot::CHANNELS[$bot->channel])) {
-                $sent += TelegramScheduledCheck::run($bot, $scheduled,
-                    fn (TelegramScheduledCheck $check) => $this->sendForBot($bot, $today, $check));
-            }
-        });
+        TelegramAlertBot::with('company')
+            ->where('is_enabled', true)
+            ->when($companyId !== null, fn ($q) => $q->where('company_id', $companyId))
+            ->eachById(function (TelegramAlertBot $bot) use ($today, $scheduled, &$sent) {
+                if (isset(TelegramAlertBot::CHANNELS[$bot->channel])) {
+                    $sent += TelegramScheduledCheck::run($bot, $scheduled,
+                        fn (TelegramScheduledCheck $check) => $this->sendForBot($bot, $today, $check));
+                }
+            });
 
         return $sent;
     }

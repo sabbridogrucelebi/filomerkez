@@ -3,18 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\TelegramRateLimited;
+use App\Models\Fleet\Vehicle;
 use App\Models\TelegramKaskoNotificationSetting;
 use App\Models\TelegramKaskoNotificationLog;
 use App\Services\TelegramAlertBotSettings;
 use App\Services\TelegramAlertSchedule;
 use App\Services\TelegramFleetAlertService;
 use App\Services\TelegramDateChatService;
+use App\Services\TelegramPolicyAlerts;
 use App\Services\TelegramSendCooldown;
 use App\Services\TelegramKaskoNotificationService;
 use App\Services\TelegramKaskoChatService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Throwable;
@@ -69,6 +72,7 @@ class TelegramKaskoNotificationController extends Controller
             'kaskoRetryAfter' => TelegramSendCooldown::remaining($setting->bot_token),
             'selectedChannel' => $selected,
             'kaskoLastSent' => TelegramKaskoNotificationLog::where('company_id', $company->id)->max('sent_at'),
+            'diagnostic' => $this->buildDiagnostic($company->id, $dashboard, $setting),
         ] + $dashboard);
     }
 
@@ -188,6 +192,75 @@ class TelegramKaskoNotificationController extends Controller
             0 => 'Seçili gün aralığında süresi dolacak İMM poliçesi bulunamadı.',
             default => "İMM kontrolü tamamlandı. {$vehicleCount} araç Telegram’a bildirildi.",
         });
+    }
+
+    public function runNow(TelegramKaskoNotificationService $kasko, TelegramFleetAlertService $fleet): RedirectResponse
+    {
+        $company = $this->company();
+        try {
+            $kaskoSent = $kasko->sendScheduledNotifications(false, $company->id);
+            $fleetSent = $fleet->sendScheduledNotifications(false, $company->id);
+            $total = $kaskoSent + $fleetSent;
+
+            return back()->with('success', $total > 0
+                ? "Manuel kontrol tamamlandı: {$total} Telegram mesajı gönderildi (Kasko: {$kaskoSent}, Diğer: {$fleetSent})."
+                : 'Manuel kontrol tamamlandı: Gönderilecek yeni uyarı bulunmadı (daha önce gönderilmiş veya eşik dışında olabilir).');
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return back()->with('error', 'Manuel kontrol sırasında hata oluştu: ' . $exception->getMessage());
+        }
+    }
+
+    private function buildDiagnostic(int $companyId, array $dashboard, TelegramKaskoNotificationSetting $setting): array
+    {
+        $today = now(TelegramAlertSchedule::TIMEZONE)->startOfDay();
+        $lastTick = Cache::get('telegram:scheduler:last-tick');
+        $activeVehicles = Vehicle::where('company_id', $companyId)->where('is_active', true)->count();
+
+        $channels = [];
+        $kaskoDays = TelegramAlertSchedule::days($setting->reminder_days ?? TelegramAlertSchedule::DEFAULT_DAYS);
+        $dateChannels = ['kasko' => $kaskoDays];
+        foreach ($dashboard['channels'] as $key => $meta) {
+            if (($meta['kind'] ?? null) === 'date') {
+                $dateChannels[$key] = TelegramAlertSchedule::days($meta['reminder_days'] ?? TelegramAlertSchedule::DEFAULT_DAYS);
+            }
+        }
+
+        foreach ($dateChannels as $channel => $days) {
+            $maxWindow = max($days ?: TelegramAlertSchedule::DEFAULT_DAYS);
+            $records = TelegramPolicyAlerts::records($companyId, $channel, $today);
+            $upcoming = $records->filter(fn (array $r) => $r['days'] !== null && $r['days'] >= 0 && $r['days'] <= $maxWindow)->count();
+            $overdue = $records->filter(fn (array $r) => $r['days'] !== null && $r['days'] < 0)->count();
+            $withDate = $records->filter(fn (array $r) => $r['days'] !== null)->count();
+
+            $cardOnlyKasko = 0;
+            if ($channel === 'kasko') {
+                $cardOnlyKasko = $records->filter(function (array $r) use ($today, $maxWindow) {
+                    if ($r['end'] !== null || !$r['vehicle']->kasko_end_date) {
+                        return false;
+                    }
+                    $d = TelegramPolicyAlerts::daysUntil($today, \Carbon\Carbon::parse($r['vehicle']->kasko_end_date));
+
+                    return $d <= $maxWindow;
+                })->count();
+            }
+
+            $channels[$channel] = [
+                'with_date' => $withDate,
+                'upcoming' => $upcoming,
+                'overdue' => $overdue,
+                'max_window' => $maxWindow,
+                'card_only_kasko' => $cardOnlyKasko,
+            ];
+        }
+
+        return [
+            'now' => now(TelegramAlertSchedule::TIMEZONE)->format('d.m.Y H:i:s'),
+            'cron_active' => $lastTick && (now()->timestamp - $lastTick) <= 300,
+            'active_vehicles' => $activeVehicles,
+            'channels' => $channels,
+        ];
     }
 
     private function company()
