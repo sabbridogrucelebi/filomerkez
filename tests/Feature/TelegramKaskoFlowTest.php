@@ -351,11 +351,14 @@ class TelegramKaskoFlowTest extends TestCase
 
     public function test_telegram_sends_at_0750_in_turkey(): void
     {
-        $events = collect(app(Schedule::class)->events())->filter(fn ($event) => str_contains($event->command ?? '', 'telegram:kasko-alerts')
-            || str_contains($event->command ?? '', 'telegram:fleet-alerts'));
+        $events = collect(app(Schedule::class)->events())->filter(function ($event) {
+            $name = $event->command ?? $event->description ?? '';
+
+            return str_contains($name, 'telegram:kasko-alerts') || str_contains($name, 'telegram:fleet-alerts');
+        });
         $this->assertCount(2, $events);
         foreach ($events as $event) {
-            $this->assertStringContainsString('--scheduled', $event->command);
+            $this->assertStringContainsString('--scheduled', $event->command ?? $event->description ?? '');
             $this->assertSame('Europe/Istanbul', $event->timezone);
             foreach (['07:45' => false, '07:50' => true, '08:05' => true, '10:11' => false, '23:55' => true, '00:00' => false] as $time => $expected) {
                 $this->travelTo(\Carbon\Carbon::parse("2026-11-26 {$time}", 'Europe/Istanbul'));

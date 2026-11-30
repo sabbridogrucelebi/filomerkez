@@ -16,7 +16,9 @@ Schedule::command('reports:calculate-daily')->dailyAt('04:00');
 Schedule::call(fn () => \Illuminate\Support\Facades\Cache::put('telegram:scheduler:last-tick', now()->timestamp, 86400))
     ->name('telegram:scheduler-heartbeat')->everyMinute();
 foreach (['telegram:kasko-alerts', 'telegram:fleet-alerts'] as $command) {
-    Schedule::command($command, ['--scheduled'])->everyFiveMinutes()
+    Schedule::call(fn () => Artisan::call($command, ['--scheduled' => true]))
+        ->name("{$command} --scheduled")
+        ->everyFiveMinutes()
         ->timezone(\App\Services\TelegramAlertSchedule::TIMEZONE)
         ->when(fn () => now(\App\Services\TelegramAlertSchedule::TIMEZONE)->format('H:i') >= \App\Services\TelegramAlertSchedule::TIME)
         ->withoutOverlapping(60);

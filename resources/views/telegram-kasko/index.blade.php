@@ -206,7 +206,7 @@
                 </div>
                 <form method="POST" action="{{ route('telegram-kasko.run-now') }}">
                     @csrf
-                    <button type="submit" class="inline-flex min-h-[2.75rem] items-center justify-center rounded-xl bg-sky-700 px-4 py-2 text-sm font-extrabold text-white hover:bg-sky-800">
+                    <button type="submit" style="display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0.6rem 1.15rem;border-radius:0.75rem;background:#075ea8;color:#ffffff;border:1px solid #075ea8;font-size:0.875rem;font-weight:800;cursor:pointer;">
                         ⚡ Şimdi Kontrol Et &amp; Gönder
                     </button>
                 </form>
