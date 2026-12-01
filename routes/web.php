@@ -578,6 +578,10 @@ Route::middleware('auth')->group(function () {
     | DRIVER EXTRA
     |--------------------------------------------------------------------------
     */
+    Route::get('/drivers/export/excel', \App\Http\Controllers\PersonnelExportController::class)
+        ->middleware('permission:drivers.view')
+        ->name('drivers.export.excel');
+
     Route::get('/drivers/import/template', [DriverController::class, 'downloadTemplate'])
         ->middleware('permission:drivers.create')
         ->name('drivers.import.template');

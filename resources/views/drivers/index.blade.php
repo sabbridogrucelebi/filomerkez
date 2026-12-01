@@ -105,8 +105,8 @@
                 <h3 class="text-2xl font-black text-slate-900">Personel Keşfet</h3>
                 <p class="text-sm font-medium text-slate-500">Gelişmiş filtreleme ile istediğiniz personele anında ulaşın.</p>
             </div>
-            @if($user->hasPermission('drivers.create'))
-            <div class="flex items-center gap-3 w-full xl:w-auto">
+            <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto">
+                @if($user->hasPermission('drivers.create'))
                 <form action="{{ route('drivers.toggle-invite-link') }}" method="POST" class="inline">
                     @csrf
                     <button type="submit" 
@@ -121,7 +121,16 @@
                         @endif
                     </button>
                 </form>
+                @endif
 
+                @if($user->hasPermission('drivers.view'))
+                <a href="{{ route('drivers.export.excel') }}" aria-label="Personel listesini Excel olarak indir" title="Personel listesini Excel olarak indir"
+                   class="inline-flex items-center justify-center p-3 rounded-2xl border border-emerald-100 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors">
+                    <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+                </a>
+                @endif
+
+                @if($user->hasPermission('drivers.create'))
                 @if(auth()->user()->company->is_driver_invite_active)
                 <button type="button" 
                         onclick="copyToClipboard('{{ route('invite.driver.show', \Illuminate\Support\Facades\Crypt::encryptString(auth()->user()->company_id)) }}', this)" 
@@ -139,8 +148,8 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                     YENİ PERSONEL EKLE
                 </a>
+                @endif
             </div>
-            @endif
         </div>
 
         <form method="GET" action="{{ route('drivers.index') }}" class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">

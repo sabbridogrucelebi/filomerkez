@@ -78,6 +78,8 @@ Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\CheckCompa
     Route::get('/dashboard', [\App\Http\Controllers\Api\V1\DashboardApiController::class, 'index']);
     Route::get('/personnel', [\App\Http\Controllers\Api\V1\PersonnelApiController::class, 'index']);
     Route::get('/personnel/options', [\App\Http\Controllers\Api\V1\PersonnelApiController::class, 'options']);
+    Route::get('/personnel/export/excel', \App\Http\Controllers\PersonnelExportController::class)
+        ->middleware('permission:drivers.view');
     Route::post('/personnel', [\App\Http\Controllers\Api\V1\PersonnelApiController::class, 'store']);
     Route::get('/personnel/{id}', [\App\Http\Controllers\Api\V1\PersonnelApiController::class, 'show']);
     Route::put('/personnel/{id}', [\App\Http\Controllers\Api\V1\PersonnelApiController::class, 'update']);

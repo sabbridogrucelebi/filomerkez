@@ -9,6 +9,7 @@ import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import dayjs from 'dayjs';
 import api from '../api/axios';
+import { downloadPersonnelExcel } from '../api/downloadPersonnelExcel';
 import { emoji } from '../emoji';
 import { AuthContext } from '../context/AuthContext';
 
@@ -100,6 +101,7 @@ export default function PersonnelScreen({ navigation }) {
     
     const [personnel, setPersonnel] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [exporting, setExporting] = useState(false);
     const [vehicles, setVehicles] = useState([]);
     
     // KPIs
@@ -143,6 +145,21 @@ export default function PersonnelScreen({ navigation }) {
         loop2.start();
         return () => { loop.stop(); loop2.stop(); };
     }, []);
+
+    const exportPersonnel = async () => {
+        if (exporting) return;
+        setExporting(true);
+        try {
+            const filename = await downloadPersonnelExcel();
+            if (filename) Alert.alert('Excel kaydedildi', filename);
+        } catch (error) {
+            if (!/CANCEL/i.test(error.code || '') && !/cancelled|canceled/i.test(error.message || '')) {
+                Alert.alert('İndirme hatası', 'Personel listesi kaydedilemedi. Lütfen tekrar deneyin.');
+            }
+        } finally {
+            setExporting(false);
+        }
+    };
 
     const fetchData = async (hideLoader = false) => {
         if (!hideLoader) setLoading(true);
@@ -346,6 +363,13 @@ export default function PersonnelScreen({ navigation }) {
                         <Text style={s.headerTitle}>Personeller</Text>
                         <Text style={s.headerSub}>Ekibinizi ve sürücülerinizi yönetin</Text>
                     </View>
+                    {hasPermission('drivers.view') && (
+                        <TouchableOpacity style={[s.searchIconBtn, { marginRight: 8 }]} onPress={exportPersonnel}
+                            disabled={exporting} accessibilityRole="button" accessibilityLabel="Personel listesini Excel olarak indir"
+                            accessibilityState={{ disabled: exporting, busy: exporting }}>
+                            {exporting ? <ActivityIndicator size="small" color="#6EE7B7" /> : <Icon name="download-outline" size={24} color="#6EE7B7" />}
+                        </TouchableOpacity>
+                    )}
                     <TouchableOpacity style={s.searchIconBtn} onPress={() => setShowSearch(true)}>
                         <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFillObject} />
                         <Icon name="magnify" size={24} color="#FFF" />
