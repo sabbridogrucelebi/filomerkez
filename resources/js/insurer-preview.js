@@ -1,15 +1,15 @@
-import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 
 let controller;
 let task;
-let imageUrl;
+let fileUrl;
 
 function close() {
     controller?.abort();
     task?.destroy().catch(() => {});
     task = null;
-    if (imageUrl) URL.revokeObjectURL(imageUrl);
-    imageUrl = null;
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    fileUrl = null;
     document.getElementById('m-preview').replaceChildren();
 }
 
@@ -23,26 +23,37 @@ async function open(url) {
     pages.textContent = 'Belge yükleniyor…';
     preview.append(pages);
 
-    const showError = () => {
-        if (!request.signal.aborted) pages.textContent = 'Belge önizlemesi açılamadı.';
+    const showError = (message = 'Belge önizlemesi açılamadı. Dosyayı İndir ile açmayı deneyin.') => {
+        if (!request.signal.aborted) pages.textContent = message;
     };
+    let pdfBlob;
     try {
         const response = await fetch(url, { signal: request.signal, headers: { Accept: 'application/json' } });
-        if (!response.ok) throw new Error('File unavailable');
+        if (!response.ok) {
+            const messages = {
+                401: 'Oturumunuz sona erdi. Tekrar giriş yapın.',
+                403: 'Bu belgeye erişim izniniz yok.',
+                404: 'Belge dosyası bulunamadı.',
+                415: 'Bu dosya biçimi önizlenemiyor. PDF veya fotoğraf olarak yüklenmesi gerekiyor.',
+            };
+            return showError(messages[response.status]);
+        }
         const type = response.headers.get('content-type') || '';
         if (type.startsWith('image/')) {
             const blob = await response.blob();
             if (request.signal.aborted) return;
-            imageUrl = URL.createObjectURL(blob);
+            fileUrl = URL.createObjectURL(blob);
             const image = new Image();
-            image.src = imageUrl;
             image.alt = 'Belge önizleme';
             image.style.maxWidth = '100%';
+            image.onerror = () => showError();
+            image.src = fileUrl;
             pages.replaceChildren(image);
             return;
         }
-        if (!type.includes('application/pdf')) throw new Error('Unsupported file');
-        const data = await response.arrayBuffer();
+        if (!type.includes('application/pdf')) return showError();
+        pdfBlob = await response.blob();
+        const data = await pdfBlob.arrayBuffer();
         const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
         if (request.signal.aborted) return;
         pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -71,10 +82,20 @@ async function open(url) {
             number += 1;
             if (number <= pdf.numPages) pages.append(next);
         };
-        next.onclick = () => render().catch(showError);
+        next.onclick = () => render().catch(() => showError());
         await render();
     } catch {
-        showError();
+        if (request.signal.aborted) return;
+        if (pdfBlob && navigator.pdfViewerEnabled) {
+            fileUrl = URL.createObjectURL(pdfBlob);
+            const frame = document.createElement('iframe');
+            frame.title = 'PDF önizleme';
+            frame.src = fileUrl;
+            frame.style.cssText = 'display:block;width:100%;height:70vh;border:0;';
+            pages.replaceChildren(frame);
+        } else {
+            showError();
+        }
     }
 }
 

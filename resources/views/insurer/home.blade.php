@@ -22,6 +22,12 @@
         'month' => ['8–30 gün kaldı', 'month'],
         'missing' => ['Belgesi eksik', 'missing'],
     ];
+    $documentColors = [
+        'Ruhsat' => 'registration',
+        'Trafik sigortası' => 'traffic',
+        'Kasko' => 'kasko',
+        'İMM poliçesi' => 'imm',
+    ];
 @endphp
 
 <div class="app-shell">
@@ -206,7 +212,7 @@
                                     $dashOffset = round(113 - (113 * $pct / 100), 1);
                                     $ringLabel = $isRuhsat ? ($firstFile ? '✓' : '!') : ($card['days'] === null ? '—' : ($card['days'] < 0 ? '!' : $card['days']));
                                 @endphp
-                                <div class="doc-tile">
+                                <div class="doc-tile doc-{{ $documentColors[$card['label']] }}">
                                     <div class="doc-top">
                                         <div class="ring-wrap" aria-hidden="true">
                                             <svg viewBox="0 0 42 42">
@@ -272,7 +278,7 @@
                                 </td>
                                 @foreach($vehicle['cards'] as $card)
                                     @php $f = collect($card['files'])->firstWhere('has_file', true); @endphp
-                                    <td>
+                                    <td class="doc-{{ $documentColors[$card['label']] }} doc-table-cell">
                                         <div style="font-weight:700;">{{ $card['status'] }}</div>
                                         @if($card['end'])<div style="color:var(--muted);font-size:11px;">{{ $card['end'] }}</div>@endif
                                         @if($f)

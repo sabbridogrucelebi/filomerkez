@@ -5,12 +5,12 @@
     "src": "node_modules/pdfjs-dist/legacy/build/pdf.mjs",
     "isDynamicEntry": true
   },
-  "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs": {
-    "file": "assets/pdf.worker-BFJULut3.mjs",
-    "src": "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"
+  "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs": {
+    "file": "assets/pdf.worker-B5Yc7dP4.js",
+    "src": "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BPDDWVDA.css",
+    "file": "assets/app-h0YVj8AH.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -21,7 +21,7 @@
     "isEntry": true
   },
   "resources/js/insurer-preview.js": {
-    "file": "assets/insurer-preview-3frD82Gx.js",
+    "file": "assets/insurer-preview-C2zNhIbr.js",
     "name": "insurer-preview",
     "src": "resources/js/insurer-preview.js",
     "isEntry": true,
@@ -29,7 +29,7 @@
       "node_modules/pdfjs-dist/legacy/build/pdf.mjs"
     ],
     "assets": [
-      "assets/pdf.worker-BFJULut3.mjs"
+      "assets/pdf.worker-B5Yc7dP4.js"
     ]
   }
 }

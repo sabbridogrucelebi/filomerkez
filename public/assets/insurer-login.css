@@ -1,0 +1,179 @@
+.insurer-login {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    background: radial-gradient(ellipse at 18% 15%, #e2e8fc, transparent 54%), var(--canvas);
+}
+
+.login-shell {
+    align-self: center;
+    width: min(100% - 48px, 1136px);
+    margin: 0 auto;
+    padding: 28px 0;
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 17px;
+}
+
+.login-brand .sb-logo { background: var(--dark); color: var(--brand-fill); }
+.login-brand .sb-sub { color: var(--muted); }
+
+.login-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--paper);
+    box-shadow: 0 20px 58px rgb(16 38 44 / 10%);
+}
+
+.login-scene {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: center;
+    min-width: 0;
+    padding: clamp(25px, 4vw, 53px);
+    background: var(--scene);
+    color: #fff;
+}
+
+.login-scene h2 {
+    max-width: 460px;
+    font: 800 clamp(38px, 4.5vw, 64px)/1.05 var(--display-font);
+    letter-spacing: -.055em;
+    text-wrap: balance;
+}
+
+.login-scene .hero-vehicle {
+    width: 110%;
+    height: clamp(220px, 26vw, 335px);
+    margin: 0 -5%;
+}
+
+.login-documents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.login-documents li {
+    padding: 5px 9px;
+    border: 1px solid var(--doc-line);
+    border-radius: 6px;
+    background: var(--doc-fill);
+    color: var(--doc-ink);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.login-access {
+    grid-area: 1 / 2;
+    display: grid;
+    align-content: center;
+    min-width: 0;
+    padding: clamp(26px, 5vw, 66px);
+}
+
+.login-access h1 {
+    color: var(--ink);
+    font: 800 clamp(30px, 3vw, 45px)/1.1 var(--display-font);
+    letter-spacing: -.05em;
+}
+
+.login-intro { margin-top: 8px; color: var(--muted); }
+.login-form { display: grid; gap: 16px; margin-top: 25px; }
+.login-field label { display: block; margin-bottom: 6px; color: var(--ink); font-size: 14px; font-weight: 650; }
+
+.login-field input {
+    display: block;
+    width: 100%;
+    min-height: 49px;
+    padding: 10px 13px;
+    border: 1px solid #bdcbe4;
+    border-radius: 9px;
+    background: #f8faff;
+    color: var(--ink);
+    font-size: 16px;
+}
+
+.login-field input:focus { border-color: var(--link); background: var(--paper); }
+.login-password { position: relative; }
+.login-password input { padding-inline-end: 84px; }
+.login-password button {
+    position: absolute;
+    inset: 4px 4px 4px auto;
+    min-width: 68px;
+    padding: 0 7px;
+    border: 0;
+    border-radius: 6px;
+    background: #e8efff;
+    color: var(--link);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.login-password button:hover { background: #d8e5ff; }
+
+.login-submit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    margin-top: 3px;
+    padding: 11px 17px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: linear-gradient(115deg, #2b59cb, #5043b5);
+    color: #fff;
+    font-weight: 750;
+}
+
+.login-submit:hover { background: #3047a9; }
+
+.login-other {
+    justify-self: start;
+    margin-top: 19px;
+    padding: 4px 0;
+    color: var(--link);
+    font-size: 13px;
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+
+.login-error {
+    margin-top: 16px;
+    padding: 10px 13px;
+    border: 1px solid #f0bdc6;
+    border-radius: 9px;
+    background: #fff0f2;
+    color: #a3253a;
+    font-weight: 600;
+}
+
+.login-credit {
+    padding: 8px 15px 16px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 740px) {
+    .login-shell { width: min(100% - 26px, 550px); padding: 16px 0 12px; }
+    .login-brand { margin-bottom: 12px; }
+    .login-frame { grid-template-columns: minmax(0, 1fr); }
+    .login-access { grid-area: 1 / 1; padding: 25px 18px 20px; }
+    .login-form { margin-top: 18px; }
+    .login-scene { grid-area: 2 / 1; padding: 15px 18px; }
+    .login-scene h2 { font-size: 23px; letter-spacing: -.035em; }
+    .login-scene .hero-vehicle { width: 100%; height: clamp(125px, 35vw, 190px); margin: 0; }
+}

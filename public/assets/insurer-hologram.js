@@ -6,10 +6,10 @@ if (ctx) startHologram();
 function startHologram() {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const faces = [];
-    const edge = 'rgba(121, 255, 220, .63)';
-    const fine = 'rgba(100, 243, 207, .38)';
-    const glass = 'rgba(9, 49, 56, .96)';
-    const mint = '#abffe0';
+    const edge = 'rgba(128, 226, 255, .74)';
+    const fine = 'rgba(136, 190, 255, .45)';
+    const glass = 'rgba(18, 43, 89, .96)';
+    const beam = '#b6ebff';
 
     function face(points, fill, stroke = edge, options = {}) {
         faces.push({ points, fill, stroke, ...options });
@@ -22,7 +22,7 @@ function startHologram() {
         sides.forEach((indices, index) => face(indices.map(i => points[i]), palette[index] ?? palette[0], edge, { cull: true }));
     }
 
-    const body = ['#154e50', '#236b65', '#358b77', '#1e5d58', '#409786', '#123d42'];
+    const body = ['#254576', '#3166a1', '#498cc5', '#2b5293', '#4f92ca', '#222f60'];
     box(-3.45, 3.4, .56, 1.55, -.92, .92, body);
     const upper = [
         [-3.38,1.55], [3.33,1.55], [3.33,2.29], [3.22,2.46], [-3.11,2.46], [-3.31,2.29],
@@ -37,9 +37,9 @@ function startHologram() {
             fill: glass, stroke: fine,
         };
     });
-    face([...near].reverse(), '#246864', edge, { cull: true, overlays: windows });
-    face(far, '#1b595a', edge, { cull: true });
-    const upperColors = ['#173e44', '#245d60', '#377b73', '#4a9d88', '#408c7f', '#367d72'];
+    face([...near].reverse(), '#2f62a0', edge, { cull: true, overlays: windows });
+    face(far, '#244d86', edge, { cull: true });
+    const upperColors = ['#1b355f', '#324e83', '#407bb3', '#589dce', '#4d88c5', '#4379b1'];
     for (let i = 0; i < upper.length; i++) {
         const next = (i + 1) % upper.length;
         const overlays = i === 5 ? [{
@@ -48,15 +48,15 @@ function startHologram() {
         }] : [];
         face([near[i], near[next], far[next], far[i]], upperColors[i], edge, { cull: true, overlays });
     }
-    box(-3.18, 3.16, 2.46, 2.55, -.78, .78, ['#277065', '#478f7c', '#479582', '#347767', '#64b79f']);
-    box(-.75, 1.5, 2.55, 2.65, -.52, .52, ['#245a5b', '#3f8e7d', '#459781', '#34736a', '#519f8c']);
-    box(-3.49, 3.44, .5, .61, -.91, .91, ['#164148', '#28736c', '#5bbaa3', '#285b5c', '#3c8e80']);
+    box(-3.18, 3.16, 2.46, 2.55, -.78, .78, ['#315888', '#4d89bc', '#5997cb', '#3d6ca5', '#7dbbe7']);
+    box(-.75, 1.5, 2.55, 2.65, -.52, .52, ['#325183', '#457fb4', '#5792c7', '#456ba3', '#67a7df']);
+    box(-3.49, 3.44, .5, .61, -.91, .91, ['#233d6b', '#3165a1', '#65a9e0', '#3a629b', '#4888be']);
 
     for (const side of [-1, 1]) {
         const panelZ = side * .926;
-        face([[-3.36,1.31,panelZ], [3.32,1.31,panelZ], [3.32,1.37,panelZ], [-3.36,1.37,panelZ]], '#8ef9d2', null);
+        face([[-3.36,1.31,panelZ], [3.32,1.31,panelZ], [3.32,1.37,panelZ], [-3.36,1.37,panelZ]], '#99e6ff', null);
         for (const x of [-1.15, -.05, 1.05]) {
-            face([[x,.72,panelZ], [x+.94,.72,panelZ], [x+.94,1.19,panelZ], [x,1.19,panelZ]], '#226360', fine);
+            face([[x,.72,panelZ], [x+.94,.72,panelZ], [x+.94,1.19,panelZ], [x,1.19,panelZ]], '#2c599c', fine);
         }
 
         for (const x of [-2.18, 2.26]) {
@@ -64,17 +64,17 @@ function startHologram() {
             const rim = side * 1.01;
             const ring = (radius, depth) => loop(24, θ => [x + Math.cos(θ) * radius, .53 + Math.sin(θ) * radius, depth]);
             for (const [radius, depth, fill, stroke] of [
-                [.55, tire, '#153a43', edge], [.44, rim, '#102e39', fine],
-                [.27, rim + side * .012, '#367a73', mint], [.09, rim + side * .016, '#8cf1d3', null],
+                [.55, tire, '#22396d', edge], [.44, rim, '#182a55', fine],
+                [.27, rim + side * .012, '#437bb6', beam], [.09, rim + side * .016, '#b3eaff', null],
             ]) {
                 face(ring(radius, depth), fill, stroke);
             }
         }
     }
 
-    face([[-3.457,.82,-.36],[-3.457,.82,.36],[-3.457,1.03,.36],[-3.457,1.03,-.36]], '#133b42', fine);
+    face([[-3.457,.82,-.36],[-3.457,.82,.36],[-3.457,1.03,.36],[-3.457,1.03,-.36]], '#153b67', fine);
     for (const z of [-.7, .48]) {
-        face([[-3.459,1.1,z],[-3.459,1.1,z+.22],[-3.459,1.25,z+.22],[-3.459,1.25,z]], mint, '#dcfff1');
+        face([[-3.459,1.1,z],[-3.459,1.1,z+.22],[-3.459,1.25,z+.22],[-3.459,1.25,z]], beam, '#e1f8ff');
     }
 
     const floor = [2.2, 3.35, 4.55, 5.55].map(radius =>
@@ -128,13 +128,13 @@ function startHologram() {
         }
         ctx.setLineDash([]);
         ctx.shadowBlur = 7;
-        ctx.shadowColor = 'rgba(92, 252, 201, .33)';
+        ctx.shadowColor = 'rgba(124, 211, 255, .38)';
 
         const sweep = loop(36, θ => {
             const angle = t * .9 + θ / 7;
             return [4.55 * Math.cos(angle), .01, 3.14 * Math.sin(angle)];
         });
-        paint(sweep.map(point => project(point)), mint, null, false);
+        paint(sweep.map(point => project(point)), '#d2b9ff', null, false);
 
         const world = faces.map(({ points, ...style }) => {
             const screen = points.map(point => project(point, hover));

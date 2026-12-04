@@ -80,6 +80,15 @@ class InsurerPortalTest extends TestCase
             'file_path' => 'docs/kasko.pdf',
             'end_date' => now()->addDays(5)->toDateString(),
         ]);
+        $archivedLicense = Document::create([
+            'company_id' => $company->id,
+            'documentable_id' => $assigned->id,
+            'documentable_type' => Vehicle::class,
+            'document_type' => 'Ruhsat',
+            'document_name' => 'Önceki Ruhsat',
+            'file_path' => 'docs/ruhsat.png',
+            'archived_at' => now(),
+        ]);
 
         $maintenanceDoc = Document::create([
             'company_id' => $company->id,
@@ -100,6 +109,8 @@ class InsurerPortalTest extends TestCase
             'vehicle_ids' => [$assigned->id],
             'session_version' => Str::random(48),
         ]);
+
+        $this->get('/sigortaci/giris')->assertOk()->assertSee('fleet-hologram')->assertSee('insurer-login.css');
 
         // Wrong password fails
         $this->post('/sigortaci/giris', [
@@ -129,11 +140,18 @@ class InsurerPortalTest extends TestCase
         $diskMock->shouldReceive('exists')->with('docs/kasko.pdf')->andReturn(true);
         $diskMock->shouldReceive('mimeType')->with('docs/kasko.pdf')->andReturn('application/pdf');
         $diskMock->shouldReceive('path')->with('docs/kasko.pdf')->andReturn($tmpFile);
+        $diskMock->shouldReceive('exists')->with('docs/ruhsat.png')->andReturn(true);
+        $diskMock->shouldReceive('mimeType')->with('docs/ruhsat.png')->andReturn('image/png');
+        $diskMock->shouldReceive('path')->with('docs/ruhsat.png')->andReturn($tmpFile);
         Storage::shouldReceive('disk')->with('public')->andReturn($diskMock);
 
         // Insurer can preview & download Kasko PDF
-        $this->get("/sigortaci/arac/{$assigned->id}/belge/{$kaskoDoc->id}")->assertOk();
-        $this->get("/sigortaci/arac/{$assigned->id}/belge/{$kaskoDoc->id}?download=1")->assertOk();
+        $this->get("/sigortaci/arac/{$assigned->id}/belge/{$kaskoDoc->id}")
+            ->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->get("/sigortaci/arac/{$assigned->id}/belge/{$kaskoDoc->id}?download=1")
+            ->assertOk()->assertDownload('42-abc-123-kasko-policesi.pdf');
+        $this->get("/sigortaci/arac/{$assigned->id}/belge/{$archivedLicense->id}")
+            ->assertOk()->assertHeader('Content-Type', 'image/png');
 
         // Insurer cannot access non-insurance document type
         $this->get("/sigortaci/arac/{$assigned->id}/belge/{$maintenanceDoc->id}")->assertNotFound();
