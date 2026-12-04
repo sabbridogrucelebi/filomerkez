@@ -130,6 +130,7 @@ class InsurerPortalTest extends TestCase
         $home->assertSee('42 ABC 123');
         $home->assertSee('Mercedes Travego');
         $home->assertDontSee('42 XYZ 999');
+        $home->assertDontSee('<div class="inactive-banner">', false);
 
         // Insurer cannot access admin panel routes
         $this->get('/dashboard')->assertRedirect('/login');
@@ -158,7 +159,8 @@ class InsurerPortalTest extends TestCase
         $this->get("/sigortaci/arac/{$unassigned->id}/belge/{$kaskoDoc->id}?download=1")->assertNotFound();
 
         $account->update(['all_vehicles' => true, 'vehicle_ids' => null]);
-        $this->get('/sigortaci')->assertOk()->assertSee('42 XYZ 999')->assertDontSee('34 DIS 001');
+        $this->get('/sigortaci')->assertOk()->assertSee('42 XYZ 999')->assertDontSee('34 DIS 001')
+            ->assertSee('<div class="inactive-banner">PASİF ARAÇ</div>', false);
 
         $account->update(['is_active' => false]);
         $this->get("/sigortaci/arac/{$assigned->id}/belge/{$kaskoDoc->id}")->assertRedirect(route('insurer.login'));

@@ -275,10 +275,10 @@ button { cursor: pointer; }
 .inactive-label {
     display: inline-block;
     padding: 1px 6px;
-    border: 1px solid #b9c6db;
+    border: 1px solid #e9a0aa;
     border-radius: 5px;
-    background: #edf0f7;
-    color: #354865;
+    background: #fff1f3;
+    color: #a11932;
     font-size: 11px;
     font-weight: 750;
     letter-spacing: .035em;
@@ -332,30 +332,31 @@ button { cursor: pointer; }
 .empty-state { padding: 25px; text-align: center; color: var(--muted); }
 
 .v-card.is-inactive {
-    position: relative;
-    isolation: isolate;
     border-color: #c5d0e2;
-    background: linear-gradient(110deg, #f3f5fa, #e9eef8 58%, #f4f2f9);
+    background:
+        repeating-linear-gradient(180deg, transparent 0 4px, rgb(101 123 188 / 7%) 4px 5px),
+        linear-gradient(110deg, #f3f5fa, #e9eef8 58%, #f4f2f9);
 }
-.is-inactive .v-head, .is-inactive .doc-grid { position: relative; }
-.inactive-hologram {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    border-radius: inherit;
-    background: repeating-linear-gradient(180deg, transparent 0 4px, rgb(101 123 188 / 7%) 4px 5px);
-    pointer-events: none;
+.inactive-banner {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border: 1px solid #e9a0aa;
+    border-inline-start: 4px solid #b12340;
+    border-radius: 8px;
+    background: #fff1f3;
+    color: #a11932;
+    font: 800 16px/1.35 var(--display-font);
+    letter-spacing: .055em;
 }
-.inactive-hologram span {
-    display: block;
-    transform: rotate(-7deg);
-    color: rgb(61 83 147 / 34%);
-    text-shadow: 2px 2px rgb(132 183 227 / 34%), -2px -1px rgb(173 139 218 / 25%);
-    font: 800 clamp(35px, 9vw, 118px)/1 var(--display-font);
-    letter-spacing: .12em;
-    white-space: nowrap;
+.inactive-banner::before {
+    content: "";
+    flex: 0 0 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
 }
 .is-inactive .doc-tile {
     border-color: color-mix(in srgb, var(--doc-line) 65%, #bac7dc);
@@ -433,7 +434,6 @@ button { cursor: pointer; }
     .section-title { font-size: 20px; }
     .pill { padding-inline: 8px; }
     .v-card { padding: 10px; }
-    .inactive-hologram span { position: absolute; top: 61%; transform: translateY(-50%) rotate(-7deg); }
     .doc-tile { padding: 8px; }
     .doc-top { align-items: flex-start; flex-direction: column; gap: 5px; }
     .modal-head { flex-wrap: wrap; padding: 10px; }

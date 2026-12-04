@@ -165,7 +165,7 @@
                              data-missing="{{ $vehicle['has_missing'] ? '1' : '0' }}"
                              data-search="{{ $searchBlob }}">
                         @unless($vehicle['active'])
-                            <div class="inactive-hologram" aria-hidden="true"><span>PASİF ARAÇ</span></div>
+                            <div class="inactive-banner">PASİF ARAÇ</div>
                         @endunless
                         <div class="v-head">
                             <div class="v-left">
@@ -175,10 +175,10 @@
                                     <div class="v-owner">
                                         @if($vehicle['active'])
                                             <span class="vehicle-status">Aktif araç</span>
-                                        @else
-                                            <span class="inactive-label">Pasif araç</span>
                                         @endif
-                                        @if($vehicle['license_owner']) · {{ $vehicle['license_owner'] }} @endif
+                                        @if($vehicle['license_owner'])
+                                            @if($vehicle['active']) · @endif {{ $vehicle['license_owner'] }}
+                                        @endif
                                     </div>
                                 </div>
                             </div>
