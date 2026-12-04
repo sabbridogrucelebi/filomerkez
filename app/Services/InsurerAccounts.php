@@ -34,13 +34,16 @@ class InsurerAccounts
         $companyId = $this->companyId($request);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string', 'alpha_dash', 'max:100', Rule::unique('insurer_accounts', 'username')->ignore($id)],
+            'username' => ['required', 'string', 'regex:/^[A-Za-z0-9@._-]+$/', 'max:100', Rule::unique('insurer_accounts', 'username')->ignore($id)],
             'password' => [$id ? 'nullable' : 'required', 'string', 'min:8', 'max:72'],
             'is_active' => ['required', 'boolean'],
             'vehicle_scope' => ['required', Rule::in(['all', 'selected'])],
             'vehicle_ids' => ['exclude_unless:vehicle_scope,selected', 'required', 'array', 'min:1'],
             'vehicle_ids.*' => ['exclude_unless:vehicle_scope,selected', 'integer', 'distinct',
                 Rule::exists('vehicles', 'id')->where('company_id', $companyId)->whereNull('deleted_at')],
+        ], [
+            'username.regex' => 'Kullanıcı adı sadece harf, rakam ve @ . _ - karakterlerini içerebilir (boşluk içeremez).',
+            'password.min' => 'Şifre en az 8 karakter olmalıdır.',
         ]);
 
         return DB::transaction(function () use ($request, $data, $id, $companyId) {
