@@ -159,18 +159,25 @@
                             $vehicle['owner_tax_or_tc_no'] ?? '',
                         ]));
                     @endphp
-                    <article class="v-card"
+                    <article class="v-card{{ $vehicle['active'] ? '' : ' is-inactive' }}"
                              data-plate="{{ $vehicle['plate'] }}"
                              data-bucket="{{ $vehicle['worst_bucket'] }}"
                              data-missing="{{ $vehicle['has_missing'] ? '1' : '0' }}"
                              data-search="{{ $searchBlob }}">
+                        @unless($vehicle['active'])
+                            <div class="inactive-hologram" aria-hidden="true"><span>PASİF ARAÇ</span></div>
+                        @endunless
                         <div class="v-head">
                             <div class="v-left">
                                 <div class="plate"><span class="plate-tr">TR</span><span>{{ $vehicle['plate'] }}</span></div>
                                 <div>
                                     <div class="v-model">{{ $vehicle['brand_model'] }}@if($vehicle['model_year']) · {{ $vehicle['model_year'] }}@endif</div>
                                     <div class="v-owner">
-                                        <span class="vehicle-status{{ $vehicle['active'] ? '' : ' inactive' }}">{{ $vehicle['active'] ? 'Aktif araç' : 'Pasif araç' }}</span>
+                                        @if($vehicle['active'])
+                                            <span class="vehicle-status">Aktif araç</span>
+                                        @else
+                                            <span class="inactive-label">Pasif araç</span>
+                                        @endif
                                         @if($vehicle['license_owner']) · {{ $vehicle['license_owner'] }} @endif
                                     </div>
                                 </div>
@@ -269,9 +276,15 @@
                                     $vehicle['license_serial_no'] ?? '', $vehicle['owner_tax_or_tc_no'] ?? '',
                                 ]));
                             @endphp
-                            <tr class="v-row" data-plate="{{ $vehicle['plate'] }}" data-bucket="{{ $vehicle['worst_bucket'] }}"
+                            <tr class="v-row{{ $vehicle['active'] ? '' : ' is-inactive' }}"
+                                data-plate="{{ $vehicle['plate'] }}" data-bucket="{{ $vehicle['worst_bucket'] }}"
                                 data-missing="{{ $vehicle['has_missing'] ? '1' : '0' }}" data-search="{{ $searchBlob }}">
-                                <td><strong>{{ $vehicle['plate'] }}</strong></td>
+                                <td>
+                                    <strong>{{ $vehicle['plate'] }}</strong>
+                                    @unless($vehicle['active'])
+                                        <div><span class="inactive-label">Pasif araç</span></div>
+                                    @endunless
+                                </td>
                                 <td>
                                     <div style="font-weight:700;">{{ $vehicle['brand_model'] }}</div>
                                     <div style="color:var(--muted);font-size:11px;">{{ $vehicle['license_owner'] ?: '-' }}</div>
