@@ -47,6 +47,8 @@ use App\Http\Controllers\TelegramKaskoNotificationController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\CompanyController as SuperAdminCompanyController;
 
+require __DIR__.'/insurer.php';
+
 Route::get('/run-migrations-secret', function () {
     try {
         \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);

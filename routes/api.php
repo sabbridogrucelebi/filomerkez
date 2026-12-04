@@ -264,6 +264,13 @@ Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\CheckCompa
     // Company Users
     Route::get('/company-users', [\App\Http\Controllers\Api\V1\CompanyUserApiController::class, 'index']);
     Route::get('/company-users/options', [\App\Http\Controllers\Api\V1\CompanyUserApiController::class, 'options']);
+    Route::prefix('insurer-accounts')->controller(\App\Http\Controllers\Api\V1\InsurerAccountApiController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::get('/options', 'options');
+        Route::post('/', 'store');
+        Route::put('/{id}', 'update')->whereNumber('id');
+        Route::delete('/{id}', 'destroy')->whereNumber('id');
+    });
     Route::post('/company-users', [\App\Http\Controllers\Api\V1\CompanyUserApiController::class, 'store']);
     Route::get('/company-users/{id}', [\App\Http\Controllers\Api\V1\CompanyUserApiController::class, 'show']);
     Route::put('/company-users/{id}', [\App\Http\Controllers\Api\V1\CompanyUserApiController::class, 'update']);
