@@ -20,14 +20,20 @@
         </div>
 
         @if(!auth()->user()->isViewer())
-        <a href="{{ route('company-users.create') }}" 
-           class="group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-3xl bg-slate-900 px-8 py-4 text-sm font-bold text-white transition-all hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-200">
-            <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-600 opacity-0 transition-opacity group-hover:opacity-10"></div>
-            <svg class="h-5 w-5 transition-transform group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
-            </svg>
-            <span>Yeni Kullanıcı Ekle</span>
-        </a>
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ route('insurer-accounts.create') }}"
+               class="inline-flex items-center justify-center gap-2 rounded-3xl border border-indigo-200 bg-indigo-50 px-6 py-4 text-sm font-bold text-indigo-700 transition-all hover:bg-indigo-600 hover:text-white hover:shadow-lg hover:shadow-indigo-200">
+                <span>🛡️ Sigortacı Hesabı Oluştur</span>
+            </a>
+            <a href="{{ route('company-users.create') }}" 
+               class="group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-3xl bg-slate-900 px-8 py-4 text-sm font-bold text-white transition-all hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-200">
+                <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-600 opacity-0 transition-opacity group-hover:opacity-10"></div>
+                <svg class="h-5 w-5 transition-transform group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span>Yeni Kullanıcı Ekle</span>
+            </a>
+        </div>
         @endif
     </div>
 
@@ -136,6 +142,75 @@
                 </div>
             </div>
         @endforelse
+    </div>
+
+    <!-- Sigortacı Portalı Hesapları -->
+    <div class="rounded-[32px] border border-indigo-100 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="text-xl font-black text-slate-900">🛡️ Sigortacı Portalı Hesapları</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Sigortacınız yalnızca seçili araçların ruhsat, trafik sigortası, kasko ve İMM poliçelerini görebilir.
+                </p>
+                <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                    <span class="font-bold">Giriş Adresi:</span>
+                    <code id="insurer-login-url" class="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-indigo-700">{{ route('insurer.login') }}</code>
+                    <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('insurer-login-url').textContent); this.textContent='Kopyalandı ✓'; setTimeout(() => this.textContent='Linki Kopyala', 1800);"
+                            class="rounded-lg bg-indigo-50 px-2.5 py-1 font-bold text-indigo-700 hover:bg-indigo-100">
+                        Linki Kopyala
+                    </button>
+                </div>
+            </div>
+            @if(!auth()->user()->isViewer())
+                <a href="{{ route('insurer-accounts.create') }}"
+                   class="inline-flex items-center justify-center rounded-2xl bg-indigo-600 px-5 py-3 text-xs font-black text-white shadow-sm transition hover:bg-indigo-700">
+                    + Yeni Sigortacı Ekle
+                </a>
+            @endif
+        </div>
+
+        @if(($insurerAccounts ?? collect())->isEmpty())
+            <div class="py-10 text-center text-sm text-slate-500">
+                Henüz sigortacı hesabı oluşturulmadı. Yukarıdaki <b>Sigortacı Hesabı Oluştur</b> butonundan ekleyebilirsiniz.
+            </div>
+        @else
+            <div class="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                @foreach($insurerAccounts as $insurer)
+                    <div class="rounded-3xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-indigo-200 hover:bg-white hover:shadow-lg">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="text-base font-black text-slate-900">{{ $insurer->name }}</div>
+                                <div class="mt-0.5 font-mono text-xs font-semibold text-indigo-600">@<span>{{ $insurer->username }}</span></div>
+                            </div>
+                            <span class="rounded-full px-3 py-1 text-[10px] font-black uppercase {{ $insurer->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600' }}">
+                                {{ $insurer->is_active ? 'Aktif' : 'Pasif' }}
+                            </span>
+                        </div>
+                        <div class="mt-4 rounded-2xl bg-white px-4 py-3 text-xs font-semibold text-slate-600 border border-slate-100">
+                            Kapsam:
+                            <span class="font-black text-slate-900">
+                                {{ $insurer->all_vehicles ? 'Tüm Araçlar' : (count($insurer->vehicle_ids ?? []) . ' Seçili Araç') }}
+                            </span>
+                        </div>
+                        @if(!auth()->user()->isViewer())
+                            <div class="mt-4 flex items-center gap-2">
+                                <a href="{{ route('insurer-accounts.edit', $insurer->id) }}"
+                                   class="flex-1 rounded-xl bg-indigo-50 py-2.5 text-center text-xs font-black text-indigo-700 hover:bg-indigo-600 hover:text-white transition">
+                                    Düzenle
+                                </a>
+                                <form action="{{ route('insurer-accounts.destroy', $insurer->id) }}" method="POST" class="flex-1" onsubmit="return confirm('Bu sigortacı hesabını silmek istediğinize emin misiniz?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-full rounded-xl bg-rose-50 py-2.5 text-xs font-black text-rose-600 hover:bg-rose-600 hover:text-white transition">
+                                        Sil
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 </div>
 @endsection

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\InsurerAccount;
 use App\Models\User;
 use App\Models\Permission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rules;
 
 class CompanyUserController extends Controller
@@ -17,7 +19,13 @@ class CompanyUserController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('company-users.index', compact('users'));
+        $insurerAccounts = Schema::hasTable('insurer_accounts')
+            ? InsurerAccount::where('company_id', auth()->user()->company_id)
+                ->orderBy('name')
+                ->get()
+            : collect();
+
+        return view('company-users.index', compact('users', 'insurerAccounts'));
     }
 
     public function create()
