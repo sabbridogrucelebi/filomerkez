@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sigortacı Portalı · {{ $companyName }}</title>
+    @vite("resources/js/insurer-preview.js")
     <style>
         :root {
             --bg: #f1f5f9;
@@ -745,12 +746,12 @@
     function loadPreview(vehicleId, docId) {
         const baseUrl = "{{ url('/sigortaci/arac') }}/" + vehicleId + "/belge/" + docId;
         document.getElementById('m-download').href = baseUrl + '?download=1';
-        document.getElementById('m-preview').innerHTML = `<iframe src="${baseUrl}" title="Belge Önizleme"></iframe>`;
+        window.insurerPreview?.open(baseUrl);
     }
 
     function closeDocModal() {
         document.getElementById('doc-modal').classList.remove('open');
-        document.getElementById('m-preview').innerHTML = '';
+        window.insurerPreview?.close();
     }
 
     function escapeHtml(str) {

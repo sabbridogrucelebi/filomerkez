@@ -18,6 +18,7 @@ class InsurerPortalTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
 
         config([
             'database.default' => 'sqlite',
@@ -65,8 +66,10 @@ class InsurerPortalTest extends TestCase
             'plate' => '42 XYZ 999',
             'brand' => 'Ford',
             'model' => 'Transit',
-            'is_active' => true,
+            'is_active' => false,
         ]);
+        $otherCompany = Company::create(['name' => 'Başka firma']);
+        Vehicle::create(['company_id' => $otherCompany->id, 'plate' => '34 DIS 001', 'is_active' => true]);
 
         $kaskoDoc = Document::create([
             'company_id' => $company->id,
@@ -87,7 +90,7 @@ class InsurerPortalTest extends TestCase
             'file_path' => 'docs/bakim.pdf',
         ]);
 
-        InsurerAccount::create([
+        $account = InsurerAccount::create([
             'company_id' => $company->id,
             'name' => 'Ahmet Sigorta',
             'username' => 'ahmet_sigorta',
@@ -134,6 +137,13 @@ class InsurerPortalTest extends TestCase
 
         // Insurer cannot access non-insurance document type
         $this->get("/sigortaci/arac/{$assigned->id}/belge/{$maintenanceDoc->id}")->assertNotFound();
+        $this->get("/sigortaci/arac/{$unassigned->id}/belge/{$kaskoDoc->id}?download=1")->assertNotFound();
+
+        $account->update(['all_vehicles' => true, 'vehicle_ids' => null]);
+        $this->get('/sigortaci')->assertOk()->assertSee('42 XYZ 999')->assertDontSee('34 DIS 001');
+
+        $account->update(['is_active' => false]);
+        $this->get("/sigortaci/arac/{$assigned->id}/belge/{$kaskoDoc->id}")->assertRedirect(route('insurer.login'));
 
         @unlink($tmpFile);
     }

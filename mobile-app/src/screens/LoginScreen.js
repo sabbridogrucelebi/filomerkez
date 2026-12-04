@@ -1,3 +1,5 @@
+import * as WebBrowser from 'expo-web-browser';
+import { CONFIG } from '../config';
 import React, { useContext, useState, useRef, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, Alert, Dimensions, Animated, Keyboard, Easing, Linking } from 'react-native';
 import { AuthContext } from '../context/AuthContext';
@@ -116,6 +118,20 @@ export default function LoginScreen({ navigation }) {
                                 <Text style={styles.chooseDesc}>Uygulamaya hangi profille giriş yapmak istediğinizi seçin.</Text>
                                 
                                 <View style={styles.optionsWrap}>
+                                    <TouchableOpacity style={styles.optionBox}
+                                        onPress={() => {
+                                            const url = CONFIG.API_BASE_URL.replace(/\/api\/?$/, '') + '/sigortaci/giris';
+                                            WebBrowser.openBrowserAsync(url).catch(() => Alert.alert('Hata', 'Sigortacı paneli açılamadı.'));
+                                        }}>
+                                        <LinearGradient colors={['#0e7490', '#155e75']} style={styles.optionIconWrap}>
+                                            <Icon name="shield-check-outline" size={28} color="#fff" />
+                                        </LinearGradient>
+                                        <View style={styles.optionTextWrap}>
+                                            <Text style={styles.optionTitle}>Sigortacı Girişi</Text>
+                                            <Text style={styles.optionSub}>Poliçeler ve araç belgeleri</Text>
+                                        </View>
+                                        <Icon name="chevron-right" size={24} color="#64748B" />
+                                    </TouchableOpacity>
                                     <Animated.View style={{ transform: [{ scale: scaleAnim1 }] }}>
                                         <TouchableOpacity activeOpacity={1} onPress={() => handleSelectType('personnel', scaleAnim1)} style={styles.optionBox}>
                                             <LinearGradient colors={['#6366F1', '#4F46E5']} style={styles.optionIconWrap}>

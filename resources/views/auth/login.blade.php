@@ -27,6 +27,7 @@
             </button>
         </div>
 
+        <a href="{{ route('insurer.login') }}" class="block text-center text-sm font-semibold text-indigo-300">Sigortacı girişi</a>
         <x-auth-session-status class="mb-2" :status="session('status')" />
 
         <form method="POST" action="{{ route('login') }}" class="space-y-6">

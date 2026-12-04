@@ -46,6 +46,7 @@ import TrackingScreen from './src/screens/TrackingScreen';
 import TrackingReportsScreen from './src/screens/TrackingReportsScreen';
 import CompanyUsersScreen from './src/screens/CompanyUsersScreen';
 import CompanyUserFormScreen from './src/screens/CompanyUserFormScreen';
+import InsurerAccountScreen from './src/screens/InsurerAccountScreen';
 import ReportsScreen from './src/screens/ReportsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import TelegramKaskoSettingsScreen from './src/screens/TelegramKaskoSettingsScreen';
@@ -291,6 +292,7 @@ function MenuStackScreen() {
             <MenuStack.Screen name="MaintenanceSettings" component={MaintenanceSettingsScreen} />
             <MenuStack.Screen name="CompanyUsers" component={CompanyUsersScreen} />
             <MenuStack.Screen name="CompanyUserForm" component={CompanyUserFormScreen} />
+            <MenuStack.Screen name="InsurerAccount" component={InsurerAccountScreen} />
             <MenuStack.Screen name="Settings" component={SettingsScreen} />
             <MenuStack.Screen name="TelegramKaskoSettings" component={TelegramKaskoSettingsScreen} />
             <MenuStack.Screen name="PilotCellDriver" component={PilotCellDriverScreen} />

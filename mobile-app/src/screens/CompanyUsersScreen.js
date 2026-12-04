@@ -33,8 +33,14 @@ export default function CompanyUsersScreen({ navigation }) {
     const fetchUsers = async () => {
         try {
             setError(null);
-            const response = await api.get('/v1/company-users');
-            setUsers(response.data.data || []);
+            const [staff, insurers] = await Promise.allSettled([
+                api.get('/v1/company-users'),
+                api.get('/v1/insurer-accounts'),
+            ]);
+            if (staff.status === 'rejected') throw staff.reason;
+            const insurerUsers = insurers.status === 'fulfilled' ? insurers.value.data.data : [];
+            setUsers([...(staff.value.data.data || []), ...insurerUsers.map(account => ({ ...account, role: 'insurer' }))]);
+            if (insurers.status === 'rejected') setError('Sigortacı hesapları alınamadı.');
         } catch (err) {
             setError(err.response?.status === 403 ? 'Bu işlem için yetkiniz yok.' : 'Veriler alınamadı.');
         } finally {
@@ -67,7 +73,7 @@ export default function CompanyUsersScreen({ navigation }) {
                         try {
                             const res = await api.delete(`/v1/company-users/${user.id}`);
                             if (res.data.success) {
-                                setUsers(prev => prev.filter(u => u.id !== user.id));
+                                setUsers(prev => prev.filter(u => u.role === 'insurer' || u.id !== user.id));
                             } else {
                                 Alert.alert("Hata", res.data.message || "Silinemedi.");
                             }
@@ -85,6 +91,7 @@ export default function CompanyUsersScreen({ navigation }) {
             case 'company_admin': return 'Firma Yöneticisi';
             case 'operation': return 'Operasyon';
             case 'accounting': return 'Muhasebe';
+            case 'insurer': return 'Sigortacı';
             case 'viewer': return 'Gözlemci';
             default: return role;
         }
@@ -96,7 +103,7 @@ export default function CompanyUsersScreen({ navigation }) {
         return (
             <TouchableOpacity 
                 activeOpacity={0.8} 
-                onPress={() => navigation.navigate('CompanyUserForm', { userId: item.id })}
+                onPress={() => item.role === 'insurer' ? navigation.navigate('InsurerAccount', { account: item }) : navigation.navigate('CompanyUserForm', { userId: item.id })}
                 style={{ marginBottom: 12 }}
             >
                 <BlurView intensity={30} tint="dark" style={st.card}>
@@ -106,7 +113,7 @@ export default function CompanyUsersScreen({ navigation }) {
                         </View>
                         <View style={st.cardInfo}>
                             <Text style={st.cardTitle}>{item.name}</Text>
-                            <Text style={st.cardEmail}>{item.email}</Text>
+                            <Text style={st.cardEmail}>{item.email || item.username}</Text>
                         </View>
                         <View style={st.statusWrap}>
                             <View style={[st.statusDot, { backgroundColor: item.is_active ? '#34D399' : '#94A3B8' }]} />
@@ -123,7 +130,7 @@ export default function CompanyUsersScreen({ navigation }) {
                         </View>
                         <TouchableOpacity 
                             style={st.deleteBtn} 
-                            onPress={() => handleDelete(item)}
+                            onPress={() => item.role === 'insurer' ? navigation.navigate('InsurerAccount', { account: item }) : handleDelete(item)}
                             hitSlop={{top:10, bottom:10, left:10, right:10}}
                         >
                             <Icon name="trash-can-outline" size={20} color="#F87171" />
@@ -158,7 +165,7 @@ export default function CompanyUsersScreen({ navigation }) {
 
                 {loading ? (
                     <View style={st.center}><ActivityIndicator size="large" color="#818CF8" /></View>
-                ) : error ? (
+                ) : error && !users.length ? (
                     <View style={st.center}>
                         <Icon name="alert-circle-outline" size={48} color="#F87171" />
                         <Text style={st.errorTxt}>{error}</Text>
@@ -166,11 +173,12 @@ export default function CompanyUsersScreen({ navigation }) {
                 ) : (
                     <FlatList
                         data={users}
-                        keyExtractor={i => i.id.toString()}
+                        keyExtractor={i => (i.role === 'insurer' ? 'insurer-' : 'staff-') + i.id}
                         renderItem={renderItem}
                         contentContainerStyle={st.listContent}
                         showsVerticalScrollIndicator={false}
                         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#818CF8" />}
+                        ListHeaderComponent={error ? <Text style={st.errorTxt}>{error}</Text> : null}
                         ListEmptyComponent={
                             <View style={st.emptyState}>
                                 <Icon name="account-group" size={64} color="#475569" />
@@ -184,7 +192,11 @@ export default function CompanyUsersScreen({ navigation }) {
                 <TouchableOpacity 
                     style={st.fab} 
                     activeOpacity={0.8} 
-                    onPress={() => navigation.navigate('CompanyUserForm')}
+                    onPress={() => Alert.alert('Yeni kullanıcı', 'Hesap türünü seçin.', [
+                        { text: 'Personel', onPress: () => navigation.navigate('CompanyUserForm') },
+                        { text: 'Sigortacı', onPress: () => navigation.navigate('InsurerAccount') },
+                        { text: 'Vazgeç', style: 'cancel' },
+                    ])}
                 >
                     <LinearGradient colors={['#6366F1', '#4338CA']} style={StyleSheet.absoluteFillObject} />
                     <Icon name="plus" size={28} color="#FFF" />
