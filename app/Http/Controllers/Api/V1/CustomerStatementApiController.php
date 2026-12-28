@@ -15,10 +15,13 @@ class CustomerStatementApiController extends Controller
      */
     public function statement(Request $request, $customerId)
     {
+        abort_unless(auth()->user()->hasPermission('customers.view'), 403);
+
         $customer = Customer::where('company_id', auth()->user()->company_id)
             ->findOrFail($customerId);
 
         $period = $request->get('period', now()->format('Y-m'));
+        abort_unless(preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $period), 422, 'Dönem geçersiz.');
         [$year, $month] = explode('-', $period);
 
         $startDate = Carbon::create($year, $month, 1)->startOfMonth();
@@ -87,7 +90,7 @@ class CustomerStatementApiController extends Controller
                 'id' => $customer->id,
                 'company_name' => $customer->company_name
             ],
-            'period' => clone $startDate->locale('tr')->translatedFormat('F Y'),
+            'period' => $startDate->copy()->locale('tr')->translatedFormat('F Y'),
             'total_cost' => $totalCost,
             'details' => $statementData
         ]);

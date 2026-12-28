@@ -72,7 +72,7 @@
             @foreach($plans as $plan)
                 <div class="bg-white/70 backdrop-blur-md p-8 rounded-[40px] border {{ $plan->is_popular ? 'border-indigo-500 ring-4 ring-indigo-500/10' : 'border-slate-200/60' }} shadow-xl relative transition-all hover:-translate-y-2 group">
                     @if($plan->is_popular)
-                        <div class="absolute top-0 right-8 -translate-y-1/2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-1 rounded-full text-xs font-black shadow-lg">EN POPÜLER</div>
+                        <div class="absolute top-0 right-8 -translate-y-1/2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-1 rounded-full text-xs font-black shadow-lg">En popüler</div>
                     @endif
                     <div class="mb-6">
                         <h3 class="text-2xl font-black text-slate-800 mb-2">{{ $plan->name }}</h3>

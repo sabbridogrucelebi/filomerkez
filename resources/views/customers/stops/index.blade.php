@@ -7,7 +7,7 @@
     <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="flex items-center gap-4">
             <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white shadow-xl shadow-blue-500/20 ring-1 ring-black/5">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Bus%20Stop.png" alt="Stop" class="h-8 w-8 drop-shadow-md animate-bounce-slow" />
+                <img src="{{ asset('assets/emoji/bus-stop.webp') }}" alt="Stop" class="h-8 w-8 drop-shadow-md animate-bounce-slow" />
             </div>
             <div>
                 <h1 class="text-2xl font-black tracking-tight text-slate-900">{{ $route->route_name }}</h1>
@@ -20,11 +20,11 @@
                 Müşteriye Dön
             </a>
             <a href="{{ route('customers.service-routes.stops.export', [$customer->id, $route->id]) }}" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-50 px-5 py-2.5 text-sm font-bold text-indigo-700 shadow-sm ring-1 ring-indigo-200 transition-all duration-300 hover:bg-indigo-100 hover:shadow-md active:scale-95">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Chart%20Increasing%20with%20Yen.png" alt="Export" class="h-5 w-5 drop-shadow-sm" />
+                <img src="{{ asset('assets/emoji/chart-increasing-with-yen.webp') }}" alt="Export" class="h-5 w-5 drop-shadow-sm" />
                 Excel İndir
             </a>
             <button onclick="document.getElementById('importModal').classList.remove('hidden')" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-50 px-5 py-2.5 text-sm font-bold text-emerald-700 shadow-sm ring-1 ring-emerald-200 transition-all duration-300 hover:bg-emerald-100 hover:shadow-md active:scale-95">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Page%20with%20Curl.png" alt="Excel" class="h-5 w-5 drop-shadow-sm" />
+                <img src="{{ asset('assets/emoji/page-with-curl.webp') }}" alt="Excel" class="h-5 w-5 drop-shadow-sm" />
                 Excel'den Aktar
             </button>
         </div>
@@ -62,39 +62,39 @@
             <div id="stopsContainer" class="space-y-3">
                 @if($stops->count() > 0)
                     @foreach($stops as $index => $stop)
-                        <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl ring-1 ring-slate-200 group stop-row transition-all hover:ring-blue-200">
+                        <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl ring-1 ring-slate-200 group stop-row max-sm:flex-wrap transition-all hover:ring-blue-200">
                             <div class="flex items-center pl-1">
                                 <input type="checkbox" onchange="updateBulkDeleteBtn()" class="row-checkbox w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shadow-sm cursor-pointer transition-all">
                             </div>
                             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-slate-400 font-black shadow-sm ring-1 ring-slate-100 stop-number">
                                 {{ $index + 1 }}
                             </div>
-                            <div class="flex-1">
+                            <div class="flex-1 max-sm:order-last max-sm:basis-full">
                                 <input type="text" name="stops[{{ $index }}][stop_name]" value="{{ $stop->stop_name }}" placeholder="Durak Adı (Örn: Bosna Doğan Çanta)" required class="block w-full rounded-xl border-slate-200 bg-white py-2.5 px-4 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all">
                             </div>
-                            <div class="w-32 shrink-0">
+                            <div class="w-32 shrink-0 max-sm:flex-1">
                                 <input type="time" name="stops[{{ $index }}][stop_time]" value="{{ $stop->stop_time ? \Carbon\Carbon::parse($stop->stop_time)->format('H:i') : '' }}" class="block w-full rounded-xl border-slate-200 bg-white py-2.5 px-4 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all">
                             </div>
                             <button type="button" onclick="this.closest('.stop-row').remove(); updateStopNumbers(); updateBulkDeleteBtn();" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200 transition-all duration-300 hover:bg-rose-50 hover:shadow-md hover:shadow-rose-500/20 hover:ring-rose-200 active:scale-95 group/btn">
-                                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Wastebasket.png" alt="Sil" class="h-6 w-6 opacity-60 transition-all duration-300 group-hover/btn:opacity-100 group-hover/btn:scale-110 drop-shadow-sm" />
+                                <img src="{{ asset('assets/emoji/wastebasket.webp') }}" alt="Sil" class="h-6 w-6 opacity-60 transition-all duration-300 group-hover/btn:opacity-100 group-hover/btn:scale-110 drop-shadow-sm" />
                             </button>
                         </div>
                     @endforeach
                 @else
                     <!-- Initial Empty Row -->
-                    <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl ring-1 ring-slate-200 group stop-row transition-all hover:ring-blue-200">
+                    <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl ring-1 ring-slate-200 group stop-row max-sm:flex-wrap transition-all hover:ring-blue-200">
                         <div class="flex items-center pl-1">
                             <input type="checkbox" onchange="updateBulkDeleteBtn()" class="row-checkbox w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shadow-sm cursor-pointer transition-all">
                         </div>
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-slate-400 font-black shadow-sm ring-1 ring-slate-100 stop-number">1</div>
-                        <div class="flex-1">
+                        <div class="flex-1 max-sm:order-last max-sm:basis-full">
                             <input type="text" name="stops[0][stop_name]" placeholder="Durak Adı (Örn: Bosna Doğan Çanta)" required class="block w-full rounded-xl border-slate-200 bg-white py-2.5 px-4 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all">
                         </div>
-                        <div class="w-32 shrink-0">
+                        <div class="w-32 shrink-0 max-sm:flex-1">
                             <input type="time" name="stops[0][stop_time]" class="block w-full rounded-xl border-slate-200 bg-white py-2.5 px-4 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all">
                         </div>
                         <button type="button" onclick="this.closest('.stop-row').remove(); updateStopNumbers(); updateBulkDeleteBtn();" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200 transition-all duration-300 hover:bg-rose-50 hover:shadow-md hover:shadow-rose-500/20 hover:ring-rose-200 active:scale-95 group/btn">
-                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Wastebasket.png" alt="Sil" class="h-6 w-6 opacity-60 transition-all duration-300 group-hover/btn:opacity-100 group-hover/btn:scale-110 drop-shadow-sm" />
+                            <img src="{{ asset('assets/emoji/wastebasket.webp') }}" alt="Sil" class="h-6 w-6 opacity-60 transition-all duration-300 group-hover/btn:opacity-100 group-hover/btn:scale-110 drop-shadow-sm" />
                         </button>
                     </div>
                 @endif
@@ -116,7 +116,7 @@
         <div class="w-full max-w-lg rounded-3xl bg-white shadow-2xl overflow-hidden flex flex-col">
             <div class="flex items-center justify-between border-b border-slate-100 p-6 shrink-0 bg-slate-50/50">
                 <h3 class="text-lg font-black text-slate-900 flex items-center gap-3">
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Page%20with%20Curl.png" class="w-7 h-7 drop-shadow-sm"/>
+                    <img src="{{ asset('assets/emoji/page-with-curl.webp') }}" class="w-7 h-7 drop-shadow-sm"/>
                     Excel'den Toplu Aktar
                 </h3>
                 <button onclick="document.getElementById('importModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 transition-colors h-8 w-8 flex items-center justify-center rounded-full hover:bg-slate-200">
@@ -149,20 +149,20 @@
     function addStopRow() {
         const container = document.getElementById('stopsContainer');
         const row = document.createElement('div');
-        row.className = 'flex items-center gap-3 bg-slate-50 p-3 rounded-2xl ring-1 ring-slate-200 group stop-row transition-all hover:ring-blue-200';
+        row.className = 'flex items-center gap-3 bg-slate-50 p-3 rounded-2xl ring-1 ring-slate-200 group stop-row max-sm:flex-wrap transition-all hover:ring-blue-200';
         row.innerHTML = `
             <div class="flex items-center pl-1">
                 <input type="checkbox" onchange="updateBulkDeleteBtn()" class="row-checkbox w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shadow-sm cursor-pointer transition-all">
             </div>
             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-slate-400 font-black shadow-sm ring-1 ring-slate-100 stop-number">#</div>
-            <div class="flex-1">
+            <div class="flex-1 max-sm:order-last max-sm:basis-full">
                 <input type="text" name="stops[${stopIndex}][stop_name]" placeholder="Durak Adı (Örn: Bosna Doğan Çanta)" required class="block w-full rounded-xl border-slate-200 bg-white py-2.5 px-4 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all">
             </div>
-            <div class="w-32 shrink-0">
+            <div class="w-32 shrink-0 max-sm:flex-1">
                 <input type="time" name="stops[${stopIndex}][stop_time]" class="block w-full rounded-xl border-slate-200 bg-white py-2.5 px-4 text-sm font-bold shadow-sm focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all">
             </div>
             <button type="button" onclick="this.closest('.stop-row').remove(); updateStopNumbers(); updateBulkDeleteBtn();" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200 transition-all duration-300 hover:bg-rose-50 hover:shadow-md hover:shadow-rose-500/20 hover:ring-rose-200 active:scale-95 group/btn">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Wastebasket.png" alt="Sil" class="h-6 w-6 opacity-60 transition-all duration-300 group-hover/btn:opacity-100 group-hover/btn:scale-110 drop-shadow-sm" />
+                <img src="{{ asset('assets/emoji/wastebasket.webp') }}" alt="Sil" class="h-6 w-6 opacity-60 transition-all duration-300 group-hover/btn:opacity-100 group-hover/btn:scale-110 drop-shadow-sm" />
             </button>
         `;
         container.appendChild(row);

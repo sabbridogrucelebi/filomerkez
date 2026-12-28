@@ -25,7 +25,7 @@
                             <label class="mb-2 block text-sm font-bold text-slate-700">Personel / Şoför</label>
                             <div class="flex items-center gap-4 rounded-2xl bg-slate-50 p-4 border border-slate-100">
                                 <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white text-lg font-black shadow-lg shadow-blue-200">
-                                    {{ strtoupper(substr($payroll->driver?->full_name ?? 'P', 0, 1)) }}
+                                    {{ mb_strtoupper(mb_substr($payroll->driver?->full_name ?? 'P', 0, 1)) }}
                                 </div>
                                 <div>
                                     <div class="font-bold text-slate-900">{{ $payroll->driver?->full_name }}</div>
@@ -116,7 +116,7 @@
                         </div>
 
                         <button type="submit" class="group mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 py-4 text-sm font-black transition-all hover:bg-blue-500 active:scale-95">
-                            DEĞİŞİKLİKLERİ KAYDET
+                            Değişiklikleri kaydet
                             <svg class="h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                         </button>
                     </div>

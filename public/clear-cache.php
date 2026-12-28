@@ -1,4 +1,5 @@
 <?php
+http_response_code(404); exit; // Güvenlik: dışarıdan çalıştırılamaz (28.12.2026)
 
 require __DIR__.'/../vendor/autoload.php';
 $app = require_once __DIR__.'/../bootstrap/app.php';

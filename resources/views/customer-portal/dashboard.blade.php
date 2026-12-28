@@ -585,7 +585,7 @@
                             </div>
                             <div>
                                 <div class="text-xs font-bold uppercase tracking-widest text-blue-500 mb-1">
-                                    HİZMET SAĞLAYICI FİRMA
+                                    Hizmet sağlayıcı firma
                                 </div>
                                 <h4 class="text-lg font-black text-slate-800">
                                     {{ $customer->company->name ?? 'Ana Firma' }}
@@ -612,7 +612,7 @@
                                 </div>
                                 <div>
                                     <div class="text-xs font-bold uppercase tracking-widest text-indigo-400 mb-1">
-                                        SERVİS GÜZERGAH ADI
+                                        Servis güzergah adı
                                     </div>
                                     <h4 class="text-lg font-black text-slate-800">
                                         {{ $route->route_name }}

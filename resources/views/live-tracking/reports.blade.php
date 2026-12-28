@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <script>try { if (localStorage.getItem('mct_theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
+    @include('layouts.partials.app-icons')
+    <link rel="stylesheet" href="{{ asset('assets/ui-fonts.css') }}">
     <title>Akıllı Rapor Asistanı - Mehmet Çelebi Turizm</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; }
         
         .sidebar-item {
             display: flex;
@@ -90,6 +92,21 @@
         .assistant-slide-up-enter-active { transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); transform: translateY(0); opacity: 1; }
         .assistant-slide-up-leave { transform: translateY(0); opacity: 1; }
         .assistant-slide-up-leave-active { transition: all 0.3s ease-in; transform: translateY(100%); opacity: 0; }
+    </style>
+    <style>
+        /* Telefon: sol menü altta sekme çubuğu olur */
+        @media (max-width: 1023px) {
+            .flex.justify-between { flex-wrap: wrap; gap: 10px; }
+            body { flex-direction: column-reverse; height: 100dvh !important; width: 100% !important; }
+            #blueSidebar { width: 100% !important; height: auto !important; min-width: 0 !important; padding-bottom: env(safe-area-inset-bottom); }
+            #blueSidebar > div:not(:nth-child(2)) { display: none !important; }
+            #blueSidebar > div:nth-child(2) { flex-direction: row !important; gap: 4px !important; padding: 6px !important; }
+            #blueSidebar .sidebar-item { flex: 1; min-width: 0; margin: 0 !important; padding: 8px 4px !important; flex-direction: column; justify-content: center; gap: 4px !important; text-align: center; }
+            #blueSidebar .item-text span:first-child { font-size: 11px !important; }
+            #blueSidebar .item-text span:nth-child(2) { display: none !important; }
+            #blueSidebar + * .h-20.justify-between { height: auto !important; min-height: 64px; padding: 10px 16px !important; }
+            #blueSidebar + * { flex: 1; min-width: 0; min-height: 0; width: 100%; }
+        }
     </style>
 </head>
 <body class="h-screen w-screen overflow-hidden bg-slate-50 font-sans antialiased text-slate-800 flex" x-data="reportCatalog()">
@@ -640,7 +657,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
     
     <!-- Alpine.js (Core Logic) -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script>
         document.addEventListener('alpine:init', () => {
             Alpine.data('reportCatalog', () => ({

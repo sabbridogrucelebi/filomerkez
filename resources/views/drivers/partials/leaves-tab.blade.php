@@ -95,8 +95,8 @@
                 <div>
                     <label class="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-slate-400">İzin Türü</label>
                     <select x-model="form.leave_type" required class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500">
-                        <option value="paid">Ücretli İzin (Maaş kesilmez)</option>
-                        <option value="unpaid">Ücretsiz İzin (Maaştan düşülür)</option>
+                        <option value="paid">Ücretli izin</option>
+                        <option value="unpaid">Ücretsiz izin</option>
                         <option value="sick">Raporlu / Hastalık</option>
                     </select>
                 </div>
@@ -148,7 +148,7 @@ document.addEventListener('alpine:init', () => {
             this.loading = true;
             this.error = null;
             try {
-                const response = await fetch(`/api/v1/leaves?driver_id=${this.driverId}`, {
+                const response = await fetch(`{{ route('leaves.index') }}?driver_id=${this.driverId}`, {
                     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
                 });
                 if (!response.ok) throw new Error('İzinler yüklenemedi.');
@@ -170,7 +170,7 @@ document.addEventListener('alpine:init', () => {
                     leave_type: this.form.leave_type,
                     notes: this.form.notes
                 };
-                const response = await fetch(`/api/v1/leaves`, {
+                const response = await fetch(`{{ route('leaves.store') }}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -190,7 +190,7 @@ document.addEventListener('alpine:init', () => {
                 this.form = { start_date: '', end_date: '', leave_type: 'paid', notes: '' };
                 this.fetchLeaves();
                 // Opsiyonel olarak sayfada flash message gösterilebilir.
-                alert('İzin başarıyla kaydedildi. Maaşlara anında yansıtılacaktır.');
+                alert('İzin başarıyla kaydedildi.');
             } catch (err) {
                 alert(err.message);
             } finally {
@@ -202,7 +202,7 @@ document.addEventListener('alpine:init', () => {
             if (!confirm('Bu izin kaydını silmek istediğinize emin misiniz?')) return;
             
             try {
-                const response = await fetch(`/api/v1/leaves/${leaveId}`, {
+                const response = await fetch(`{{ url('/leaves') }}/${leaveId}`, {
                     method: 'DELETE',
                     headers: {
                         'Accept': 'application/json',

@@ -25,7 +25,7 @@
                         </div>
                         <div>
                             <div class="text-xs font-bold uppercase tracking-widest text-indigo-400 mb-1">
-                                GÜZERGAH
+                                Güzergah
                             </div>
                             <h3 class="text-lg font-bold text-slate-800 line-clamp-2" title="{{ $route->route_name }}">
                                 {{ $route->route_name }}
@@ -43,7 +43,7 @@
                                 <div class="relative h-full w-10 bg-white/30"></div>
                             </div>
                             <span class="relative z-10">📍</span> 
-                            <span class="relative z-10">SERVİS DURAKLARI</span>
+                            <span class="relative z-10">Servis durakları</span>
                         </button>
 
                         <a href="{{ route('portal.jv.documents.index', ['token' => $jv->access_token, 'route' => $route->id, 'type' => 'vehicle']) }}" 

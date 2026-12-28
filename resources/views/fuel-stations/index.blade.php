@@ -142,7 +142,7 @@
             const data = await response.json();
 
             this.paymentMode = 'edit';
-            this.paymentFormAction = `/fuel-stations/payments/${paymentId}`;
+            this.paymentFormAction = `{{ url('/fuel-stations/payments') }}/${paymentId}`;
             this.paymentFormMethod = 'PUT';
             this.paymentFormTitle = 'Ödeme Düzenle';
             this.paymentFormSubtitle = 'Kayıtlı ödeme bilgisini güncelle';
@@ -326,7 +326,7 @@
                                             </a>
                                             <button
                                                 type="button"
-                                                data-station="{{ $station->toJson() }}"
+                                                data-station="{{ json_encode($station->only(['id', 'name', 'legal_name', 'address', 'discount_type', 'discount_value', 'vat_rate', 'is_active'])) }}"
                                                 @click="openEditModal(JSON.parse($el.dataset.station))"
                                                 class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 hover:border-blue-200"
                                             >

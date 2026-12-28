@@ -61,7 +61,7 @@
         {{-- Toplam Araç --}}
         <a href="{{ route('vehicles.index') }}" class="group relative overflow-hidden rounded-[32px] bg-gradient-to-br from-indigo-500 to-blue-600 p-6 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Bus.png" alt="Toplam Araç" class="w-24 h-24 drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/bus.webp') }}" alt="Toplam Araç" class="w-24 h-24 drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -76,7 +76,7 @@
         {{-- Şoförsüz Araçlar --}}
         <a href="{{ route('vehicles.index', ['filter' => 'no_driver']) }}" class="group relative overflow-hidden rounded-[32px] bg-gradient-to-br from-purple-500 to-fuchsia-600 p-6 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Seat.png" alt="Personel Yok" class="w-24 h-24 drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/seat.webp') }}" alt="Personel Yok" class="w-24 h-24 drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -91,7 +91,7 @@
         {{-- Muayenesi Yaklaşan --}}
         <a href="{{ route('vehicles.index', ['filter' => 'upcoming_inspection']) }}" class="group relative overflow-hidden rounded-[32px] bg-gradient-to-br from-amber-500 to-orange-500 p-6 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Wrench.png" alt="Muayene" class="w-24 h-24 drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/wrench.webp') }}" alt="Muayene" class="w-24 h-24 drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -106,7 +106,7 @@
         {{-- Sigortası Yaklaşan --}}
         <a href="{{ route('vehicles.index', ['filter' => 'upcoming_insurance']) }}" class="group relative overflow-hidden rounded-[32px] bg-gradient-to-br from-rose-500 to-pink-600 p-6 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Shield.png" alt="Sigorta" class="w-24 h-24 drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/shield.webp') }}" alt="Sigorta" class="w-24 h-24 drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -132,7 +132,7 @@
              }" 
              class="group relative overflow-hidden rounded-[32px] bg-gradient-to-br from-emerald-500 to-teal-500 p-6 shadow-xl hover:shadow-2xl transition-all duration-300">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Automobile.png" alt="Araç Tipi" class="w-24 h-24 drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/automobile.webp') }}" alt="Araç Tipi" class="w-24 h-24 drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -188,7 +188,7 @@
             <div class="relative">
                 <button @click="columnsOpen = !columnsOpen" type="button" class="flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-3 rounded-2xl font-black text-xs transition-all shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-                    FİLTRE
+                    Filtre
                 </button>
                 <div x-show="columnsOpen" @click.away="columnsOpen = false" x-cloak class="absolute right-0 mt-2 w-56 bg-white border border-slate-100 rounded-3xl shadow-xl z-50 p-3">
                     <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3 px-2">Görünecek Sütunlar</div>
@@ -205,11 +205,11 @@
 
             <button @click="importOpen = true" class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-3 rounded-2xl font-black text-sm transition-all shadow-sm hover:-translate-y-0.5">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                TOPLU EKLE
+                Toplu ekle
             </button>
             <a href="{{ route('vehicles.create') }}" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-black text-sm transition-all shadow-lg shadow-indigo-200 hover:-translate-y-0.5">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-                YENİ ARAÇ EKLE
+                Yeni araç ekle
             </a>
         </div>
         @endif
@@ -296,11 +296,11 @@
                                 <div class="flex items-center gap-4">
                                     <div class="h-12 w-12 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 shrink-0 group-hover:bg-indigo-50 group-hover:border-indigo-100 group-hover:text-indigo-600 transition-colors">
                                         @if($vehicle->vehicle_type === 'Otobüs')
-                                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Bus.png" alt="Otobüs" class="w-10 h-10 drop-shadow-md" />
+                                            <img src="{{ asset('assets/emoji/bus.webp') }}" alt="Otobüs" class="w-10 h-10 drop-shadow-md" />
                                         @elseif($vehicle->vehicle_type === 'Minibüs' || $vehicle->vehicle_type === 'Midibüs')
-                                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Minibus.png" alt="Minibüs" class="w-10 h-10 drop-shadow-md" />
+                                            <img src="{{ asset('assets/emoji/minibus.webp') }}" alt="Minibüs" class="w-10 h-10 drop-shadow-md" />
                                         @else
-                                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Automobile.png" alt="Binek" class="w-10 h-10 drop-shadow-md" />
+                                            <img src="{{ asset('assets/emoji/automobile.webp') }}" alt="Binek" class="w-10 h-10 drop-shadow-md" />
                                         @endif
                                     </div>
                                     <div>
@@ -417,7 +417,7 @@
                                                 <a href="https://www.tuvturk.com.tr/hizmetlerimiz/hizli-islemler/arac-muayene-randevusu-alma" 
                                                    target="_blank"
                                                    class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 text-white text-[9px] font-black uppercase tracking-widest hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-500/30 animate-pulse hover:animate-none group">
-                                                    <span>RANDEVU AL</span>
+                                                    <span>Randevu al</span>
                                                     <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                                                 </a>
                                             </div>
@@ -485,7 +485,7 @@
                         <tr>
                             <td colspan="6" class="p-12 text-center text-slate-400">
                                 <div class="mx-auto flex items-center justify-center mb-6">
-                                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Magnifying%20Glass%20Tilted%20Right.png" alt="Bulunamadı" class="w-24 h-24  drop-shadow-xl" />
+                                    <img src="{{ asset('assets/emoji/magnifying-glass-tilted-right.webp') }}" alt="Bulunamadı" class="w-24 h-24  drop-shadow-xl" />
                                 </div>
                                 <div class="text-sm font-bold uppercase tracking-widest">Kayıt Bulunamadı</div>
                             </td>
@@ -576,7 +576,7 @@
                         </div>
                         <p class="text-sm font-bold text-slate-500 mb-4">Sistemde atanabilir personel bulunamadı.</p>
                         @if(auth()->user()->hasPermission('drivers.create'))
-                            <a href="{{ route('drivers.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-50 text-indigo-600 text-xs font-black uppercase tracking-widest hover:bg-indigo-100 transition-colors">YENİ EKLE</a>
+                            <a href="{{ route('drivers.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-50 text-indigo-600 text-xs font-black uppercase tracking-widest hover:bg-indigo-100 transition-colors">Yeni ekle</a>
                         @endif
                     </div>
                 @endforelse
@@ -635,7 +635,7 @@
                                 </p>
                                 <a href="{{ route('vehicles.import.template') }}" class="inline-flex items-center gap-1.5 text-[10px] font-black text-indigo-600 hover:text-indigo-800 uppercase tracking-widest bg-white px-3 py-1.5 rounded-lg border border-indigo-200 transition-colors">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                    ŞABLONU İNDİR
+                                    Şablonu indir
                                 </a>
                             </div>
                         </div>
@@ -655,7 +655,7 @@
                     </button>
                     <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-black text-sm transition-all shadow-lg shadow-indigo-200 flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        YÜKLE VE AKTAR
+                        Yükle ve aktar
                     </button>
                 </div>
             </form>

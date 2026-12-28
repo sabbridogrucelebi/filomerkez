@@ -79,7 +79,7 @@
                         </div>
                         <div class="flex-shrink-0 ml-4">
                             <div class="w-10 h-10 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-600 font-bold shadow-sm">
-                                {{ strtoupper(substr($msg->user->name ?? 'S', 0, 1)) }}
+                                {{ mb_strtoupper(mb_substr($msg->user->name ?? 'S', 0, 1)) }}
                             </div>
                         </div>
                     </div>

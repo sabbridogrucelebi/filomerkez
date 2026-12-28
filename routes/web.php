@@ -49,85 +49,6 @@ use App\Http\Controllers\SuperAdmin\CompanyController as SuperAdminCompanyContro
 
 require __DIR__.'/insurer.php';
 
-Route::get('/run-migrations-secret', function () {
-    try {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        return "Veritabanı başarıyla güncellendi! Çıktı:<br><pre>" . \Illuminate\Support\Facades\Artisan::output() . "</pre>";
-    } catch (\Exception $e) {
-        return "Hata oluştu: " . $e->getMessage();
-    }
-});
-
-Route::get('/run-analyze-stops-secret', function () {
-    set_time_limit(0);
-    try {
-        \Illuminate\Support\Facades\DB::table('learned_stops')->truncate();
-        \Illuminate\Support\Facades\Artisan::call('trips:analyze-stops');
-        return "Tüm eski duraklar silindi ve Sanal duraklar baştan başarıyla öğrenildi! Çıktı:<br><pre>" . \Illuminate\Support\Facades\Artisan::output() . "</pre>";
-    } catch (\Exception $e) {
-        return "Hata oluştu: " . $e->getMessage();
-    }
-});
-
-Route::get('/debug-traffic-lights', function () {
-    $client = new \GuzzleHttp\Client();
-    $lat = 37.9405; $lng = 32.5082;
-    $query = "[out:json];(node(around:150,{$lat},{$lng})[\"highway\"=\"traffic_signals\"];);out;";
-    $endpoints = [
-        "https://z.overpass-api.de/api/interpreter",
-        "https://lz4.overpass-api.de/api/interpreter",
-        "https://overpass.kumi.systems/api/interpreter",
-        "http://overpass.osm.rambler.ru/cgi/interpreter",
-        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-        "https://overpass-api.de/api/interpreter"
-    ];
-    $results = [];
-    foreach ($endpoints as $url) {
-        try {
-            $response = $client->post($url, [
-                'form_params' => ['data' => $query],
-                'timeout' => 5,
-            ]);
-            $results[] = "SUCCESS with {$url}: " . e(substr($response->getBody()->getContents(), 0, 100)) . "...";
-        } catch (\Exception $e) {
-            $results[] = "FAIL with {$url}: " . $e->getMessage();
-        }
-    }
-    return "Endpoint Tests:<br><pre>" . implode("\n\n", $results) . "</pre>";
-});
-
-Route::get('/debug-logs-secret-123', function() {
-    $files = glob(storage_path('logs/laravel-*.log'));
-    if(empty($files)) { $files = [storage_path('logs/laravel.log')]; }
-    rsort($files);
-    $latest = $files[0] ?? storage_path('logs/laravel.log');
-    if (file_exists($latest)) {
-        $lines = file($latest);
-        return '<pre>' . implode("", array_slice($lines, -250)) . '</pre>';
-    }
-    return "No logs.";
-});
-
-Route::get('/debug-share-test', function() {
-    try {
-        $count = \App\Models\SharedPlayback::count();
-        return "Tablo çalışıyor! Kayıt sayısı: " . $count;
-    } catch (\Exception $e) {
-        return "Veritabanı Hatası: " . $e->getMessage();
-    }
-});
-
-Route::get('/clear-cache-secret', function() {
-    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
-    \Illuminate\Support\Facades\Artisan::call('cache:clear');
-    \Illuminate\Support\Facades\Artisan::call('view:clear');
-    \Illuminate\Support\Facades\Artisan::call('config:clear');
-    if (function_exists('opcache_reset')) {
-        opcache_reset();
-    }
-    return 'Tüm önbellekler (Cache, Config, Views, OPcache) başarıyla temizlendi!';
-});
-
 Route::get('/', function () {
     return redirect()->route('login');
 });
@@ -140,23 +61,10 @@ Route::prefix('portal/jv/{token}')->name('portal.jv.')->group(function () {
     Route::delete('/routes/{route}/documents/{document}', [\App\Http\Controllers\JointVenturePortalController::class, 'destroyDocument'])->name('documents.destroy');
 });
 
-Route::get('/run-migrations', function () {
-    try {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-
-        \App\Models\Fuel::withoutEvents(function () {
-            app(\App\Services\FuelPricingService::class)->repriceAll();
-
-            $controller = app(\App\Http\Controllers\FuelStationController::class);
-            foreach (\App\Models\FuelStation::query()->orderBy('id')->get() as $station) {
-                $controller->recalculateStationFuels($station);
-            }
-        });
-
-        return 'Veritabanı güncellemeleri (migrations) ve eski yakıt fişlerinin yeni KDV DAHİL kuralına göre hesaplanması başarıyla tamamlandı! <br><br> Çıktı: <br><pre>' . \Illuminate\Support\Facades\Artisan::output() . '</pre>';
-    } catch (\Exception $e) {
-        return 'Hata oluştu: ' . $e->getMessage();
-    }
+// Sistem bakımı: cPanel'de terminal yok; yalnızca oturum açmış firma yöneticisi çalıştırabilir
+Route::middleware(['auth', 'company_admin', 'throttle:6,1'])->group(function () {
+    Route::get('/run-migrations', [\App\Http\Controllers\SystemMaintenanceController::class, 'migrate']);
+    Route::get('/clear-cache-now', [\App\Http\Controllers\SystemMaintenanceController::class, 'clearCache']);
 });
 
 /*
@@ -168,12 +76,6 @@ Route::get('/privacy-policy', function () {
     return view('privacy-policy');
 })->name('privacy-policy');
 
-// Geçici: Yeni yetkileri veritabanına ekle (kullandıktan sonra SİLİNECEK)
-Route::get('/run-permission-seeder-2026', function () {
-    \Artisan::call('db:seed', ['--class' => 'UpdatePermissionsSeeder', '--force' => true]);
-    return 'Tüm yetkiler başarıyla güncellendi! ✅ Bu rotayı artık silebilirsiniz.';
-});
-
 Route::get('/gizlilik', function () {
     return view('privacy-policy');
 })->name('gizlilik');
@@ -184,7 +86,7 @@ Route::get('/gizlilik', function () {
 | cPanel cron komutu: curl -s "https://domain.com/app/cron/backup?key=spilot-cron-2026" > /dev/null
 |--------------------------------------------------------------------------
 */
-Route::get('/cron/backup', [\App\Http\Controllers\BackupController::class, 'cronTrigger']);
+Route::get('/cron/backup', [\App\Http\Controllers\BackupController::class, 'cronTrigger'])->middleware('throttle:4,1');
 
 Route::get('/cron/maintenance-check', function (\Illuminate\Http\Request $request) {
     if ($request->key !== 'filo-deploy-2026') {
@@ -194,38 +96,6 @@ Route::get('/cron/maintenance-check', function (\Illuminate\Http\Request $reques
     return "Bakım kontrolü çalıştırıldı: " . \Illuminate\Support\Facades\Artisan::output();
 });
 
-Route::get('/cron/deploy', function (\Illuminate\Http\Request $request) {
-    if ($request->key !== 'filo-deploy-2026') {
-        abort(403, 'Yetkisiz erişim');
-    }
-    
-    // 1. Cache'leri temizle (View, Route, Config vb.)
-    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
-    echo "CACHE TEMIZLENDI\n\n";
-
-    // DEBUG MUSTAFA
-    $mustafa = \App\Models\Fleet\Driver::where('full_name', 'like', '%Mustafa PEKUYAR%')->first();
-    if ($mustafa) {
-        $docs = $mustafa->documents()->get(['id', 'document_type', 'start_date', 'end_date', 'archived_at']);
-        echo "MUSTAFA DOCS: \n" . json_encode($docs) . "\n\n";
-    }
-
-    // 2. Git Pull İşlemi
-    $repoPath = '/home/u2545454/repositories/filomerkez_v2';
-    
-    $pullOutput = 'shell_exec disabled';
-    $deployOutput = 'shell_exec disabled';
-    
-    if (function_exists('shell_exec')) {
-        // 2. Github'dan yeni kodları çek (Update from remote)
-        $pullOutput = shell_exec("cd {$repoPath} && git pull origin main 2>&1");
-        
-        // 3. cPanel deploy işlemini tetikle (Deploy HEAD commit)
-        $deployOutput = shell_exec("/usr/local/cpanel/bin/uapi VersionControl deploy repository_root={$repoPath} 2>&1");
-    }
-    
-    return "CACHE TEMIZLENDI\n\nPULL SONUCU:\n" . $pullOutput . "\n\nDEPLOY SONUCU:\n" . $deployOutput;
-});
 /*
 |--------------------------------------------------------------------------
 | PUBLIC VEHICLE IMAGE UPLOAD
@@ -344,6 +214,7 @@ Route::get('/vehicle-tracking/live', [\App\Http\Controllers\LiveTrackingControll
     ->name('vehicle-tracking.live');
 
 Route::get('/vehicle-tracking/history', [\App\Http\Controllers\LiveTrackingController::class, 'historyData'])
+    ->middleware(['auth', 'permission:vehicle_tracking.view'])
     ->name('vehicle-tracking.history');
 
 Route::post('/vehicle-tracking/assign-imei', [\App\Http\Controllers\LiveTrackingController::class, 'assignImei'])
@@ -360,7 +231,7 @@ use App\Http\Controllers\LiveTrackingController;
 Route::post('/fix-konum', function() {
     $deleted = \App\Models\Fleet\VehicleLocation::where('latitude', 41.0082)->where('longitude', 28.9784)->delete();
     return response()->json(['success' => true, 'count' => $deleted]);
-})->name('fix-konum');
+})->middleware(['auth', 'permission:vehicles.edit'])->name('fix-konum');
 
 Route::get('/vehicle-tracking/definitions', [LiveTrackingController::class, 'definitions'])
     ->middleware(['auth', 'permission:vehicle_tracking.view'])
@@ -389,26 +260,6 @@ Route::get('/vehicle-tracking/reports/speed-alarm', [\App\Http\Controllers\Api\V
 Route::get('/vehicle-tracking/reports/idle-time', [\App\Http\Controllers\Api\V1\ReportsApiController::class, 'idleTimeReportData'])
     ->middleware(['auth', 'permission:vehicle_tracking.view'])
     ->name('vehicle-tracking.reports.idle-time');
-
-Route::get('/debug-idle', function() {
-    $loc = \App\Models\Fleet\VehicleLocation::whereNotNull('status')->orderBy('id', 'desc')->first();
-    return response()->json([
-        'raw_status' => $loc->getRawOriginal('status'),
-        'cast_status' => $loc->status,
-        'acc_isset' => isset($loc->status['acc']),
-        'acc_value' => $loc->status['acc'] ?? null,
-    ]);
-});
-// cPanel Terminal Alternatifi (Geçici)
-Route::get('/run-migrations', function() {
-    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-    return "Migrate tamamlandı: " . \Illuminate\Support\Facades\Artisan::output();
-});
-
-Route::get('/run-reports', function() {
-    \Illuminate\Support\Facades\Artisan::call('reports:calculate-daily');
-    return "Raporlar hesaplandı: " . \Illuminate\Support\Facades\Artisan::output();
-});
 
 // Wizard routes
 Route::post('/vehicle-tracking/wizard/check-imei', [\App\Http\Controllers\LiveTrackingController::class, 'wizardCheckImei'])
@@ -463,6 +314,7 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::get('/telegram-kasko/migrate', [TelegramKaskoNotificationController::class, 'migrateStorage'])
+        ->middleware('permission:telegram.manage')
         ->name('telegram-kasko.migrate');
     Route::get('/telegram-kasko', [TelegramKaskoNotificationController::class, 'index'])
         ->middleware('permission:telegram.manage')
@@ -505,6 +357,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/conversations/{conversation}/messages', [\App\Http\Controllers\Api\V1\ChatApiController::class, 'messages']);
         Route::post('/conversations/{conversation}/messages', [\App\Http\Controllers\Api\V1\ChatApiController::class, 'sendMessage']);
         Route::delete('/conversations/{conversation}/messages/{message}', [\App\Http\Controllers\Api\V1\ChatApiController::class, 'deleteMessage']);
+        Route::post('/conversations/{conversation}/call', [\App\Http\Controllers\Api\V1\ChatApiController::class, 'handleCall']);
         Route::post('/profile-photo', [\App\Http\Controllers\Api\V1\ChatApiController::class, 'uploadProfilePhoto']);
     });
     Route::get('/chat/unread-count', [\App\Http\Controllers\Api\V1\ChatApiController::class, 'unreadCount'])->name('chat.unread');
@@ -727,13 +580,13 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::get('/backups', [\App\Http\Controllers\BackupController::class, 'index'])
-        ->name('backups.index');
+        ->middleware('company_admin')->name('backups.index');
     Route::get('/backups/download/{file}', [\App\Http\Controllers\BackupController::class, 'download'])
-        ->name('backups.download');
+        ->middleware('company_admin')->name('backups.download');
     Route::post('/backups/restore', [\App\Http\Controllers\BackupController::class, 'restore'])
-        ->name('backups.restore');
+        ->middleware('company_admin')->name('backups.restore');
     Route::post('/backups/run-now', [\App\Http\Controllers\BackupController::class, 'runNow'])
-        ->name('backups.run-now');
+        ->middleware('company_admin')->name('backups.run-now');
 
     /*
     |--------------------------------------------------------------------------
@@ -774,6 +627,15 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('drivers', DriverController::class)
         ->middleware('permission:drivers.view');
+    // Personel izinleri (yetki denetimi denetleyicide)
+    Route::get('/leaves', [\App\Http\Controllers\LeaveController::class, 'index'])->name('leaves.index');
+    Route::post('/leaves', [\App\Http\Controllers\LeaveController::class, 'store'])->name('leaves.store');
+    Route::delete('/leaves/{leave}', [\App\Http\Controllers\LeaveController::class, 'destroy'])->name('leaves.destroy');
+
+    // Müşteri ekstresi verisi (mobil ile aynı hesap)
+    Route::get('/customers/{customer}/statement-data', [\App\Http\Controllers\Api\V1\CustomerStatementApiController::class, 'statement'])
+        ->middleware('permission:customers.view')->name('customers.statement-data');
+
     Route::post('/drivers/{driver}/approve', [\App\Http\Controllers\DriverController::class, 'approve'])
         ->middleware(['auth', 'permission:drivers.edit'])
         ->name('drivers.approve');
@@ -785,8 +647,8 @@ Route::middleware('auth')->group(function () {
         ->middleware(['auth', 'permission:drivers.delete'])
         ->name('drivers.reject');
 
-    Route::post('drivers/{driver}/leave-work', [\App\Http\Controllers\DriverController::class, 'leaveWork'])->name('drivers.leave-work');
-    Route::post('drivers/{driver}/change-vehicle', [DriverController::class, 'changeVehicle'])->name('drivers.change-vehicle');
+    Route::post('drivers/{driver}/leave-work', [\App\Http\Controllers\DriverController::class, 'leaveWork'])->middleware('permission:drivers.edit')->name('drivers.leave-work');
+    Route::post('drivers/{driver}/change-vehicle', [DriverController::class, 'changeVehicle'])->middleware('permission:drivers.edit')->name('drivers.change-vehicle');
 
     Route::get('/customers/{customer}/company-documents', [\App\Http\Controllers\CustomerCompanyDocumentController::class, 'index'])
         ->middleware('permission:customers.view')
@@ -926,6 +788,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:payrolls.view');
 
     Route::resource('expenses', ExpenseController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
         ->middleware('permission:expenses.view');
 
     Route::resource('documents', DocumentController::class)
@@ -957,6 +820,7 @@ Route::middleware('auth')->group(function () {
         ->name('company-documents.zip');
 
     Route::resource('company-documents', \App\Http\Controllers\CompanyDocumentController::class)
+        ->only(['index', 'store', 'destroy'])
         ->middleware('permission:company_documents.view');
 
     /*
@@ -1077,14 +941,14 @@ Route::middleware('auth')->group(function () {
         ->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])
-        ->name('profile.destroy');
 
     Route::get('/support', function () {
         return view('support');
     })->name('support');
 
     // PilotCell
+    Route::get('/pilotcell/location/latest/{tripId}', [\App\Http\Controllers\Api\V1\PilotCellLocationApiController::class, 'latest'])
+        ->middleware('permission:pilotcell.view');
     Route::get('/pilotcell', [\App\Http\Controllers\PilotCellController::class, 'dashboard'])
         ->middleware(['auth', 'permission:pilotcell.view'])
         ->name('pilotcell.dashboard');
@@ -1181,15 +1045,6 @@ Route::get('/invite/driver/{token}', [\App\Http\Controllers\DriverInviteControll
 Route::post('/invite/driver/{token}', [\App\Http\Controllers\DriverInviteController::class, 'store'])->name('invite.driver.store');
 
 // Temporary migration route for cPanel without terminal
-Route::get('/run-migration-now', function () {
-    try {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        return "Veritabanı başarıyla güncellendi! (Migrations ran successfully). Bu sekmeyi kapatabilirsiniz.";
-    } catch (\Exception $e) {
-        return "Hata oluştu: " . $e->getMessage();
-    }
-});
-
 require __DIR__ . '/auth.php';
 
 /*
@@ -1248,16 +1103,3 @@ Route::prefix('super-admin')
             ->name('support-tickets.reply');
     });
 
-Route::get('/run-migrations', function () {
-    try {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        return "Veritabanı güncellemeleri başarıyla tamamlandı!<br><br><pre>" . \Illuminate\Support\Facades\Artisan::output() . "</pre><br><a href='/'>Ana Sayfaya Dön</a>";
-    } catch (\Exception $e) {
-        return "Hata oluştu: " . $e->getMessage();
-    }
-});
-
-Route::get('/clear-cache-now', function () {
-    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
-    return 'Cache cleared!';
-});

@@ -18,18 +18,20 @@ class MaintenanceController extends Controller
 
         $query = $this->filteredQuery($request);
 
-        $maintenances = $query->get();
+        // Özetler tüm kayıtlardan, liste sayfa sayfa gelir
+        $all = $query->clone()->without(['vehicle', 'creator'])->setEagerLoads([])->get(['id', 'amount', 'service_date', 'next_service_date']);
+        $maintenances = $query->paginate(50)->withQueryString();
 
         $vehicles = Vehicle::orderBy('plate')->get();
 
-        $totalMaintenances = $maintenances->count();
-        $totalAmount = (float) $maintenances->sum('amount');
+        $totalMaintenances = $all->count();
+        $totalAmount = (float) $all->sum('amount');
 
-        $thisMonthMaintenances = $maintenances->filter(function ($item) {
+        $thisMonthMaintenances = $all->filter(function ($item) {
             return optional($item->service_date)?->format('Y-m') === now()->format('Y-m');
         })->count();
 
-        $upcomingMaintenances = $maintenances->filter(function ($item) {
+        $upcomingMaintenances = $all->filter(function ($item) {
             return !is_null($item->next_service_date)
                 && optional($item->next_service_date)->startOfDay()->gte(now()->startOfDay());
         })->count();
@@ -105,6 +107,7 @@ class MaintenanceController extends Controller
             'end_date' => $request->end_date,
         ];
 
+        ini_set('memory_limit', '512M'); // bin satırlık dökümde varsayılan sınır yetmiyor
         $pdf = Pdf::loadView('maintenances.pdf', [
             'maintenances' => $maintenances,
             'filters' => $filters,

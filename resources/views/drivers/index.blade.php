@@ -24,7 +24,7 @@
     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-5">
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/People/Man%20Pilot.png" alt="Toplam Filo" class="w-24 h-24  drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/man-pilot.webp') }}" alt="Toplam Filo" class="w-24 h-24  drop-shadow-2xl" />
             </div>
             <div class="relative z-10 flex flex-col justify-between h-full">
                 <div class="flex items-center justify-between">
@@ -39,7 +39,7 @@
 
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Check%20Mark%20Button.png" alt="Aktif Görev" class="w-24 h-24  drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/check-mark-button.webp') }}" alt="Aktif Görev" class="w-24 h-24  drop-shadow-2xl" />
             </div>
             <div class="relative z-10 flex flex-col justify-between h-full">
                 <div class="flex items-center justify-between">
@@ -54,7 +54,7 @@
 
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Sleeping%20Face.png" alt="Pasif Durum" class="w-24 h-24  drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/sleeping-face.webp') }}" alt="Pasif Durum" class="w-24 h-24  drop-shadow-2xl" />
             </div>
             <div class="relative z-10 flex flex-col justify-between h-full">
                 <div class="flex items-center justify-between">
@@ -69,7 +69,7 @@
 
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Cross%20Mark.png" alt="Kritik Belge" class="w-24 h-24  drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/cross-mark.webp') }}" alt="Kritik Belge" class="w-24 h-24  drop-shadow-2xl" />
             </div>
             <div class="relative z-10 flex flex-col justify-between h-full">
                 <div class="flex items-center justify-between">
@@ -84,7 +84,7 @@
 
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Tear-Off%20Calendar.png" alt="Takip Gereken" class="w-24 h-24  drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/tear-off-calendar.webp') }}" alt="Takip Gereken" class="w-24 h-24  drop-shadow-2xl" />
             </div>
             <div class="relative z-10 flex flex-col justify-between h-full">
                 <div class="flex items-center justify-between">
@@ -114,10 +114,10 @@
                             title="Davet linkini açıp kapatır">
                         @if(auth()->user()->company->is_driver_invite_active)
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path></svg>
-                            <span>LİNKİ KAPAT</span>
+                            <span>Linki kapat</span>
                         @else
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                            <span>LİNKİ AÇ</span>
+                            <span>Linki aç</span>
                         @endif
                     </button>
                 </form>
@@ -137,16 +137,16 @@
                         class="flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-5 py-3 rounded-2xl font-black text-sm transition-all shadow-sm border border-indigo-100 hover:-translate-y-0.5"
                         title="Personellerin kendi kaydını yapabileceği formu kopyala">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
-                    <span>LİNK KOPYALA</span>
+                    <span>Link kopyala</span>
                 </button>
                 @endif
                 <button @click="importOpen = true" class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-3 rounded-2xl font-black text-sm transition-all shadow-sm hover:-translate-y-0.5">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                    TOPLU EKLE
+                    Toplu ekle
                 </button>
                 <a href="{{ route('drivers.create') }}" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-black text-sm transition-all shadow-lg shadow-indigo-200 hover:-translate-y-0.5">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-                    YENİ PERSONEL EKLE
+                    Yeni personel ekle
                 </a>
                 @endif
             </div>
@@ -239,7 +239,7 @@
                                             @csrf
                                             <button type="submit" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-black shadow-sm transition-colors">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                                                KABUL ET
+                                                Kabul et
                                             </button>
                                         </form>
                                         <form action="{{ route('drivers.reject', $pending) }}" method="POST" class="inline" onsubmit="return confirm('Bu personelin başvurusunu reddetmek ve silmek istediğinize emin misiniz?');">
@@ -401,7 +401,7 @@
     @else
         <div class="rounded-[40px] border border-dashed border-slate-200 bg-white p-20 text-center shadow-sm relative overflow-hidden">
             <div class="mx-auto flex items-center justify-center mb-6">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Magnifying%20Glass%20Tilted%20Right.png" alt="Bulunamadı" class="w-32 h-32  drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/magnifying-glass-tilted-right.webp') }}" alt="Bulunamadı" class="w-32 h-32  drop-shadow-2xl" />
             </div>
             <h3 class="mt-6 text-xl font-black text-slate-900">Aradığınız kriterlere uygun personel bulunamadı.</h3>
             <p class="mt-2 text-sm font-medium text-slate-500">Filtreleri temizlemeyi veya yeni bir arama yapmayı deneyin.</p>
@@ -471,7 +471,7 @@
                                 </p>
                                 <a href="{{ route('drivers.import.template') }}" class="inline-flex items-center gap-1.5 text-[10px] font-black text-indigo-600 hover:text-indigo-800 uppercase tracking-widest bg-white px-3 py-1.5 rounded-lg border border-indigo-200 transition-colors">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                    ŞABLONU İNDİR
+                                    Şablonu indir
                                 </a>
                             </div>
                         </div>
@@ -546,7 +546,7 @@
                     </button>
                     <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-black text-sm transition-all shadow-lg shadow-indigo-200 flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        YÜKLE VE AKTAR
+                        Yükle ve aktar
                     </button>
                 </div>
             </form>
@@ -558,7 +558,7 @@
     function copyToClipboard(text, btn) {
         navigator.clipboard.writeText(text).then(function() {
             let originalText = btn.innerHTML;
-            btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> <span>KOPYALANDI!</span>`;
+            btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg> <span>Kopyalandı!</span>`;
             btn.classList.add('bg-emerald-50', 'text-emerald-600', 'border-emerald-200');
             btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-100');
             setTimeout(() => {

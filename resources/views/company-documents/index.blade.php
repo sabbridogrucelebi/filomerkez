@@ -18,14 +18,14 @@
 
     @if(session('success'))
         <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 shadow-sm flex items-center gap-3">
-            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Check%20Mark%20Button.png" class="w-6 h-6">
+            <img src="{{ asset('assets/emoji/check-mark-button.webp') }}" class="w-6 h-6">
             {{ session('success') }}
         </div>
     @endif
 
     @if(session('error'))
         <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 shadow-sm flex items-center gap-3">
-            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Cross%20Mark.png" class="w-6 h-6">
+            <img src="{{ asset('assets/emoji/cross-mark.webp') }}" class="w-6 h-6">
             {{ session('error') }}
         </div>
     @endif
@@ -33,7 +33,7 @@
     @if ($errors->any())
         <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 shadow-sm flex flex-col gap-2">
             <div class="flex items-center gap-3 font-semibold">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Cross%20Mark.png" class="w-6 h-6">
+                <img src="{{ asset('assets/emoji/cross-mark.webp') }}" class="w-6 h-6">
                 Lütfen aşağıdaki hataları düzeltin:
             </div>
             <ul class="list-disc space-y-1 pl-10">
@@ -55,20 +55,20 @@
         <div class="flex flex-wrap items-center gap-3">
             <button x-show="selectedIds.length > 0" @click="downloadSelected"
                class="inline-flex items-center gap-2 rounded-2xl bg-slate-800 px-5 py-3 text-sm font-semibold text-white shadow-lg hover:scale-[1.02] transition">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Inbox%20Tray.png" class="w-5 h-5">
+                <img src="{{ asset('assets/emoji/inbox-tray.webp') }}" class="w-5 h-5">
                 <span x-text="`Seçilenleri İndir (${selectedIds.length})`"></span>
             </button>
 
             <button x-show="selectedIds.length > 0" @click="deleteSelected"
                class="inline-flex items-center gap-2 rounded-2xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-lg hover:scale-[1.02] transition">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Wastebasket.png" class="w-5 h-5">
+                <img src="{{ asset('assets/emoji/wastebasket.webp') }}" class="w-5 h-5">
                 <span x-text="`Seçilenleri Sil (${selectedIds.length})`"></span>
             </button>
 
             @if(auth()->user()->hasPermission('company_documents.create'))
             <button @click="showUploadModal = true"
                class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 hover:scale-[1.02] transition">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Outbox%20Tray.png" class="w-5 h-5">
+                <img src="{{ asset('assets/emoji/outbox-tray.webp') }}" class="w-5 h-5">
                 <span>Yeni Evrak Yükle</span>
             </button>
             @endif
@@ -79,7 +79,7 @@
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/File%20Cabinet.png" alt="Toplam" class="w-24 h-24 drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/file-cabinet.webp') }}" alt="Toplam" class="w-24 h-24 drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -94,7 +94,7 @@
 
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Chart%20Increasing%20with%20Yen.png" alt="Vergi" class="w-24 h-24 drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/chart-increasing-with-yen.webp') }}" alt="Vergi" class="w-24 h-24 drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -109,7 +109,7 @@
 
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Rolled-Up%20Newspaper.png" alt="Sicil" class="w-24 h-24 drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/rolled-up-newspaper.webp') }}" alt="Sicil" class="w-24 h-24 drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -124,7 +124,7 @@
 
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Fountain%20Pen.png" alt="İmza" class="w-24 h-24 drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/fountain-pen.webp') }}" alt="İmza" class="w-24 h-24 drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -188,9 +188,9 @@
                                 <div class="flex items-center gap-4">
                                     <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-slate-100 text-lg shadow-sm">
                                         @if(str_contains(strtolower($doc->file_path), '.pdf'))
-                                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Page%20Facing%20Up.png" class="w-8 h-8">
+                                            <img src="{{ asset('assets/emoji/page-facing-up.webp') }}" class="w-8 h-8">
                                         @else
-                                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Framed%20Picture.png" class="w-8 h-8">
+                                            <img src="{{ asset('assets/emoji/camera-with-flash.webp') }}" class="w-8 h-8">
                                         @endif
                                     </div>
                                     <div class="text-sm font-extrabold tracking-wide text-slate-900">
@@ -230,7 +230,7 @@
                             <td colspan="5" class="px-6 py-14 text-center">
                                 <div class="mx-auto max-w-md">
                                     <div class="mb-6 flex justify-center">
-                                        <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Open%20File%20Folder.png" class="w-24 h-24 drop-shadow-xl" />
+                                        <img src="{{ asset('assets/emoji/open-file-folder.webp') }}" class="w-24 h-24 drop-shadow-xl" />
                                     </div>
                                     <div class="text-base font-semibold text-slate-700">Henüz evrak yüklenmemiş.</div>
                                 </div>
@@ -261,7 +261,7 @@
                         <div class="bg-white px-4 pb-4 pt-5 sm:p-8">
                             <div class="sm:flex sm:items-start">
                                 <div class="mx-auto flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl bg-indigo-50 sm:mx-0 sm:h-16 sm:w-16">
-                                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Outbox%20Tray.png" class="w-10 h-10">
+                                    <img src="{{ asset('assets/emoji/outbox-tray.webp') }}" class="w-10 h-10">
                                 </div>
                                 <div class="mt-3 text-center sm:ml-6 sm:mt-0 sm:text-left w-full">
                                     <h3 class="text-xl font-black leading-6 text-slate-900" id="modal-title">Evrak Yükle</h3>

@@ -143,20 +143,20 @@
                     <select name="document_type" x-model="docType" @change="updateName()" class="block w-full rounded-xl border-0 py-2.5 px-3 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
                         <option value="">-- Tür Seçin --</option>
                         @if($isVehicle)
-                            <option value="RUHSAT BELGESİ">RUHSAT BELGESİ</option>
-                            <option value="MUAYENE BELGESİ">MUAYENE BELGESİ</option>
-                            <option value="SİGORTA BELGESİ">SİGORTA BELGESİ</option>
-                            <option value="EKSOZ MUAYENE BELGESİ">EKSOZ MUAYENE BELGESİ</option>
-                            <option value="GÜZERGAH BELGESİ">GÜZERGAH BELGESİ</option>
-                            <option value="İMM POLİÇESİ">İMM POLİÇESİ</option>
-                            <option value="KASKO POLİÇESİ">KASKO POLİÇESİ</option>
-                            <option value="KOLTUK SİGORTASI">KOLTUK SİGORTASI</option>
+                            <option value="RUHSAT BELGESİ">Ruhsat belgesi</option>
+                            <option value="MUAYENE BELGESİ">Muayene belgesi</option>
+                            <option value="SİGORTA BELGESİ">Sigorta belgesi</option>
+                            <option value="EKSOZ MUAYENE BELGESİ">Egzoz muayene belgesi</option>
+                            <option value="GÜZERGAH BELGESİ">Güzergah belgesi</option>
+                            <option value="İMM POLİÇESİ">İMM poliçesi</option>
+                            <option value="KASKO POLİÇESİ">Kasko poliçesi</option>
+                            <option value="KOLTUK SİGORTASI">Koltuk sigortası</option>
                         @else
-                            <option value="EHLİYET">EHLİYET</option>
-                            <option value="SRC BELGESİ">SRC BELGESİ</option>
-                            <option value="PSİKOTEKNİK BELGESİ">PSİKOTEKNİK BELGESİ</option>
-                            <option value="SABIKA KAYDI">SABIKA KAYDI</option>
-                            <option value="SAĞLIK RAPORU">SAĞLIK RAPORU</option>
+                            <option value="EHLİYET">Ehliyet</option>
+                            <option value="SRC BELGESİ">SRC belgesi</option>
+                            <option value="PSİKOTEKNİK BELGESİ">Psikoteknik belgesi</option>
+                            <option value="SABIKA KAYDI">Sabıka kaydı</option>
+                            <option value="SAĞLIK RAPORU">Sağlık raporu</option>
                         @endif
                     </select>
                 </div>

@@ -16,28 +16,28 @@
             'count' => $customers->where('customer_type', 'Fabrika')->count(),
             'note' => 'Fabrika türündeki müşteriler',
             'gradient' => 'from-orange-500 to-amber-500',
-            'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Factory.png" class="w-12 h-12" />',
+            'icon' => '<img src="'.asset('assets/emoji/factory.webp').'" class="w-12 h-12" />',
         ],
         [
             'label' => 'Okul Müşteri Sayısı',
             'count' => $customers->where('customer_type', 'Okul')->count(),
             'note' => 'Okul türündeki müşteriler',
             'gradient' => 'from-blue-500 to-cyan-500',
-            'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/School.png" class="w-12 h-12" />',
+            'icon' => '<img src="'.asset('assets/emoji/school.webp').'" class="w-12 h-12" />',
         ],
         [
             'label' => 'Resmi Daire Sayısı',
             'count' => $customers->where('customer_type', 'Resmi Daire')->count(),
             'note' => 'Resmi kurum müşterileri',
             'gradient' => 'from-violet-500 to-fuchsia-500',
-            'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Classical%20Building.png" class="w-12 h-12" />',
+            'icon' => '<img src="'.asset('assets/emoji/classical-building.webp').'" class="w-12 h-12" />',
         ],
         [
             'label' => 'Diğer Servisler',
             'count' => $customers->where('customer_type', 'Diğer Servisler')->count(),
             'note' => 'Diğer hizmet müşterileri',
             'gradient' => 'from-emerald-500 to-teal-500',
-            'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Receipt.png" class="w-12 h-12" />',
+            'icon' => '<img src="'.asset('assets/emoji/receipt.webp').'" class="w-12 h-12" />',
         ],
     ];
 
@@ -77,7 +77,7 @@
 
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Office%20Building.png" alt="Müşteri" class="w-24 h-24  drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/office-building.webp') }}" alt="Müşteri" class="w-24 h-24  drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -92,7 +92,7 @@
 
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Check%20Mark%20Button.png" alt="Aktif" class="w-24 h-24  drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/check-mark-button.webp') }}" alt="Aktif" class="w-24 h-24  drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -107,7 +107,7 @@
 
         <div class="group relative overflow-hidden rounded-[32px] bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-xl hover:-translate-y-1">
             <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700 drop-shadow-2xl z-0">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Zzz.png" alt="Pasif" class="w-24 h-24  drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/sleeping-face.webp') }}" alt="Pasif" class="w-24 h-24  drop-shadow-2xl" />
             </div>
             <div class="relative flex flex-col justify-between h-full z-10">
                 <div class="flex items-center justify-between">
@@ -214,7 +214,7 @@
                             <td class="px-6 py-5">
                                 <div class="flex items-center gap-4">
                                     <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 border border-indigo-100 text-lg shadow-inner">
-                                        <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Office%20Building.png" class="w-8 h-8 drop-shadow-md">
+                                        <img src="{{ asset('assets/emoji/office-building.webp') }}" class="w-8 h-8 drop-shadow-md">
                                     </div>
 
                                     <div>
@@ -308,7 +308,7 @@
                             <td colspan="7" class="px-6 py-14 text-center">
                                 <div class="mx-auto max-w-md">
                                     <div class="mb-6 flex justify-center">
-                                        <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Magnifying%20Glass%20Tilted%20Right.png" alt="Bulunamadı" class="w-24 h-24 drop-shadow-xl " />
+                                        <img src="{{ asset('assets/emoji/magnifying-glass-tilted-right.webp') }}" alt="Bulunamadı" class="w-24 h-24 drop-shadow-xl " />
                                     </div>
                                     <div class="text-base font-semibold text-slate-700">Henüz müşteri kaydı yok</div>
                                     <div class="mt-1 text-sm text-slate-500">

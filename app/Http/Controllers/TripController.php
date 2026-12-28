@@ -535,9 +535,7 @@ class TripController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('trips.view'), 403);
 
-        $trip->load(['serviceRoute', 'vehicle', 'driver', 'morningVehicle', 'eveningVehicle']);
-
-        return view('trips.show', compact('trip'));
+        return redirect()->route('trips.edit', $trip);
     }
 
     public function edit(Trip $trip)

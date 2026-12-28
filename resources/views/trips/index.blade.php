@@ -68,7 +68,7 @@
         {{-- BOŞ DURUM --}}
         <div class="flex flex-col items-center justify-center rounded-[32px] border border-slate-200/60 bg-white/50 py-24 shadow-sm backdrop-blur no-print">
             <div class="mb-6 flex items-center justify-center">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Office%20Building.png" alt="Müşteri Seçilmedi" class="w-32 h-32  drop-shadow-2xl" />
+                <img src="{{ asset('assets/emoji/office-building.webp') }}" alt="Müşteri Seçilmedi" class="w-32 h-32  drop-shadow-2xl" />
             </div>
             <h3 class="text-xl font-bold text-slate-900">Müşteri Seçilmedi</h3>
             <p class="mt-2 max-w-sm text-center text-sm text-slate-500">Puantaj tablosunu görüntülemek ve veri girişi yapmak için lütfen yukarıdan bir müşteri seçiniz.</p>
@@ -305,7 +305,7 @@
         {{-- TEVKİFAT KARTI --}}
         <div class="mt-5 rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Scissors.png" alt="Tevkifat" class="w-16 h-16 drop-shadow-xl" />
+                <img src="{{ asset('assets/emoji/scissors.webp') }}" alt="Tevkifat" class="w-16 h-16 drop-shadow-xl" />
                 <div>
                     <div class="text-sm font-bold text-amber-800">Tevkifat Tutarı (%{{ $summary['withholding_rate'] }})</div>
                     <p class="text-xs font-medium text-amber-600 mt-0.5">Bu tutar faturada KDV'den düşülecektir.</p>
@@ -321,7 +321,7 @@
         <div @click.away="closeModals()" class="w-full max-w-md overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-2xl">
             <div class="p-6 text-center">
                 <div class="mx-auto mb-4 flex items-center justify-center">
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Bus.png" alt="Sefer" class="w-20 h-20 drop-shadow-2xl" />
+                    <img src="{{ asset('assets/emoji/bus.webp') }}" alt="Sefer" class="w-20 h-20 drop-shadow-2xl" />
                 </div>
                 <h3 class="text-xl font-black text-slate-900" x-text="activeCell.display_date + ' Seferi'"></h3>
                 <p class="mt-2 text-sm text-slate-500 font-medium">Bu seferi <b>varsayılan/tanımlı araçlar</b> mı yaptı?</p>
@@ -451,11 +451,11 @@
     <table>
         <thead>
             <tr>
-                <th class="route-col">GÜZERGAH</th>
+                <th class="route-col">Güzergah</th>
                 @foreach($monthDays as $day)
                     <th class="day-col">{{ $day['date']->format('d') }}<br><span style="font-size:5pt;font-weight:normal;">{{ mb_substr($day['day_name'],0,3) }}</span></th>
                 @endforeach
-                <th class="day-col">TOPLAM</th>
+                <th class="day-col">Toplam</th>
             </tr>
         </thead>
         <tbody>
@@ -489,7 +489,7 @@
                 </tr>
             @endforeach
             <tr class="summary-row">
-                <td class="route-col" style="text-align:right;"><b>ARA TOPLAM</b></td>
+                <td class="route-col" style="text-align:right;"><b>Ara toplam</b></td>
                 <td colspan="{{ count($monthDays) + 1 }}" style="text-align:left;padding-left:8px;">₺{{ number_format($summary['subtotal'], 2, ',', '.') }}</td>
             </tr>
             <tr class="summary-row">
@@ -503,7 +503,7 @@
             </tr>
             @endif
             <tr class="summary-row">
-                <td class="route-col" style="text-align:right;"><b>NET TOPLAM</b></td>
+                <td class="route-col" style="text-align:right;"><b>Net toplam</b></td>
                 <td colspan="{{ count($monthDays) + 1 }}" style="text-align:left;padding-left:8px;font-size:11pt;"><b>₺{{ number_format($summary['net_total'], 2, ',', '.') }}</b></td>
             </tr>
         </tbody>

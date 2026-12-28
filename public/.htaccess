@@ -5,6 +5,11 @@
 
     RewriteEngine On
 
+    # Yalnızca index.php çalışır: eski bakım/deneme betikleri ve yüklenen betikler dışarıdan açılamaz
+    RewriteCond %{REQUEST_URI} !/index\.php$
+    RewriteRule \.(php\d*|phtml|phar|sh|cgi|pl|sql|log|bak)$ - [F,L,NC]
+    RewriteRule (^|/)\.(env|git|ht) - [F,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

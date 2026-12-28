@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <script>try { if (localStorage.getItem('mct_theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
+    @include('layouts.partials.app-icons')
+    <link rel="stylesheet" href="{{ asset('assets/ui-fonts.css') }}">
     <title>Mehmet Çelebi Turizm - Tanımlamalar</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -88,6 +91,21 @@
             font-weight: 700;
             color: rgba(165,180,252,0.7);
             margin-top: 2px;
+        }
+    </style>
+    <style>
+        /* Telefon: sol menü altta sekme çubuğu olur */
+        @media (max-width: 1023px) {
+            .flex.justify-between { flex-wrap: wrap; gap: 10px; }
+            body { flex-direction: column-reverse; height: 100dvh !important; width: 100% !important; }
+            #blueSidebar { width: 100% !important; height: auto !important; min-width: 0 !important; padding-bottom: env(safe-area-inset-bottom); }
+            #blueSidebar > div:not(:nth-child(2)) { display: none !important; }
+            #blueSidebar > div:nth-child(2) { flex-direction: row !important; gap: 4px !important; padding: 6px !important; }
+            #blueSidebar .sidebar-item { flex: 1; min-width: 0; margin: 0 !important; padding: 8px 4px !important; flex-direction: column; justify-content: center; gap: 4px !important; text-align: center; }
+            #blueSidebar .item-text span:first-child { font-size: 11px !important; }
+            #blueSidebar .item-text span:nth-child(2) { display: none !important; }
+            #blueSidebar + * .h-20.justify-between { height: auto !important; min-height: 64px; padding: 10px 16px !important; }
+            #blueSidebar + * { flex: 1; min-width: 0; min-height: 0; width: 100%; }
         }
     </style>
 </head>
@@ -720,7 +738,7 @@
         function initWizMap(lat, lng) {
             if (!wizMapInstance) {
                 wizMapInstance = L.map('wizMap', { zoomControl: false }).setView([lat, lng], 15);
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(wizMapInstance);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(wizMapInstance);
             }
             wizMapInstance.setView([lat, lng], 15);
             

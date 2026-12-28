@@ -171,7 +171,7 @@
                                     {{ mb_strtoupper($master) }}
                                 </option>
                             @endforeach
-                            <option value="other" {{ old('service_name', $maintenance->service_name) && !$masters->contains(old('service_name', $maintenance->service_name)) ? 'selected' : '' }}>DİĞER</option>
+                            <option value="other" {{ old('service_name', $maintenance->service_name) && !$masters->contains(old('service_name', $maintenance->service_name)) ? 'selected' : '' }}>Diğer</option>
                         </select>
 
                         <div id="custom_mechanic_div" class="{{ old('service_name', $maintenance->service_name) && !$masters->contains(old('service_name', $maintenance->service_name)) ? 'block' : 'hidden' }} mt-3">

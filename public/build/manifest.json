@@ -10,12 +10,17 @@
     "src": "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"
   },
   "resources/css/app.css": {
-    "file": "assets/app-h0YVj8AH.css",
+    "file": "assets/app-DPU4RUnv.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/css/shell.css": {
+    "file": "assets/shell-C9VQiFUD.css",
+    "src": "resources/css/shell.css",
+    "isEntry": true
+  },
   "resources/js/app.js": {
-    "file": "assets/app-Dj9m8tnD.js",
+    "file": "assets/app-UisYIgw6.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

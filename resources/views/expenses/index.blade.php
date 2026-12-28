@@ -12,7 +12,7 @@
             <div class="absolute -right-6 -top-6 w-32 h-32 bg-white/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
             <div class="relative z-10 flex items-start justify-between">
                 <div>
-                    <p class="text-indigo-100 font-bold uppercase tracking-wider text-xs mb-1">BU AYKİ TOPLAM GİDER</p>
+                    <p class="text-indigo-100 font-bold uppercase tracking-wider text-xs mb-1">Bu ayki toplam gider</p>
                     <h3 class="text-3xl font-black">{{ number_format($totalThisMonth ?? 0, 2, ',', '.') }} ₺</h3>
                 </div>
                 <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md">
@@ -24,7 +24,7 @@
         <div class="bg-white/70 backdrop-blur-xl rounded-[30px] p-6 border border-white shadow-sm hover:shadow-xl transition-all duration-300">
             <div class="flex items-start justify-between">
                 <div>
-                    <p class="text-slate-400 font-bold uppercase tracking-wider text-xs mb-1">EN ÇOK MASRAF (BU AY)</p>
+                    <p class="text-slate-400 font-bold uppercase tracking-wider text-xs mb-1">En çok masraf (bu ay)</p>
                     <h3 class="text-2xl font-black text-slate-800">{{ $topVehicle ? $topVehicle->plate : 'Veri Yok' }}</h3>
                 </div>
                 <div class="w-12 h-12 bg-rose-50 border border-rose-100 rounded-2xl flex items-center justify-center text-rose-500">
@@ -36,7 +36,7 @@
         <div class="bg-white/70 backdrop-blur-xl rounded-[30px] p-6 border border-white shadow-sm hover:shadow-xl transition-all duration-300">
             <div class="flex items-start justify-between mb-4">
                 <div>
-                    <p class="text-slate-400 font-bold uppercase tracking-wider text-xs mb-1">GİDER DAĞILIMI (BU AY)</p>
+                    <p class="text-slate-400 font-bold uppercase tracking-wider text-xs mb-1">Gider dağılımı (bu ay)</p>
                 </div>
                 <div class="w-12 h-12 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-center justify-center text-emerald-500">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
@@ -299,7 +299,7 @@
             },
             openEditModal(expense) {
                 this.isEdit = true;
-                this.formAction = '/expenses/' + expense.id;
+                this.formAction = '{{ url('/expenses') }}/' + expense.id;
                 this.formData = {
                     vehicle_id: expense.vehicle_id,
                     type: expense.type,

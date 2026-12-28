@@ -160,19 +160,19 @@
                             </td>
                             <td class="px-8 py-6 text-center">
                                 @if($company->isClosed())
-                                    <div class="inline-flex items-center justify-center rounded-full bg-rose-50 border border-rose-200 px-4 py-2 text-xs font-extrabold text-rose-700 shadow-sm">KAPALI</div>
+                                    <div class="inline-flex items-center justify-center rounded-full bg-rose-50 border border-rose-200 px-4 py-2 text-xs font-extrabold text-rose-700 shadow-sm">Kapalı</div>
                                 @elseif($company->is_active)
                                     <div class="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-2 text-xs font-extrabold text-emerald-700 shadow-sm">
                                         <span class="relative flex h-2.5 w-2.5">
                                           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                                         </span>
-                                        AKTİF
+                                        Aktif
                                     </div>
                                 @else
                                     <div class="inline-flex items-center justify-center gap-2 rounded-full bg-slate-50 border border-slate-300 px-4 py-2 text-xs font-extrabold text-slate-600 shadow-sm">
                                         <span class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
-                                        PASİF
+                                        Pasif
                                     </div>
                                 @endif
                             </td>

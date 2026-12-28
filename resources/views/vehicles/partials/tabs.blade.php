@@ -3,13 +3,13 @@
     $showVehicleImagePanel = $currentTab === 'general';
     
     $tabs = [
-        ['id' => 'general', 'label' => 'Analiz', 'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Bar%20Chart.png" class="w-8 h-8 drop-shadow-md" />', 'color' => 'indigo', 'gradient' => 'from-indigo-600 to-blue-600'],
-        ['id' => 'documents', 'label' => 'Belgeler', 'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Open%20File%20Folder.png" class="w-8 h-8 drop-shadow-md" />', 'color' => 'amber', 'gradient' => 'from-amber-500 to-orange-600'],
-        ['id' => 'fuels', 'label' => 'Yakıt', 'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Fuel%20Pump.png" class="w-8 h-8 drop-shadow-md" />', 'color' => 'rose', 'gradient' => 'from-rose-500 to-red-600'],
-        ['id' => 'maintenances', 'label' => 'Bakım', 'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Hammer%20and%20Wrench.png" class="w-8 h-8 drop-shadow-md" />', 'color' => 'emerald', 'gradient' => 'from-emerald-500 to-teal-600'],
-        ['id' => 'penalties', 'label' => 'Cezalar', 'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Police%20Car%20Light.png" class="w-8 h-8 drop-shadow-md" />', 'color' => 'violet', 'gradient' => 'from-violet-500 to-purple-600'],
-        ['id' => 'reports', 'label' => 'Raporlar', 'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Chart%20Increasing.png" class="w-8 h-8 drop-shadow-md" />', 'color' => 'sky', 'gradient' => 'from-sky-500 to-cyan-600'],
-        ['id' => 'images', 'label' => 'Galeri', 'icon' => '<img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Camera%20with%20Flash.png" class="w-8 h-8 drop-shadow-md" />', 'color' => 'fuchsia', 'gradient' => 'from-fuchsia-500 to-pink-600'],
+        ['id' => 'general', 'label' => 'Analiz', 'icon' => '<img src="'.asset('assets/emoji/bar-chart.webp').'" class="w-8 h-8 drop-shadow-md" />', 'color' => 'indigo', 'gradient' => 'from-indigo-600 to-blue-600'],
+        ['id' => 'documents', 'label' => 'Belgeler', 'icon' => '<img src="'.asset('assets/emoji/open-file-folder.webp').'" class="w-8 h-8 drop-shadow-md" />', 'color' => 'amber', 'gradient' => 'from-amber-500 to-orange-600'],
+        ['id' => 'fuels', 'label' => 'Yakıt', 'icon' => '<img src="'.asset('assets/emoji/fuel-pump.webp').'" class="w-8 h-8 drop-shadow-md" />', 'color' => 'rose', 'gradient' => 'from-rose-500 to-red-600'],
+        ['id' => 'maintenances', 'label' => 'Bakım', 'icon' => '<img src="'.asset('assets/emoji/hammer-and-wrench.webp').'" class="w-8 h-8 drop-shadow-md" />', 'color' => 'emerald', 'gradient' => 'from-emerald-500 to-teal-600'],
+        ['id' => 'penalties', 'label' => 'Cezalar', 'icon' => '<img src="'.asset('assets/emoji/police-car-light.webp').'" class="w-8 h-8 drop-shadow-md" />', 'color' => 'violet', 'gradient' => 'from-violet-500 to-purple-600'],
+        ['id' => 'reports', 'label' => 'Raporlar', 'icon' => '<img src="'.asset('assets/emoji/chart-increasing.webp').'" class="w-8 h-8 drop-shadow-md" />', 'color' => 'sky', 'gradient' => 'from-sky-500 to-cyan-600'],
+        ['id' => 'images', 'label' => 'Galeri', 'icon' => '<img src="'.asset('assets/emoji/camera-with-flash.webp').'" class="w-8 h-8 drop-shadow-md" />', 'color' => 'fuchsia', 'gradient' => 'from-fuchsia-500 to-pink-600'],
     ];
 @endphp
 
@@ -92,7 +92,7 @@
                             @if($vehicleImages->count() > 1)
                                 <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-black/20 backdrop-blur-md px-4 py-2 rounded-full">
                                     <button onclick="prevSlide()" class="text-white hover:scale-125 transition-transform">◀</button>
-                                    <span class="text-[10px] font-black text-white px-2">GALERİ</span>
+                                    <span class="text-[10px] font-black text-white px-2">Galeri</span>
                                     <button onclick="nextSlide()" class="text-white hover:scale-125 transition-transform">▶</button>
                                 </div>
                             @endif

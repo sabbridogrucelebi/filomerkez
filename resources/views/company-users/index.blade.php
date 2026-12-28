@@ -69,7 +69,7 @@
                     <div class="relative">
                         <div class="absolute -inset-1 rounded-[22px] bg-gradient-to-tr from-indigo-500 to-purple-500 opacity-0 blur transition-opacity group-hover:opacity-20"></div>
                         <div class="relative flex h-16 w-16 items-center justify-center rounded-[22px] bg-slate-50 border border-slate-100 text-xl font-black text-indigo-600 transition-all group-hover:bg-white group-hover:scale-105">
-                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                            {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
                         </div>
                     </div>
                     <div class="min-w-0 flex-1">

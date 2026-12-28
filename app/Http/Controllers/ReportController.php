@@ -55,7 +55,7 @@ class ReportController extends Controller
             ->orderByDesc('service_date')
             ->get();
 
-        $penalties = TrafficPenalty::with(['driver', 'vehicle'])
+        $penalties = TrafficPenalty::with('vehicle')
             ->whereBetween('penalty_date', [$startDate, $endDate])
             ->orderByDesc('penalty_date')
             ->get();

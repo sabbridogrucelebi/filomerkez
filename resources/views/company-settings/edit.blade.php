@@ -181,7 +181,7 @@
                     <button type="submit" 
                             class="group relative flex items-center gap-3 overflow-hidden rounded-[24px] bg-slate-900 px-10 py-4.5 text-sm font-black text-white shadow-2xl transition-all hover:scale-[1.03] hover:shadow-indigo-500/25 active:scale-95 border border-white/10">
                         <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-600 opacity-0 transition-opacity group-hover:opacity-100"></div>
-                        <span class="relative">DEĞİŞİKLİKLERİ KAYDET</span>
+                        <span class="relative">Değişiklikleri kaydet</span>
                         <div class="relative flex h-6 w-6 items-center justify-center rounded-lg bg-white/10 text-white group-hover:rotate-12 transition-transform">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
                         </div>

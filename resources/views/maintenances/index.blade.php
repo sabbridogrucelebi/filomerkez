@@ -37,11 +37,11 @@
             <div class="flex items-center gap-3 w-full xl:w-auto">
                 <button @click="importOpen = true" class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-3 rounded-2xl font-black text-sm transition-all shadow-sm hover:-translate-y-0.5">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                    TOPLU EKLE
+                    Toplu ekle
                 </button>
                 <a href="{{ route('maintenances.create') }}" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-black text-sm transition-all shadow-lg shadow-indigo-200 hover:-translate-y-0.5">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-                    YENİ BAKIM EKLE
+                    Yeni bakım ekle
                 </a>
             </div>
             @endif
@@ -56,7 +56,7 @@
                 <div class="mt-3 text-3xl font-extrabold tracking-tight">{{ $totalMaintenances }}</div>
                 <div class="mt-2 text-xs text-white/80">Sistemde kayıtlı tüm bakım işlemleri</div>
             </div>
-            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Hammer%20and%20Wrench.png" alt="Kayıtlar" class="relative z-10 w-16 h-16 drop-shadow-xl select-none pointer-events-none flex-shrink-0 ml-2" />
+            <img src="{{ asset('assets/emoji/hammer-and-wrench.webp') }}" alt="Kayıtlar" class="relative z-10 w-16 h-16 drop-shadow-xl select-none pointer-events-none flex-shrink-0 ml-2" />
         </a>
 
         <a href="{{ route('maintenances.index', ['start_date' => now()->startOfMonth()->format('Y-m-d'), 'end_date' => now()->endOfMonth()->format('Y-m-d')]) }}" class="block relative overflow-hidden rounded-[28px] bg-gradient-to-br from-emerald-500 to-teal-500 p-5 text-white shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex items-center justify-between">
@@ -65,7 +65,7 @@
                 <div class="mt-3 text-3xl font-extrabold tracking-tight">{{ $thisMonthMaintenances }}</div>
                 <div class="mt-2 text-xs text-white/80">Bu ay tamamlanan bakım sayısı</div>
             </div>
-            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Calendar.png" alt="Takvim" class="relative z-10 w-16 h-16 drop-shadow-xl select-none pointer-events-none flex-shrink-0 ml-2" />
+            <img src="{{ asset('assets/emoji/calendar.webp') }}" alt="Takvim" class="relative z-10 w-16 h-16 drop-shadow-xl select-none pointer-events-none flex-shrink-0 ml-2" />
         </a>
 
         <div class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-rose-500 to-pink-500 p-5 text-white shadow-xl flex items-center justify-between">
@@ -74,7 +74,7 @@
                 <div class="mt-3 text-2xl xl:text-3xl font-extrabold tracking-tight truncate">{{ number_format($totalAmount, 2, ',', '.') }} ₺</div>
                 <div class="mt-2 text-xs text-white/80">Filtrelenen kayıtların toplam tutarı</div>
             </div>
-            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Money%20Bag.png" alt="Maliyet" class="relative z-10 w-16 h-16 drop-shadow-xl select-none pointer-events-none flex-shrink-0 ml-2" />
+            <img src="{{ asset('assets/emoji/money-bag.webp') }}" alt="Maliyet" class="relative z-10 w-16 h-16 drop-shadow-xl select-none pointer-events-none flex-shrink-0 ml-2" />
         </div>
 
     </div>
@@ -187,7 +187,7 @@
 
             <div class="flex items-center gap-4">
                 <div class="text-sm font-medium text-slate-400">
-                    Toplam {{ $maintenances->count() }} kayıt
+                    Toplam {{ $maintenances->total() }} kayıt
                 </div>
 
                 <div class="relative">
@@ -363,16 +363,16 @@
                                     <div class="flex items-center justify-center rounded-2xl shadow">
                                         @php
                                             $mTypeUpper = mb_strtoupper($maintenance->maintenance_type ?? '', 'UTF-8');
-                                            $mIconUrl = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Hammer%20and%20Wrench.png';
+                                            $mIconUrl = asset('assets/emoji/hammer-and-wrench.webp');
                                             
                                             if (str_contains($mTypeUpper, 'LASTİK') || str_contains($mTypeUpper, 'LASTIK')) {
-                                                $mIconUrl = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Wheel/3D/wheel_3d.png';
+                                                $mIconUrl = asset('assets/emoji/wheel-3d.webp');
                                             } elseif (str_contains($mTypeUpper, 'ALT YAĞ') || str_contains($mTypeUpper, 'ALT YAG')) {
-                                                $mIconUrl = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Gear.png';
+                                                $mIconUrl = asset('assets/emoji/gear.webp');
                                             } elseif (str_contains($mTypeUpper, 'YAĞ') || str_contains($mTypeUpper, 'YAG') || str_contains($mTypeUpper, 'FİLTRE') || str_contains($mTypeUpper, 'FILTRE')) {
-                                                $mIconUrl = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Oil%20drum/3D/oil_drum_3d.png';
+                                                $mIconUrl = asset('assets/emoji/oil-drum-3d.webp');
                                             } elseif (str_contains($mTypeUpper, 'KAPORTA') || str_contains($mTypeUpper, 'KAZA')) {
-                                                $mIconUrl = 'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Automobile.png';
+                                                $mIconUrl = asset('assets/emoji/automobile.webp');
                                             }
                                         @endphp
                                         <img src="{{ $mIconUrl }}" alt="Bakım" class="w-12 h-12 drop-shadow-xl" />
@@ -469,7 +469,7 @@
                             <td colspan="10" class="px-6 py-10">
                                 <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center">
                                     <div class="mb-3 flex justify-center items-center">
-                                        <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Hammer%20and%20Wrench.png" alt="Bakım Yok" class="w-20 h-20 drop-shadow-xl" />
+                                        <img src="{{ asset('assets/emoji/hammer-and-wrench.webp') }}" alt="Bakım Yok" class="w-20 h-20 drop-shadow-xl" />
                                     </div>
                                     <div class="text-base font-semibold text-slate-700">Henüz bakım kaydı bulunmuyor</div>
                                     <div class="mt-1 text-sm text-slate-500">Bakım ekleyerek listeyi oluşturmaya başlayabilirsin.</div>
@@ -480,6 +480,7 @@
                 </tbody>
             </table>
         </div>
+        <div class="p-4">{{ $maintenances->links() }}</div>
     </div>
 
 
@@ -536,7 +537,7 @@
                                 </p>
                                 <a href="{{ route('maintenances.import.template') }}" class="inline-flex items-center gap-1.5 text-[10px] font-black text-indigo-600 hover:text-indigo-800 uppercase tracking-widest bg-white px-3 py-1.5 rounded-lg border border-indigo-200 transition-colors">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                    ŞABLONU İNDİR
+                                    Şablonu indir
                                 </a>
                             </div>
                         </div>
@@ -603,7 +604,7 @@
                     </button>
                     <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-black text-sm transition-all shadow-lg shadow-indigo-200 flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        YÜKLE VE AKTAR
+                        Yükle ve aktar
                     </button>
                 </div>
             </form>

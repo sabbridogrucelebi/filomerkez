@@ -99,7 +99,7 @@ class SingleCompanyAccessTest extends TestCase
 
         $page = $this->actingAs($this->user(null, ['is_super_admin' => 1]))->get(route('super-admin.companies.index'))
             ->assertOk()->assertDontSee('Kalıcı Sil')->assertDontSee('Yeni Firma Ekle')->assertDontSee('FiloMERKEZ');
-        $this->assertSame(2, substr_count($page->getContent(), '>KAPALI<'));
+        $this->assertSame(2, substr_count($page->getContent(), '>Kapalı<'));
         $this->assertSame(1, substr_count($page->getContent(), '/impersonate"'));
         $this->post(route('super-admin.companies.impersonate', 3))->assertForbidden();
     }

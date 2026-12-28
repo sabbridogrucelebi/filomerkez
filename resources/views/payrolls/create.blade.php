@@ -114,7 +114,7 @@
                         </div>
 
                         <button type="submit" class="group mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 py-4 text-sm font-black transition-all hover:bg-blue-500 active:scale-95">
-                            KAYDI TAMAMLA
+                            Kaydı tamamla
                             <svg class="h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                         </button>
                     </div>

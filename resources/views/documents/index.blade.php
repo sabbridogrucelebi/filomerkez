@@ -137,6 +137,7 @@
                     </tbody>
                 </table>
             </div>
+            <div class="p-4">{{ $documents->links() }}</div>
         </div>
     </div>
 @endsection

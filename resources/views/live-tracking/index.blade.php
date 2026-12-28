@@ -1910,7 +1910,7 @@
             
             // Sesi çal (Eğer eklendiyse opsiyonel)
             try {
-                const audio = new Audio('/sounds/critical-alarm.mp3'); // Sadece deneme, yoksa hata vermez
+                const audio = new Audio('{{ asset('sounds/critical-alarm.wav') }}'); // Sadece deneme, yoksa hata vermez
                 audio.play().catch(e => {}); 
             } catch(e) {}
             

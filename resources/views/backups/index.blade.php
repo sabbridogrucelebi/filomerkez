@@ -15,7 +15,7 @@
                 <div class="flex items-center gap-6">
                     <div class="relative group">
                         <div class="flex h-24 w-24 items-center justify-center rounded-[28px] bg-white/10 backdrop-blur-xl border border-white/20 text-5xl shadow-2xl transition-transform duration-500 group-hover:scale-105">
-                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Floppy%20Disk.png" alt="Backup" class="w-16 h-16 drop-shadow-2xl" />
+                            <img src="{{ asset('assets/emoji/floppy-disk.webp') }}" alt="Backup" class="w-16 h-16 drop-shadow-2xl" />
                         </div>
                     </div>
                     <div>
@@ -109,7 +109,7 @@
         <div class="p-6">
             @if(count($backups) === 0)
                 <div class="text-center py-12">
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Card%20File%20Box.png" alt="Boş" class="mx-auto w-24 h-24 drop-shadow-xl" />
+                    <img src="{{ asset('assets/emoji/card-file-box.webp') }}" alt="Boş" class="mx-auto w-24 h-24 drop-shadow-xl" />
                     <h3 class="mt-4 text-lg font-bold text-slate-900">Henüz Yedek Yok</h3>
                     <p class="mt-1 text-sm text-slate-500">Yukarıdaki <b>"Şimdi Yedekle"</b> butonunu kullanarak ilk yedeğinizi oluşturun veya cron job'u ayarlayın.</p>
                     <form action="{{ route('backups.run-now') }}" method="POST" class="mt-6" onsubmit="return confirm('İlk yedekleme başlatılsın mı?');">

@@ -231,11 +231,11 @@
             </div>
             <div class="p-6 space-y-5 bg-white">
                 <div>
-                    <label class="block text-xs font-bold text-[#25D366] uppercase tracking-wider mb-2">GRUP KONUSU (DİREKT MESAJ İÇİN BOŞ BIRAKIN)</label>
+                    <label class="block text-xs font-bold text-[#25D366] uppercase tracking-wider mb-2">Grup konusu (direkt mesaj için boş bırakın)</label>
                     <input type="text" x-model="newGroup.name" class="w-full border-b-2 border-slate-200 focus:border-[#25D366] focus:ring-0 px-0 py-2 text-[16px] text-black font-medium transition-colors" placeholder="Grup konusunu buraya yazın">
                 </div>
                 <div class="pt-2">
-                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">KATILIMCILAR</label>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Katılımcılar</label>
                     <div class="max-h-56 overflow-y-auto ios-scroll border border-slate-100 rounded-2xl bg-slate-50/50">
                         <template x-for="user in usersList" :key="user.id">
                             <label class="flex items-center gap-3 p-3 hover:bg-slate-100 cursor-pointer border-b border-slate-100 last:border-0 transition-colors">
@@ -552,9 +552,9 @@
 
             async startCall(type) {
                 if (!this.activeChat) return;
-                const roomId = 'FiloMerkez_Call_' + this.activeChat.id + '_' + Math.random().toString(36).substring(7);
+                const roomId = 'Celebi_Call_' + this.activeChat.id + '_' + crypto.randomUUID();
                 try {
-                    await axios.post('/api/v1/chat/conversations/' + this.activeChat.id + '/call', {
+                    await axios.post('{{ url('/chat-api/conversations') }}/' + this.activeChat.id + '/call', {
                         type: type,
                         action: 'start',
                         room_id: roomId
@@ -568,7 +568,7 @@
             async handleCallResponse(action) {
                 if (!this.incomingCall) return;
                 try {
-                    await axios.post('/api/v1/chat/conversations/' + this.incomingCall.conversation_id + '/call', {
+                    await axios.post('{{ url('/chat-api/conversations') }}/' + this.incomingCall.conversation_id + '/call', {
                         type: this.incomingCall.type,
                         action: action,
                         room_id: this.incomingCall.room_id

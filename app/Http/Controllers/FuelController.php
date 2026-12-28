@@ -98,7 +98,7 @@ class FuelController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('fuels.view'), 403);
 
-        return view('fuels.show', compact('fuel'));
+        return redirect()->route('fuels.edit', $fuel);
     }
 
     public function edit(Fuel $fuel)

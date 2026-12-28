@@ -117,7 +117,7 @@
                                 <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                                     <div class="flex items-start gap-4">
                                         <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-500 text-xl font-bold text-white shadow">
-                                            {{ strtoupper(substr($portalUser->name ?? 'U', 0, 1)) }}
+                                            {{ mb_strtoupper(mb_substr($portalUser->name ?? 'U', 0, 1)) }}
                                         </div>
 
                                         <div>

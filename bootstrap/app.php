@@ -27,9 +27,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'super_admin' => SuperAdminMiddleware::class,
             'license'     => CheckLicense::class,
             'module'      => CheckModule::class,
+            'company_admin' => \App\Http\Middleware\EnsureCompanyAdmin::class,
         ]);
 
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\BlockDangerousUploads::class);
+        $middleware->appendToGroup('api', \App\Http\Middleware\BlockDangerousUploads::class);
         $middleware->appendToGroup('web', CheckLicense::class);
         $middleware->appendToGroup('api', CheckLicense::class);
         $middleware->appendToGroup('api', ForceJsonResponseCharset::class);

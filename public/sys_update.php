@@ -1,4 +1,5 @@
 <?php
+http_response_code(404); exit; // Güvenlik: dışarıdan çalıştırılamaz (28.12.2026)
 
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;

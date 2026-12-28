@@ -21,7 +21,7 @@
 @if ($errors->any())
     <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 shadow-sm mb-6 flex flex-col gap-2">
         <div class="flex items-center gap-3 font-semibold">
-            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Cross%20Mark.png" class="w-6 h-6">
+            <img src="{{ asset('assets/emoji/cross-mark.webp') }}" class="w-6 h-6">
             Lütfen aşağıdaki hataları düzeltin:
         </div>
         <ul class="list-disc space-y-1 pl-10">

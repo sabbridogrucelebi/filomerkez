@@ -9,6 +9,7 @@ import api from '../api/axios';
 import { AuthContext } from '../context/AuthContext';
 import { EmptyState } from '../components';
 import { toApiDate, todayUi } from '../utils/date';
+import StatementPanel from '../components/StatementPanel';
 import DatePickerInput from '../components/DatePickerInput';
 
 export default function CustomerDetailScreen({ route, navigation }) {
@@ -362,7 +363,7 @@ export default function CustomerDetailScreen({ route, navigation }) {
                     </BlurView>
 
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tabsScroll}>
-                        {[ {id: 'info', l: 'Firma Bilgileri', i: 'domain'}, {id: 'services', l: 'Servisler', i: 'bus'}, {id: 'contracts', l: 'Sözleşmeler', i: 'file-sign'}, {id: 'invoices', l: 'Faturalar', i: 'file-document-outline'}, {id: 'users', l: 'Kullanıcılar', i: 'account-group'} ].map((tab) => (
+                        {[ {id: 'info', l: 'Firma Bilgileri', i: 'domain'}, {id: 'services', l: 'Servisler', i: 'bus'}, {id: 'contracts', l: 'Sözleşmeler', i: 'file-sign'}, {id: 'invoices', l: 'Faturalar', i: 'file-document-outline'}, {id: 'statement', l: 'Cari Ekstre', i: 'table-large'}, {id: 'users', l: 'Kullanıcılar', i: 'account-group'} ].map((tab) => (
                             <TouchableOpacity key={tab.id} onPress={() => setActiveTab(tab.id)} style={[s.tabBtn, activeTab === tab.id && s.tabBtnActive]}>
                                 <Icon name={tab.i} size={18} color={activeTab === tab.id ? '#38BDF8' : '#94A3B8'} />
                                 <Text style={[s.tabTxt, activeTab === tab.id && s.tabTxtActive]}>{tab.l}</Text>
@@ -374,6 +375,7 @@ export default function CustomerDetailScreen({ route, navigation }) {
                     {activeTab === 'services' && renderServicesTab()}
                     {activeTab === 'contracts' && renderContractsTab()}
                     {activeTab === 'invoices' && renderInvoicesTab()}
+                    {activeTab === 'statement' && <StatementPanel customerId={customerId} />}
                     {activeTab === 'users' && renderUsersTab()}
                 </ScrollView>
             </SafeAreaView>

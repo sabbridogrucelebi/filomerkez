@@ -17,7 +17,7 @@
                 </div>
             </div>
             <div class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-sm font-bold text-white shadow-lg">
-                {{ strtoupper(substr(auth()->user()->name ?? 'S', 0, 1)) }}
+                {{ mb_strtoupper(mb_substr(auth()->user()->name ?? 'S', 0, 1)) }}
             </div>
         </div>
     </div>
@@ -291,7 +291,7 @@
                         'Authorization': 'Bearer ' + token 
                     };
 
-                    const resStatus = await fetch(`/api/v1/super-admin/companies/${this.currentCompanyId}/status`, {
+                    const resStatus = await fetch(`{{ url('/') }}/api/v1/super-admin/companies/${this.currentCompanyId}/status`, {
                         method: 'PUT',
                         headers: headers,
                         body: JSON.stringify({ status: this.modalForm.status })
@@ -300,7 +300,7 @@
                         return alert('Oturum süreniz dolmuş veya bu işleme yetkiniz yok. Lütfen sayfayı yenileyip tekrar giriş yapın.');
                     }
 
-                    const resLicense = await fetch(`/api/v1/super-admin/companies/${this.currentCompanyId}/license`, {
+                    const resLicense = await fetch(`{{ url('/') }}/api/v1/super-admin/companies/${this.currentCompanyId}/license`, {
                         method: 'PUT',
                         headers: headers,
                         body: JSON.stringify({
@@ -321,7 +321,7 @@
                 if(!confirm('Bu şirkete admin olarak giriş yapmak istiyor musunuz?')) return;
                 
                 try {
-                    const res = await fetch(`/super-admin/companies/${companyId}/impersonate`, {
+                    const res = await fetch(`{{ url('/') }}/super-admin/companies/${companyId}/impersonate`, {
                         method: 'POST',
                         credentials: 'same-origin',
                         headers: { 
@@ -349,7 +349,7 @@
             async submitAnnouncement() {
                 try {
                     const token = document.querySelector('meta[name="api-token"]').getAttribute('content');
-                    const res = await fetch('/api/v1/super-admin/announcements', {
+                    const res = await fetch('{{ url('/') }}/api/v1/super-admin/announcements', {
                         method: 'POST',
                         headers: { 
                             'Content-Type': 'application/json', 

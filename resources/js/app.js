@@ -1,4 +1,5 @@
 import './bootstrap';
+import './shell';
 
 import Alpine from 'alpinejs';
 

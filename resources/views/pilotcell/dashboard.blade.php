@@ -84,7 +84,7 @@
         L.control.zoom({ position: 'bottomright' }).addTo(map);
 
         // Add Tile Layer (OpenStreetMap)
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             subdomains: 'abcd'
         }).addTo(map);
@@ -128,10 +128,9 @@
 
         // Fetch latest location manually to paint initial map
         function fetchLatestLocation(trip) {
-            fetch(`/api/v1/pilotcell/location/latest/${trip.id}`, {
+            fetch(`{{ url('/pilotcell/location/latest') }}/${trip.id}`, {
                 headers: {
-                    'Accept': 'application/json',
-                    'Authorization': 'Bearer ' + document.querySelector('meta[name="csrf-token"]').getAttribute('content') // Sanctum cookie based auth works without bearer too
+                    'Accept': 'application/json'
                 }
             })
             .then(res => res.json())
@@ -187,7 +186,9 @@
                 
                 bounds.extend(latLng);
                 map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
-            } else {
+            }
+
+            {
                 // Update popup if open
                 const popupSpeedEl = document.getElementById(`popup-speed-${tripId}`);
                 const popupTimeEl = document.getElementById(`popup-time-${tripId}`);

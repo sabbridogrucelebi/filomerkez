@@ -32,7 +32,7 @@
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="w-full text-center px-8 py-4 bg-white/5 text-slate-300 font-black rounded-2xl border border-white/10 hover:bg-white/10 transition-all active:scale-95">
-                        ÇIKIŞ YAP
+                        Çıkış yap
                     </button>
                 </form>
             </div>

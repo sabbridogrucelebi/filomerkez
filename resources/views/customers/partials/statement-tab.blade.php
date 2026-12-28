@@ -110,7 +110,7 @@ document.addEventListener('alpine:init', () => {
             this.error = null;
             
             try {
-                const response = await fetch(`/api/v1/customers/${this.customerId}/statement?period=${this.selectedPeriod}`, {
+                const response = await fetch(`{{ route('customers.statement-data', $customer) }}?period=${this.selectedPeriod}`, {
                     headers: {
                         'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest'

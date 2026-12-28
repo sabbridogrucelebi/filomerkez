@@ -65,6 +65,7 @@ class BackupController extends Controller
         }
         
         $module = $request->query('module', 'araclar'); // default module
+        $this->assertSafeBackup($module, $file);
         $path = $backupDir ? $backupDir . '/' . $module . '/' . $file : null;
         
         if (!$path || !File::exists($path)) {
@@ -84,6 +85,7 @@ class BackupController extends Controller
         $user = auth()->user();
         $file = $request->file;
         $module = $request->module; // 'yakitlar', 'araclar', vs.
+        $this->assertSafeBackup($module, $file);
         
         if ($user->is_super_admin) {
             $backupDir = storage_path("app/YEDEKLEMELER/superadmin");
@@ -135,6 +137,12 @@ class BackupController extends Controller
         }
 
         return redirect()->back()->with('error', 'ZIP dosyası açılamadı.');
+    }
+
+    /** Modül listeden, dosya düz bir zip adı olmalı: ../ ile yedek klasörünün dışına çıkılamaz. */
+    private function assertSafeBackup(mixed $module, mixed $file): void
+    {
+        abort_unless(is_string($module) && $this->getModelClass($module) && is_string($file) && preg_match('/^[\w\-. ]+\.zip$/u', $file), 404);
     }
 
     private function getModelClass($module)

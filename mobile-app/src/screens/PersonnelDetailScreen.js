@@ -12,6 +12,7 @@ import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import dayjs from 'dayjs';
 import api from '../api/axios';
+import LeavesPanel from '../components/LeavesPanel';
 import { AuthContext } from '../context/AuthContext';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -346,10 +347,10 @@ export default function PersonnelDetailScreen({ route, navigation }) {
                     {/* Tabs */}
                     <Animated.View style={[s.tabsContainer, { opacity: enterAnims[2], transform: [{ scale: enterAnims[2].interpolate({ inputRange:[0,1], outputRange:[0.9, 1] }) }] }]}>
                         <BlurView intensity={20} tint="dark" style={s.tabsWrap}>
-                            {['genel', 'belge', 'maas', 'resim'].map(tab => (
+                            {['genel', 'belge', 'maas', 'izin', 'resim'].map(tab => (
                                 <TouchableOpacity key={tab} style={[s.tab, activeTab === tab && s.activeTab]} onPress={() => setActiveTab(tab)} activeOpacity={0.8}>
                                     {activeTab === tab && <LinearGradient colors={['rgba(255,255,255,0.1)', 'rgba(255,255,255,0.02)']} style={StyleSheet.absoluteFillObject} />}
-                                    <Text style={[s.tabText, activeTab === tab && s.activeTabText]}>{tab.charAt(0).toUpperCase() + tab.slice(1)}</Text>
+                                    <Text style={[s.tabText, activeTab === tab && s.activeTabText]}>{{ genel: 'Genel', belge: 'Belge', maas: 'Maaş', izin: 'İzin', resim: 'Resim' }[tab]}</Text>
                                 </TouchableOpacity>
                             ))}
                         </BlurView>
@@ -490,6 +491,8 @@ export default function PersonnelDetailScreen({ route, navigation }) {
                                 {payrolls.length === 0 && <Animated.View style={[s.emptyState, render3DStyle(0)]}><Icon name="cash-remove" size={48} color="#64748B" /><Text style={s.emptyText}>Maaş bordrosu bulunamadı.</Text></Animated.View>}
                             </View>
                         )}
+
+                        {activeTab === 'izin' && <LeavesPanel driverId={id} canEdit={hasPermission('drivers.edit')} />}
 
                         {activeTab === 'resim' && (
                             <View style={{ width: '100%' }}>

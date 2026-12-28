@@ -13,7 +13,7 @@ class DocumentController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('documents.view'), 403);
 
-        $documents = Document::latest()->get();
+        $documents = Document::with('documentable')->latest()->paginate(50);
 
         return view('documents.index', compact('documents'));
     }

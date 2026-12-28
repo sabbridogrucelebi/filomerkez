@@ -469,6 +469,7 @@ class MaintenanceApiController extends BaseApiController
             'end_date' => $request->end_date,
         ];
 
+        ini_set('memory_limit', '512M'); // bin satırlık dökümde varsayılan sınır yetmiyor
         $pdf = Pdf::loadView('maintenances.pdf', [
             'maintenances' => $maintenances,
             'filters' => $filters,

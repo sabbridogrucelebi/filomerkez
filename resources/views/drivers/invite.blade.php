@@ -139,7 +139,7 @@
 
             <button type="submit"
                     class="w-full rounded-[24px] bg-indigo-600 px-6 py-5 text-center text-sm font-black text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-700 hover:shadow-indigo-600/40 transition-all active:scale-[0.98]">
-                KAYDIMI OLUŞTUR VE FİRMAYA GÖNDER
+                Kaydımı oluştur ve firmaya gönder
             </button>
         </form>
         

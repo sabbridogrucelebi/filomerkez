@@ -254,8 +254,11 @@ class PayrollController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('payrolls.view'), 403);
 
-        $driverIds = explode(',', $request->input('driver_ids'));
+        $driverIds = array_filter(explode(',', (string) $request->input('driver_ids')));
         $period = $request->input('period');
+        if (!$driverIds || !preg_match('/^\d{4}-\d{2}$/', (string) $period)) {
+            return redirect()->route('payrolls.index')->with('error', 'Toplu döküm için listeden en az bir personel seçin.');
+        }
         
         $drivers = Driver::whereIn('id', $driverIds)->get();
         $payrollService = new \App\Services\PayrollService();
@@ -335,7 +338,7 @@ class PayrollController extends Controller
     {
         abort_unless(auth()->user()->hasPermission('payrolls.view'), 403);
 
-        return view('payrolls.show', compact('payroll'));
+        return redirect()->route('payrolls.edit', $payroll);
     }
 
     public function edit(Payroll $payroll)

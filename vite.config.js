@@ -20,7 +20,7 @@ export default defineConfig({
     },
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/insurer-preview.js'],
+            input: ['resources/css/app.css', 'resources/css/shell.css', 'resources/js/app.js', 'resources/js/insurer-preview.js'],
             refresh: true,
         }),
     ],

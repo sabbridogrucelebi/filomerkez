@@ -52,9 +52,6 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\CheckCompanyStatus::clas
     Route::middleware(['permission:vehicles.edit'])->post('/vehicles/{vehicle}/gallery/{image}/featured', [VehicleController::class, 'setFeaturedImage']);
     Route::middleware(['permission:vehicles.delete'])->delete('/vehicles/{vehicle}/gallery/{image}', [VehicleController::class, 'deleteImage']);
     
-    Route::middleware(['permission:drivers.view'])->get('/personnel', [PersonnelController::class, 'index']);
-    Route::middleware(['permission:customers.view'])->get('/customers', [CustomerController::class, 'index']);
-    Route::middleware(['permission:trips.view'])->get('/trips', [TripController::class, 'index']);
 });
 
 /*
@@ -77,6 +74,9 @@ Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\CheckCompa
 
     Route::get('/dashboard', [\App\Http\Controllers\Api\V1\DashboardApiController::class, 'index']);
     Route::get('/personnel', [\App\Http\Controllers\Api\V1\PersonnelApiController::class, 'index']);
+    Route::get('/leaves', [\App\Http\Controllers\LeaveController::class, 'index']);
+    Route::post('/leaves', [\App\Http\Controllers\LeaveController::class, 'store']);
+    Route::delete('/leaves/{leave}', [\App\Http\Controllers\LeaveController::class, 'destroy']);
     Route::get('/personnel/options', [\App\Http\Controllers\Api\V1\PersonnelApiController::class, 'options']);
     Route::get('/personnel/export/excel', \App\Http\Controllers\PersonnelExportController::class)
         ->middleware('permission:drivers.view');
@@ -232,15 +232,8 @@ Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\CheckCompa
     Route::delete('/expenses/{expense}', [\App\Http\Controllers\Api\V1\ExpenseApiController::class, 'destroy']);
 
     // Leaves
-    Route::get('/leaves', [\App\Http\Controllers\Api\V1\LeaveApiController::class, 'index']);
-    Route::post('/leaves', [\App\Http\Controllers\Api\V1\LeaveApiController::class, 'store']);
-    Route::put('/leaves/{leave}', [\App\Http\Controllers\Api\V1\LeaveApiController::class, 'update']);
-    Route::delete('/leaves/{leave}', [\App\Http\Controllers\Api\V1\LeaveApiController::class, 'destroy']);
 
     // Holidays
-    Route::get('/holidays', [\App\Http\Controllers\Api\V1\HolidayApiController::class, 'index']);
-    Route::post('/holidays', [\App\Http\Controllers\Api\V1\HolidayApiController::class, 'store']);
-    Route::delete('/holidays/{holiday}', [\App\Http\Controllers\Api\V1\HolidayApiController::class, 'destroy']);
 
     // Vehicles (Read-Only)
     Route::get('/vehicles', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'index']);
@@ -368,8 +361,6 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::post('/chat/profile-photo', [\App\Http\Controllers\Api\V1\ChatApiController::class, 'uploadProfilePhoto']);
 });
 
-// Demo/Test Live Tracking (Auth Bypass for mobile app preview without password)
-Route::get('/v1/demo-live', [\App\Http\Controllers\Api\V1\VehicleTrackingApiController::class, 'live']);
 
 // Çelebi Maaş Sistemi entegrasyonu (anahtar ile — config/maas.php): araç/şoför listesi + araca şoför atama
 Route::middleware('throttle:120,1')->get('/entegrasyon/maas/araclar', [\App\Http\Controllers\Api\Integration\MaasVehicleController::class, 'index']);

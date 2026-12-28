@@ -100,7 +100,7 @@
                     <div class="rounded-[24px] bg-white/10 p-4">
                         <div class="flex items-center gap-3">
                             <div class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-orange-500 text-sm font-bold text-white shadow-lg">
-                                {{ strtoupper(substr($user->name ?? 'S', 0, 1)) }}
+                                {{ mb_strtoupper(mb_substr($user->name ?? 'S', 0, 1)) }}
                             </div>
                             <div class="min-w-0">
                                 <div class="truncate text-sm font-semibold text-white">{{ $user->name ?? 'Admin' }}</div>
@@ -145,7 +145,7 @@
                                     </div>
                                 </div>
                                 <div class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-orange-500 text-sm font-bold text-white shadow-lg">
-                                    {{ strtoupper(substr($user->name ?? 'S', 0, 1)) }}
+                                    {{ mb_strtoupper(mb_substr($user->name ?? 'S', 0, 1)) }}
                                 </div>
                             </div>
                         </div>

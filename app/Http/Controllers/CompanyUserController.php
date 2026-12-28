@@ -109,7 +109,7 @@ class CompanyUserController extends Controller
         abort_unless(auth()->user()->isCompanyAdmin(), 403);
         abort_unless($companyUser->company_id === auth()->user()->company_id, 403);
 
-        return view('company-users.show', compact('companyUser'));
+        return redirect()->route('company-users.edit', $companyUser);
     }
 
     public function edit(User $companyUser)

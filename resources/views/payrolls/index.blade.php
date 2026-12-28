@@ -157,20 +157,20 @@
                             <template x-if="isLocked">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v4m10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                    <span>KİLİTLİ</span>
+                                    <span>Kilitli</span>
                                 </div>
                             </template>
                             <template x-if="!isLocked">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
-                                    <span>KİLİTLE</span>
+                                    <span>Kilitle</span>
                                 </div>
                             </template>
                         </button>
                     @else
                         <div x-show="isLocked" class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-slate-50 text-slate-400 border border-slate-200 font-black text-xs uppercase tracking-widest mb-0.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v4m10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                            <span>DÜZENLEME KAPALI</span>
+                            <span>Düzenleme kapalı</span>
                         </div>
                     @endif
                 </form>
@@ -180,12 +180,12 @@
                 <!-- Toplu Yazdır Butonu -->
                 <button @click="showBulkModal = true" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 px-6 py-4 text-sm font-black text-white shadow-lg transition-all hover:bg-slate-800 hover:scale-[1.02]">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 00-2 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                    TOPLU DETAY YAZDIR
+                    Toplu detay yazdır
                 </button>
 
                 <!-- Ayarlar Butonu (Kabala vb) -->
                 <a href="{{ route('payrolls.settings') }}" class="inline-flex items-center justify-center rounded-2xl bg-slate-100 p-4 text-slate-500 shadow-sm transition-all hover:bg-slate-200 hover:scale-[1.05] hover:text-slate-900" title="Maaş Ayarları">
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Gear.png" alt="Ayarlar" class="w-5 h-5 drop-shadow-sm" />
+                    <img src="{{ asset('assets/emoji/gear.webp') }}" alt="Ayarlar" class="w-5 h-5 drop-shadow-sm" />
                 </a>
 
                 <div class="h-10 w-px bg-slate-200"></div>
@@ -206,16 +206,16 @@
                 <thead>
                     <tr class="bg-slate-900 border-b border-slate-800">
                         <th class="px-4 py-5 font-black text-white/50 text-center w-12">NO</th>
-                        <th class="px-4 py-5 font-black text-white uppercase tracking-widest w-48">PERSONEL</th>
-                        <th class="px-4 py-5 font-black text-white uppercase tracking-widest text-right">ANA MAAŞ</th>
-                        <th class="px-4 py-5 font-black text-blue-400 uppercase tracking-widest text-center bg-blue-900/20 w-32">BANKAYA YATAN</th>
-                        <th class="px-4 py-5 font-black text-emerald-400 uppercase tracking-widest text-right w-32">EK HAKEDİŞ</th>
-                        <th class="px-4 py-5 font-black text-rose-400 uppercase tracking-widest text-center bg-rose-900/10 w-32">TRAFİK CEZASI</th>
-                        <th class="px-4 py-5 font-black text-orange-400 uppercase tracking-widest text-center w-32">AVANS</th>
-                        <th class="px-4 py-5 font-black text-slate-400 uppercase tracking-widest text-center w-32">KESİNTİ / İCRA</th>
+                        <th class="px-4 py-5 font-black text-white uppercase tracking-widest w-48">Personel</th>
+                        <th class="px-4 py-5 font-black text-white uppercase tracking-widest text-right">Ana maaş</th>
+                        <th class="px-4 py-5 font-black text-blue-400 uppercase tracking-widest text-center bg-blue-900/20 w-32">Bankaya yatan</th>
+                        <th class="px-4 py-5 font-black text-emerald-400 uppercase tracking-widest text-right w-32">Ek hakediş</th>
+                        <th class="px-4 py-5 font-black text-rose-400 uppercase tracking-widest text-center bg-rose-900/10 w-32">Trafik cezası</th>
+                        <th class="px-4 py-5 font-black text-orange-400 uppercase tracking-widest text-center w-32">Avans</th>
+                        <th class="px-4 py-5 font-black text-slate-400 uppercase tracking-widest text-center w-32">Kesinti / icra</th>
                         <th class="px-4 py-5 font-black text-amber-400 uppercase tracking-widest text-center bg-amber-900/10 w-32">EKSTRA (+)</th>
-                        <th class="px-4 py-5 font-black text-white uppercase tracking-widest text-right">NET ÖDENECEK</th>
-                        <th class="px-4 py-5 font-black text-white text-center">İŞLEM</th>
+                        <th class="px-4 py-5 font-black text-white uppercase tracking-widest text-right">Net ödenecek</th>
+                        <th class="px-4 py-5 font-black text-white text-center">İşlem</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -329,7 +329,7 @@
                 </tbody>
                 <tfoot>
                     <tr class="bg-slate-50 border-t-2 border-slate-200">
-                        <td colspan="2" class="px-4 py-6 text-right font-black text-slate-900 text-sm uppercase tracking-widest">GENEL TOPLAMLAR</td>
+                        <td colspan="2" class="px-4 py-6 text-right font-black text-slate-900 text-sm uppercase tracking-widest">Genel toplamlar</td>
                         <td class="px-4 py-6 text-right font-black text-slate-900 text-sm" x-text="totals.base.toLocaleString('tr-TR', {minimumFractionDigits: 2}) + ' ₺'"></td>
                         <td class="px-4 py-6 text-center font-black text-blue-700 text-sm bg-blue-50/30" x-text="totals.bank.toLocaleString('tr-TR', {minimumFractionDigits: 2}) + ' ₺'"></td>
                         <td class="px-4 py-6 text-right font-black text-emerald-600 text-sm" x-text="totals.trips.toLocaleString('tr-TR', {minimumFractionDigits: 2}) + ' ₺'"></td>
@@ -387,7 +387,7 @@
             <div class="mt-8 flex items-center gap-3">
                 <button @click="showBulkModal = false" class="flex-1 rounded-2xl border border-slate-200 py-4 text-sm font-black text-slate-600 transition-all hover:bg-slate-50">Vazgeç</button>
                 <button @click="bulkPrint()" class="flex-[2] rounded-2xl bg-slate-900 py-4 text-sm font-black text-white shadow-lg transition-all hover:bg-slate-800 hover:scale-[1.02]">
-                    SEÇİLENLERİ YAZDIR / PDF YAP
+                    Seçilenleri yazdır / PDF yap
                 </button>
             </div>
         </div>
@@ -410,8 +410,8 @@
                 {{ \Carbon\Carbon::parse($prevPeriod)->translatedFormat('F Y') }} dönemi sona erdi. Hesapların güvenliği için tabloyu kilitlemek ister misiniz?
             </p>
             <div class="grid grid-cols-2 gap-4">
-                <button @click="showLockPrompt = false" class="px-6 py-4 rounded-2xl bg-slate-100 text-slate-500 font-black hover:bg-slate-200 transition-all">ŞİMDİ DEĞİL</button>
-                <button @click="lockPrevPeriod()" class="px-6 py-4 rounded-2xl bg-slate-900 text-white font-black hover:bg-slate-800 shadow-xl shadow-slate-200 transition-all">EVET, KİLİTLE</button>
+                <button @click="showLockPrompt = false" class="px-6 py-4 rounded-2xl bg-slate-100 text-slate-500 font-black hover:bg-slate-200 transition-all">Şimdi değil</button>
+                <button @click="lockPrevPeriod()" class="px-6 py-4 rounded-2xl bg-slate-900 text-white font-black hover:bg-slate-800 shadow-xl shadow-slate-200 transition-all">Evet, kilitle</button>
             </div>
         </div>
     </div>

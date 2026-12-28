@@ -50,8 +50,8 @@ class FinanceService
 
         // 3. Ekstra Operasyonel Giderler (Bakım + Ceza)
         $maintenanceCost = (float) VehicleMaintenance::where('company_id', $companyId)
-            ->whereBetween('maintenance_date', [$startDate, $endDate])
-            ->sum('cost');
+            ->whereBetween('service_date', [$startDate, $endDate])
+            ->sum('amount');
 
         $penaltyCost = (float) TrafficPenalty::where('company_id', $companyId)
             ->whereBetween('penalty_date', [$startDate, $endDate])

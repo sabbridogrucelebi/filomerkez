@@ -7,7 +7,7 @@
     <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="flex items-center gap-4">
             <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white shadow-xl shadow-blue-500/20 ring-1 ring-black/5">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/File%20Folder.png" alt="Folder" class="h-8 w-8 drop-shadow-md animate-bounce-slow" />
+                <img src="{{ asset('assets/emoji/file-folder.webp') }}" alt="Folder" class="h-8 w-8 drop-shadow-md animate-bounce-slow" />
             </div>
             <div>
                 <h1 class="text-2xl font-black tracking-tight text-slate-900">{{ $tender->institution_name }}</h1>
@@ -21,7 +21,7 @@
             </a>
             @if(auth()->user()->hasPermission('tenders.create'))
                 <button onclick="document.getElementById('recordModal').classList.remove('hidden')" class="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-500/30 transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-blue-500/40 active:scale-95">
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Briefcase.png" alt="Add" class="h-5 w-5 drop-shadow-sm" />
+                    <img src="{{ asset('assets/emoji/briefcase.webp') }}" alt="Add" class="h-5 w-5 drop-shadow-sm" />
                     <span>Yeni Kayıt Ekle</span>
                 </button>
             @endif
@@ -77,22 +77,22 @@
                                 @if($record->status === 'Kazanıldı')
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-black text-emerald-600 ring-1 ring-emerald-500/20">
                                         <div class="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.5)]"></div>
-                                        KAZANILDI
+                                        Kazanıldı
                                     </span>
                                 @elseif($record->status === 'Kaybedildi')
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-black text-rose-600 ring-1 ring-rose-500/20">
                                         <div class="h-1.5 w-1.5 rounded-full bg-rose-500 shadow-[0_0_5px_rgba(244,63,94,0.5)]"></div>
-                                        KAYBEDİLDİ
+                                        Kaybedildi
                                     </span>
                                 @elseif($record->status === 'İptal')
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-black text-slate-500 ring-1 ring-slate-500/20">
                                         <div class="h-1.5 w-1.5 rounded-full bg-slate-400"></div>
-                                        İPTAL
+                                        İptal
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-black text-amber-600 ring-1 ring-amber-500/20">
                                         <div class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse"></div>
-                                        DEĞERLENDİRMEDE
+                                        Değerlendirmede
                                     </span>
                                 @endif
                             </td>
@@ -115,7 +115,7 @@
                             <td class="px-6 py-4 text-center">
                                 @if($record->document_path)
                                     <a href="{{ Storage::url($record->document_path) }}" target="_blank" class="inline-flex items-center justify-center h-8 w-8 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors" title="PDF Görüntüle">
-                                        <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Page%20with%20Curl.png" class="w-4 h-4" />
+                                        <img src="{{ asset('assets/emoji/page-with-curl.webp') }}" class="w-4 h-4" />
                                     </a>
                                 @else
                                     <span class="text-slate-300">-</span>
@@ -124,14 +124,14 @@
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2">
                                     <button type="button" onclick="viewBids({{ json_encode($record->bids ?? []) }})" class="group/btn flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-all hover:bg-amber-100 hover:scale-110" title="Teklif Veren Firmalar">
-                                        <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Handshake.png" alt="Bids" class="h-5 w-5 drop-shadow-sm transition-transform group-hover/btn:scale-110" />
+                                        <img src="{{ asset('assets/emoji/handshake.webp') }}" alt="Bids" class="h-5 w-5 drop-shadow-sm transition-transform group-hover/btn:scale-110" />
                                     </button>
                                     @if(auth()->user()->hasPermission('tenders.delete'))
                                         <form action="{{ route('tenders.records.destroy', [$tender->id, $record->id]) }}" method="POST" onsubmit="return confirm('Bu geçmiş ihale kaydını silmek istediğinize emin misiniz?');" class="inline-block">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="group/btn flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 transition-all hover:bg-rose-100 hover:scale-110" title="Sil">
-                                                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Wastebasket.png" alt="Delete" class="h-5 w-5 drop-shadow-sm transition-transform group-hover/btn:scale-110" />
+                                                <img src="{{ asset('assets/emoji/wastebasket.webp') }}" alt="Delete" class="h-5 w-5 drop-shadow-sm transition-transform group-hover/btn:scale-110" />
                                             </button>
                                         </form>
                                     @endif
@@ -142,7 +142,7 @@
                         <tr>
                             <td colspan="7" class="px-6 py-12 text-center">
                                 <div class="flex flex-col items-center justify-center">
-                                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Magnifying%20Glass%20Tilted%20Right.png" alt="Empty" class="h-16 w-16 opacity-80" />
+                                    <img src="{{ asset('assets/emoji/magnifying-glass-tilted-right.webp') }}" alt="Empty" class="h-16 w-16 opacity-80" />
                                     <p class="mt-4 text-sm font-bold text-slate-500">Kayıt Bulunamadı</p>
                                     <p class="mt-1 text-xs text-slate-400">Bu kurum için henüz ihale kaydı eklenmemiş.</p>
                                 </div>
@@ -163,7 +163,7 @@
         <div class="w-full max-w-4xl rounded-3xl bg-white shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="flex items-center justify-between border-b border-slate-100 p-6 shrink-0 bg-slate-50/50">
                 <h3 class="text-xl font-black text-slate-900 flex items-center gap-3 tracking-tight">
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Briefcase.png" class="w-7 h-7 drop-shadow-sm"/>
+                    <img src="{{ asset('assets/emoji/briefcase.webp') }}" class="w-7 h-7 drop-shadow-sm"/>
                     Kapsamlı İhale Kaydı Oluştur
                 </h3>
                 <button onclick="document.getElementById('recordModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 transition-colors h-8 w-8 flex items-center justify-center rounded-full hover:bg-slate-200">
@@ -340,7 +340,7 @@
         <div class="w-full max-w-lg rounded-3xl bg-white shadow-2xl overflow-hidden flex flex-col">
             <div class="flex items-center justify-between border-b border-slate-100 p-6 shrink-0 bg-slate-50/50">
                 <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Handshake.png" class="w-6 h-6"/>
+                    <img src="{{ asset('assets/emoji/handshake.webp') }}" class="w-6 h-6"/>
                     İhaleye Giren Firmalar
                 </h3>
                 <button onclick="document.getElementById('bidsViewModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 transition-colors h-8 w-8 flex items-center justify-center rounded-full hover:bg-slate-200">
@@ -419,7 +419,7 @@
                     <div class="flex justify-between items-center p-3 rounded-xl ${isLowest ? 'bg-emerald-50 ring-1 ring-emerald-200' : 'bg-slate-50 ring-1 ring-slate-100'}">
                         <div>
                             <span class="block font-bold text-slate-900">${bid.company_name}</span>
-                            ${isLowest ? '<span class="text-[10px] font-black text-emerald-600">EN DÜŞÜK TEKLİF</span>' : ''}
+                            ${isLowest ? '<span class="text-[10px] font-black text-emerald-600">En düşük teklif</span>' : ''}
                         </div>
                         <div class="font-black ${isLowest ? 'text-emerald-700' : 'text-slate-600'}">
                             ${parseFloat(bid.bid_amount).toLocaleString('tr-TR', {minimumFractionDigits: 2})} ₺

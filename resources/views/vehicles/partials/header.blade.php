@@ -144,7 +144,7 @@
             {{-- Hasılat --}}
             <div class="group relative overflow-hidden rounded-[24px] bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-600 p-5 text-white shadow-xl shadow-emerald-500/25 transition-all hover:-translate-y-1 hover:shadow-2xl">
                 <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-all duration-700 drop-shadow-2xl">
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Money%20Bag.png" alt="Hasılat" class="w-24 h-24 drop-shadow-2xl" />
+                    <img src="{{ asset('assets/emoji/money-bag.webp') }}" alt="Hasılat" class="w-24 h-24 drop-shadow-2xl" />
                 </div>
                 <div class="relative z-10">
                     <div class="text-[9px] font-black uppercase tracking-[0.2em] text-emerald-100/80">Toplam Hasılat</div>
@@ -162,7 +162,7 @@
             {{-- Yakıt Gideri --}}
             <div class="group relative overflow-hidden rounded-[24px] bg-gradient-to-br from-orange-500 via-orange-600 to-rose-600 p-5 text-white shadow-xl shadow-orange-500/25 transition-all hover:-translate-y-1 hover:shadow-2xl">
                 <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-all duration-700 drop-shadow-2xl">
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Fuel%20Pump.png" alt="Yakıt" class="w-24 h-24 drop-shadow-2xl" />
+                    <img src="{{ asset('assets/emoji/fuel-pump.webp') }}" alt="Yakıt" class="w-24 h-24 drop-shadow-2xl" />
                 </div>
                 <div class="relative z-10">
                     <div class="text-[9px] font-black uppercase tracking-[0.2em] text-orange-100/80">Yakıt Gideri</div>
@@ -180,7 +180,7 @@
             {{-- Personel --}}
             <div class="group relative overflow-hidden rounded-[24px] bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-700 p-5 text-white shadow-xl shadow-indigo-500/25 transition-all hover:-translate-y-1 hover:shadow-2xl">
                 <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-all duration-700 drop-shadow-2xl">
-                    <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/People/Man%20Pilot.png" alt="Personel" class="w-24 h-24 drop-shadow-2xl" />
+                    <img src="{{ asset('assets/emoji/man-pilot.webp') }}" alt="Personel" class="w-24 h-24 drop-shadow-2xl" />
                 </div>
                 <div class="relative z-10">
                     <div class="text-[9px] font-black uppercase tracking-[0.2em] text-indigo-100/80">Personel & Maaş</div>
@@ -199,9 +199,9 @@
             <div class="group relative overflow-hidden rounded-[24px] p-5 text-white shadow-xl transition-all hover:-translate-y-1 hover:shadow-2xl {{ $profit >= 0 ? 'bg-gradient-to-br from-blue-500 via-blue-600 to-cyan-600 shadow-blue-500/25' : 'bg-gradient-to-br from-rose-500 via-rose-600 to-pink-700 shadow-rose-500/25' }}">
                 <div class="absolute -right-2 -bottom-2 opacity-100 group-hover:scale-110 group-hover:rotate-6 transition-all duration-700 drop-shadow-2xl">
                     @if($profit >= 0)
-                        <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Check%20Mark%20Button.png" alt="Kâr" class="w-24 h-24 drop-shadow-2xl" />
+                        <img src="{{ asset('assets/emoji/check-mark-button.webp') }}" alt="Kâr" class="w-24 h-24 drop-shadow-2xl" />
                     @else
-                        <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Symbols/Cross%20Mark.png" alt="Zarar" class="w-24 h-24 drop-shadow-2xl" />
+                        <img src="{{ asset('assets/emoji/cross-mark.webp') }}" alt="Zarar" class="w-24 h-24 drop-shadow-2xl" />
                     @endif
                 </div>
                 <div class="relative z-10">
@@ -230,7 +230,7 @@
                 <div class="relative z-10 flex flex-col gap-4">
                     <div class="flex items-center justify-between">
                         <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 shadow-inner border border-indigo-100/50 group-hover:scale-110 transition-transform duration-500">
-                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/People/Man%20Pilot.png" alt="Şoför" class="w-10 h-10 drop-shadow-md" />
+                            <img src="{{ asset('assets/emoji/man-pilot.webp') }}" alt="Şoför" class="w-10 h-10 drop-shadow-md" />
                         </div>
                         @if($driverFullName)
                             <span class="h-3 w-3 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.6)] animate-pulse"></span>
@@ -258,7 +258,7 @@
                 <div class="relative z-10 flex flex-col gap-4">
                     <div class="flex items-center justify-between">
                         <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 shadow-inner border border-emerald-100/50 group-hover:scale-110 transition-transform duration-500">
-                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Oncoming%20Automobile.png" alt="KM" class="w-10 h-10 drop-shadow-md" />
+                            <img src="{{ asset('assets/emoji/oncoming-automobile.webp') }}" alt="KM" class="w-10 h-10 drop-shadow-md" />
                         </div>
                     </div>
                     <div>
@@ -276,7 +276,7 @@
                 <div class="relative z-10 flex flex-col gap-4">
                     <div class="flex items-center justify-between">
                         <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-50 shadow-inner border border-purple-100/50 group-hover:scale-110 transition-transform duration-500">
-                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Seat.png" alt="Koltuk" class="w-10 h-10 drop-shadow-md" />
+                            <img src="{{ asset('assets/emoji/seat.webp') }}" alt="Koltuk" class="w-10 h-10 drop-shadow-md" />
                         </div>
                     </div>
                     <div>
@@ -294,7 +294,7 @@
                 <div class="relative z-10 flex flex-col gap-4">
                     <div class="flex items-center justify-between">
                         <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 shadow-inner border border-sky-100/50 group-hover:scale-110 transition-transform duration-500">
-                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Briefcase.png" alt="Ruhsat" class="w-10 h-10 drop-shadow-md" />
+                            <img src="{{ asset('assets/emoji/briefcase.webp') }}" alt="Ruhsat" class="w-10 h-10 drop-shadow-md" />
                         </div>
                     </div>
                     <div class="min-w-0">
@@ -313,7 +313,7 @@
                 <div class="relative z-10 flex flex-col gap-4">
                     <div class="flex items-center justify-between">
                         <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 shadow-inner border border-amber-100/50 group-hover:scale-110 transition-transform duration-500">
-                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Magnifying%20Glass%20Tilted%20Right.png" alt="Muayene" class="w-10 h-10 drop-shadow-md" />
+                            <img src="{{ asset('assets/emoji/magnifying-glass-tilted-right.webp') }}" alt="Muayene" class="w-10 h-10 drop-shadow-md" />
                         </div>
                     </div>
                     <div>
@@ -335,7 +335,7 @@
                 <div class="relative z-10 flex flex-col gap-4">
                     <div class="flex items-center justify-between">
                         <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 shadow-inner border border-rose-100/50 group-hover:scale-110 transition-transform duration-500">
-                            <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Shield.png" alt="Kasko" class="w-10 h-10 drop-shadow-md" />
+                            <img src="{{ asset('assets/emoji/shield.webp') }}" alt="Kasko" class="w-10 h-10 drop-shadow-md" />
                         </div>
                     </div>
                     <div>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Telegram Uyarıları')
-@section('subtitle', 'FİLO MERKEZ')
+@section('subtitle', 'Otomatik hatırlatmalar')
 
 @section('content')
 @php

@@ -8,7 +8,7 @@
     <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between bg-white p-6 rounded-[24px] border border-slate-200/70 shadow-sm">
         <div class="flex items-center gap-4">
             <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 text-indigo-600 shadow-inner">
-                <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Gear.png" alt="Ayarlar" class="w-8 h-8 drop-shadow-sm" />
+                <img src="{{ asset('assets/emoji/gear.webp') }}" alt="Ayarlar" class="w-8 h-8 drop-shadow-sm" />
             </div>
             <div>
                 <h2 class="text-xl font-black tracking-tight text-slate-800">Yakıt Oran Belirleme (KM / Litre)</h2>
@@ -43,8 +43,8 @@
                     <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500 text-xs font-bold uppercase tracking-wider">
                         <tr>
                             <th class="px-6 py-4 rounded-tl-[24px]">Araç Plakası / Bilgisi</th>
-                            <th class="px-6 py-4 w-48">MİN. KM / LİTRE <br><span class="text-[10px] font-medium normal-case text-slate-400">(Bunun altına düşerse uyar)</span></th>
-                            <th class="px-6 py-4 w-48 rounded-tr-[24px]">MAKS. KM / LİTRE <br><span class="text-[10px] font-medium normal-case text-slate-400">(Bunu geçerse uyar)</span></th>
+                            <th class="px-6 py-4 w-48">Min. KM / litre <br><span class="text-[10px] font-medium normal-case text-slate-400">(Bunun altına düşerse uyar)</span></th>
+                            <th class="px-6 py-4 w-48 rounded-tr-[24px]">Maks. KM / litre <br><span class="text-[10px] font-medium normal-case text-slate-400">(Bunu geçerse uyar)</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
