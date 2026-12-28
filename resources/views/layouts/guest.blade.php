@@ -51,6 +51,15 @@
         @keyframes sea-drift {
             to { transform: translateX(var(--x)) scale(1.12); }
         }
+        .glass-card input:-webkit-autofill,
+        .glass-card input:-webkit-autofill:hover,
+        .glass-card input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #fff;
+            caret-color: #fff;
+            -webkit-box-shadow: 0 0 0 100px #14294f inset;
+        }
+        .guest-grid { display: grid; gap: 40px; }
+        .guest-panel { width: 100%; max-width: 480px; margin: 0 auto; }
         .brand { min-width: 0; max-width: 420px; margin: 0 auto; width: 100%; }
         .brand-logo {
             position: relative;
@@ -97,8 +106,17 @@
         .brand-services span { text-transform: uppercase; }
         .brand-services i { width: 5px; height: 5px; border-radius: 50%; background: #e52221; }
         @media (min-width: 1024px) {
-            .brand { max-width: none; padding-bottom: 16vh; }
-            .brand-services { gap: 12px; margin-top: 34px; font-size: clamp(11px, 1.05vw, 15px); flex-wrap: nowrap; white-space: nowrap; }
+            /* Kutu sağda; logo, sol kenar ile kutu arasındaki boşluğun tam ortasında */
+            .guest-grid {
+                --edge: clamp(32px, 7vw, 190px);
+                grid-template-columns: minmax(0, 1fr) clamp(400px, 30vw, 500px);
+                gap: 0;
+                align-items: center;
+                min-height: 100vh;
+                padding: 32px var(--edge) 32px 0;
+            }
+            .brand { width: min(86%, 900px); max-width: none; padding-bottom: 16vh; }
+            .brand-services { gap: 12px; margin-top: 34px; font-size: clamp(10px, 1.05vw, 19px); flex-wrap: nowrap; white-space: nowrap; }
         }
         @keyframes brand-in { from { opacity: 0; filter: blur(10px); transform: scale(1.1); } }
         @keyframes brand-float {
@@ -124,8 +142,8 @@
     </div>
 
     <div class="relative min-h-screen z-10 flex items-center">
-        <div class="relative mx-auto w-full max-w-7xl px-6 py-12 lg:px-8">
-            <div class="grid w-full grid-cols-1 gap-10 lg:gap-16 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+        <div class="relative w-full px-6 py-12 lg:p-0">
+            <div class="guest-grid">
                 {{-- Marka --}}
                 <div class="brand">
                     <div class="brand-logo">
@@ -138,9 +156,9 @@
                 </div>
 
                 {{-- Right Side: Login Form --}}
-                <div class="w-full flex justify-center lg:justify-end">
-                    <div class="w-full max-w-lg rounded-[32px] sm:rounded-[48px] glass-card p-7 sm:p-10 shadow-2xl relative overflow-hidden">
-                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-rose-500 opacity-30"></div>
+                <div class="guest-panel">
+                    <div class="w-full rounded-[32px] sm:rounded-[48px] glass-card p-7 sm:p-10 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#0E56A4] via-[#4aa3ff] to-[#E52221] opacity-80"></div>
                         
                         <div class="text-white">
                             {{ $slot }}

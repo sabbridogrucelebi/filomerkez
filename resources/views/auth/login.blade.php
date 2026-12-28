@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <div x-data="{ loginType: 'staff' }" class="space-y-8">
+    <div x-data="{ loginType: 'staff', showPassword: false }" class="space-y-8">
         <div class="text-center lg:text-left">
             <h2 class="text-3xl font-black tracking-tight text-white">Hoş Geldiniz</h2>
             <p class="mt-3 text-sm font-medium text-slate-400">
@@ -27,7 +27,7 @@
             </button>
         </div>
 
-        <a href="{{ route('insurer.login') }}" class="block text-center text-sm font-semibold text-indigo-300">Sigortacı girişi</a>
+        <a href="{{ route('insurer.login') }}" class="block text-center text-sm font-semibold text-[#8cc4ff]">Sigortacı girişi</a>
         <x-auth-session-status class="mb-2" :status="session('status')" />
 
         <form method="POST" action="{{ route('login') }}" class="space-y-6">
@@ -53,7 +53,7 @@
                        :placeholder="loginType === 'customer' ? 'Kullanıcı adınız...' : 'E-posta adresiniz...'"
                        required
                        autofocus
-                       class="block w-full rounded-[20px] bg-white/5 border border-white/10 px-6 py-4 text-sm text-white placeholder:text-slate-600 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                       class="block w-full rounded-[20px] bg-white/5 border border-white/10 px-6 py-4 text-sm text-white placeholder:text-slate-600 outline-none focus:border-[#4aa3ff] focus:ring-4 focus:ring-[#4aa3ff]/20 transition-all">
                 <x-input-error :messages="$errors->get('login')" class="mt-2" />
             </div>
 
@@ -61,18 +61,23 @@
                 <div class="flex items-center justify-between px-1">
                     <label for="password" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Şifre</label>
                     @if (Route::has('password.request'))
-                        <a class="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 uppercase tracking-widest" href="{{ route('password.request') }}">
+                        <a class="text-[10px] font-bold text-[#8cc4ff] hover:text-white uppercase tracking-widest" href="{{ route('password.request') }}">
                             Şifremi Unuttum
                         </a>
                     @endif
                 </div>
+                <div class="relative">
                 <input id="password"
                        name="password"
                        type="password"
+                       :type="showPassword ? 'text' : 'password'"
                        required
                        autocomplete="current-password"
                        placeholder="••••••••"
-                       class="block w-full rounded-[20px] bg-white/5 border border-white/10 px-6 py-4 text-sm text-white placeholder:text-slate-600 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all">
+                       class="block w-full rounded-[20px] bg-white/5 border border-white/10 pl-6 pr-20 py-4 text-sm text-white placeholder:text-slate-600 outline-none focus:border-[#4aa3ff] focus:ring-4 focus:ring-[#4aa3ff]/20 transition-all">
+                <button type="button" @click="showPassword = !showPassword" x-text="showPassword ? 'Gizle' : 'Göster'"
+                        class="absolute inset-y-0 right-0 px-5 text-xs font-bold text-[#8cc4ff] hover:text-white">Göster</button>
+                </div>
                 <x-input-error :messages="$errors->get('password')" class="mt-2" />
             </div>
 
@@ -85,8 +90,7 @@
             </div>
 
             <button type="submit"
-                    class="group relative inline-flex w-full items-center justify-center rounded-[24px] bg-indigo-600 py-4 text-sm font-black text-white shadow-2xl shadow-indigo-500/20 transition-all hover:bg-indigo-500 hover:-translate-y-0.5 active:scale-[0.98] overflow-hidden">
-                <div class="absolute inset-0 bg-gradient-to-r from-indigo-400 to-purple-400 opacity-0 group-hover:opacity-20 transition-opacity"></div>
+                    class="group relative inline-flex w-full items-center justify-center rounded-[24px] bg-gradient-to-r from-[#0E56A4] to-[#2b8cff] py-4 text-sm font-black text-white shadow-2xl shadow-[#0E56A4]/40 transition-all hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.98] overflow-hidden">
                 GİRİŞ YAP
             </button>
         </form>
