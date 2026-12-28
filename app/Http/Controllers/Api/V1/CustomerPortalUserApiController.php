@@ -25,7 +25,7 @@ class CustomerPortalUserApiController extends BaseApiController
         }
 
         $company = $customer->company;
-        if (!is_null($company->max_users) && $company->users()->count() >= $company->max_users) {
+        if ($company->hasPackageQuota() && !is_null($company->max_users) && $company->users()->count() >= $company->max_users) {
             return $this->errorResponse('Maksimum kullanıcı kotanıza (' . $company->max_users . ') ulaştınız. Lütfen paketinizi yükseltin.', 403);
         }
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ ($title ?? '') ? $title . ' • ' : '' }}FiloMERKEZ</title>
+    <title>{{ ($title ?? '') ? $title . ' • ' : '' }}Mehmet Çelebi Turizm</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -117,12 +117,7 @@
                 <!-- Brand Area -->
                 <div class="shrink-0 px-8 py-10">
                     <div class="flex flex-col items-center justify-center text-center">
-                        <div class="text-3xl font-black tracking-tighter text-white leading-none drop-shadow-[0_0_15px_rgba(99,102,241,0.5)]">
-                            Filo<span class="text-indigo-500">MERKEZ</span>
-                        </div>
-                        <div class="mt-3 text-[11px] font-extrabold uppercase tracking-[0.25em] text-indigo-300 whitespace-nowrap animate-pulse drop-shadow-[0_0_10px_rgba(165,180,252,0.8)]">
-                            {{ $company->name ?? 'Kurumsal Sürüm' }}
-                        </div>
+                        <img src="{{ asset('assets/images/celebi-logo-white.png') }}" alt="Mehmet Çelebi Turizm" class="w-full h-auto">
                     </div>
                 </div>
 
@@ -274,20 +269,6 @@
         <!-- MAIN CONTENT AREA -->
         <div class="ml-72 flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50">
 
-            @php
-                $licenseDays = $company ? $company->licenseDaysRemaining() : null;
-            @endphp
-            @if($licenseDays !== null && $licenseDays <= 7 && $licenseDays >= 0)
-                <div class="bg-gradient-to-r from-rose-500 to-red-600 px-6 py-3 text-white shadow-md flex items-center justify-between shrink-0">
-                    <div class="flex items-center gap-3">
-                        <svg class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                        <div>
-                            <p class="text-sm font-black tracking-wide">LİSANS SÜRESİ UYARISI</p>
-                            <p class="text-xs font-medium text-rose-100">Sistem lisansınızın bitmesine <b>{{ $licenseDays }} gün</b> kaldı. Hizmet kesintisi yaşamamak için lütfen sistem yöneticiniz ile iletişime geçiniz.</p>
-                        </div>
-                    </div>
-                </div>
-            @endif
 
             <main class="flex-1 p-6 lg:p-8">
                 <div class="h-full rounded-[40px] border border-white bg-white/60 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.08)] backdrop-blur-xl overflow-hidden flex flex-col">

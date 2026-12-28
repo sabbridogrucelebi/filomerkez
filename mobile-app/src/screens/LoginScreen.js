@@ -106,8 +106,8 @@ export default function LoginScreen({ navigation }) {
                         {!isKeyboardVisible && (
                             <View style={styles.headerArea}>
                                 <View style={styles.logoWrap}>
-                                    <Image source={require('../../assets/icon.png')} style={styles.logoImage} />
-                                    <Text style={styles.brandWhite}>Filo<Text style={styles.brandPurple}>MERKEZ</Text></Text>
+                                    <Image source={require('../../assets/celebi-icon.png')} style={styles.logoImage} />
+                                    <Text style={styles.brandWhite}>Mehmet <Text style={styles.brandPurple}>Çelebi</Text></Text>
                                 </View>
                             </View>
                         )}

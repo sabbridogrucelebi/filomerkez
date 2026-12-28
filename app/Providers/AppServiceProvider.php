@@ -26,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
             'route_driver' => \App\Models\CustomerServiceRoute::class,
         ]);
         
+        // Kapatılan firmaların telefonlarda açık kalan oturumları da geçersiz sayılır
+        \Laravel\Sanctum\Sanctum::authenticateAccessTokensUsing(
+            fn ($token, bool $isValid) => $isValid
+                && !($token->tokenable instanceof \App\Models\User && $token->tokenable->belongsToClosedCompany())
+        );
+
         // Global Ayarları Mailer'a Uygula
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('global_settings')) {

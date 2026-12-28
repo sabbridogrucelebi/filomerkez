@@ -66,11 +66,11 @@
                             <div class="sm:flex sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 mt-5">
                                 <div class="sm:w-1/3">
                                     <label class="block text-sm font-medium mb-1" for="platform_name">Platform Adı</label>
-                                    <input id="platform_name" name="platform_name" class="form-input w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700/60 rounded-xl" type="text" value="{{ $settings['general']->where('key', 'platform_name')->first()->value ?? 'FiloMERKEZ' }}" />
+                                    <input id="platform_name" name="platform_name" class="form-input w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700/60 rounded-xl" type="text" value="{{ $settings['general']->where('key', 'platform_name')->first()->value ?? 'Mehmet Çelebi Turizm' }}" />
                                 </div>
                                 <div class="sm:w-1/3">
                                     <label class="block text-sm font-medium mb-1" for="support_email">Destek Email</label>
-                                    <input id="support_email" name="support_email" class="form-input w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700/60 rounded-xl" type="email" value="{{ $settings['general']->where('key', 'support_email')->first()->value ?? 'destek@FiloMERKEZ.com' }}" />
+                                    <input id="support_email" name="support_email" class="form-input w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700/60 rounded-xl" type="email" value="{{ $settings['general']->where('key', 'support_email')->first()->value ?? 'info@mehmetcelebiturizm.com' }}" />
                                 </div>
                             </div>
                         </section>
@@ -107,11 +107,11 @@
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium mb-1" for="smtp_from_address">Gönderen E-Posta</label>
-                                    <input id="smtp_from_address" name="smtp_from_address" class="form-input w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700/60 rounded-xl" type="email" value="{{ $settings['smtp']->where('key', 'smtp_from_address')->first()->value ?? '' }}" placeholder="info@filormerkez.com" />
+                                    <input id="smtp_from_address" name="smtp_from_address" class="form-input w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700/60 rounded-xl" type="email" value="{{ $settings['smtp']->where('key', 'smtp_from_address')->first()->value ?? '' }}" placeholder="info@mehmetcelebiturizm.com" />
                                 </div>
                                 <div class="md:col-span-2">
                                     <label class="block text-sm font-medium mb-1" for="smtp_from_name">Gönderen Adı</label>
-                                    <input id="smtp_from_name" name="smtp_from_name" class="form-input w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700/60 rounded-xl" type="text" value="{{ $settings['smtp']->where('key', 'smtp_from_name')->first()->value ?? 'FiloMERKEZ' }}" />
+                                    <input id="smtp_from_name" name="smtp_from_name" class="form-input w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700/60 rounded-xl" type="text" value="{{ $settings['smtp']->where('key', 'smtp_from_name')->first()->value ?? 'Mehmet Çelebi Turizm' }}" />
                                 </div>
                             </div>
                         </section>
@@ -127,7 +127,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium mb-1" for="bank_account_holder">Hesap Sahibi (Alıcı Adı)</label>
-                                    <input id="bank_account_holder" name="bank_account_holder" class="form-input w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700/60 rounded-xl" type="text" value="{{ $settings['bank']->where('key', 'bank_account_holder')->first()->value ?? '' }}" placeholder="Örn: FiloMERKEZ Yazılım A.Ş." />
+                                    <input id="bank_account_holder" name="bank_account_holder" class="form-input w-full bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700/60 rounded-xl" type="text" value="{{ $settings['bank']->where('key', 'bank_account_holder')->first()->value ?? '' }}" placeholder="Örn: Mehmet Çelebi Turizm" />
                                 </div>
                                 <div class="md:col-span-2">
                                     <label class="block text-sm font-medium mb-1" for="bank_iban">IBAN Numarası</label>

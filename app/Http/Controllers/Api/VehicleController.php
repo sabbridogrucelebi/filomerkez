@@ -87,7 +87,7 @@ class VehicleController extends Controller
     public function store(Request $request)
     {
         $company = $request->user()->company;
-        if (!is_null($company->max_vehicles) && $company->vehicles()->count() >= $company->max_vehicles) {
+        if ($company->hasPackageQuota() && !is_null($company->max_vehicles) && $company->vehicles()->count() >= $company->max_vehicles) {
             return response()->json([
                 'message' => 'Maksimum araç kotanıza (' . $company->max_vehicles . ') ulaştınız. Lütfen paketinizi yükseltin.'
             ], 403);
@@ -434,7 +434,7 @@ class VehicleController extends Controller
         // Web tarayıcıdan (window.open) gelindiğinde token query string'de olabilir
         if (!$request->user() && $request->has('token')) {
             $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($request->token);
-            if ($accessToken && $accessToken->tokenable) {
+            if ($accessToken && $accessToken->tokenable && !$accessToken->tokenable->belongsToClosedCompany()) {
                 auth()->login($accessToken->tokenable);
             }
         }

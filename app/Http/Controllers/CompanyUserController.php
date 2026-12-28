@@ -33,7 +33,7 @@ class CompanyUserController extends Controller
         abort_unless(auth()->user()->isCompanyAdmin(), 403);
 
         $company = auth()->user()->company;
-        if (!is_null($company->max_users) && $company->users()->count() >= $company->max_users) {
+        if ($company->hasPackageQuota() && !is_null($company->max_users) && $company->users()->count() >= $company->max_users) {
             return redirect()->route('company-users.index')->with('error', 'Lisans paketinize ait maksimum kullanıcı kotasına (' . $company->max_users . ' Kullanıcı) ulaştınız. Yeni kullanıcı ekleyebilmek için lütfen sistem yöneticisi ile iletişime geçerek lisansınızı yükseltin.');
         }
 
@@ -68,7 +68,7 @@ class CompanyUserController extends Controller
         abort_unless(auth()->user()->isCompanyAdmin(), 403);
 
         $company = auth()->user()->company;
-        if (!is_null($company->max_users) && $company->users()->count() >= $company->max_users) {
+        if ($company->hasPackageQuota() && !is_null($company->max_users) && $company->users()->count() >= $company->max_users) {
             return redirect()->back()->with('error', 'Lisans paketinize ait maksimum kullanıcı kotasına (' . $company->max_users . ' Kullanıcı) ulaştınız. Yeni kullanıcı ekleyebilmek için lütfen sistem yöneticisi ile iletişime geçerek lisansınızı yükseltin.')->withInput();
         }
 

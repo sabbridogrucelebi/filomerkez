@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="tr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'FiloMERKEZ') }}</title>
+    <title>Mehmet Çelebi Turizm</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/images/celebi-icon.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://cdn.tailwindcss.com"></script>
@@ -50,8 +51,67 @@
         @keyframes sea-drift {
             to { transform: translateX(var(--x)) scale(1.12); }
         }
+        .brand { min-width: 0; max-width: 420px; margin: 0 auto; width: 100%; }
+        .brand-logo {
+            position: relative;
+            animation: brand-in 1.2s cubic-bezier(.22, 1, .36, 1) both, brand-float 7s ease-in-out 1.2s infinite alternate;
+        }
+        .brand-logo::before {
+            content: '';
+            position: absolute;
+            inset: -45% 0;
+            z-index: -1;
+            border-radius: 50%;
+            background: radial-gradient(closest-side, rgba(90, 170, 255, .34), transparent);
+            animation: brand-halo 5s ease-in-out infinite alternate;
+        }
+        .brand-logo img { display: block; width: 100%; height: auto; }
+        .brand-shine {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            -webkit-mask: url("{{ asset('assets/images/celebi-logo-white.png') }}") center / 100% 100% no-repeat;
+            mask: url("{{ asset('assets/images/celebi-logo-white.png') }}") center / 100% 100% no-repeat;
+        }
+        .brand-shine::before {
+            content: '';
+            position: absolute;
+            inset: -10% auto -10% 0;
+            width: 46%;
+            transform: translateX(-130%) skewX(-20deg);
+            background: linear-gradient(90deg, transparent, #4aa3ff 22%, #5fe0f5 40%, #fff 52%, #a792ff 66%, #ff6b7a 80%, transparent);
+            animation: brand-shine 6.5s cubic-bezier(.45, 0, .3, 1) 1.6s infinite;
+        }
+        .brand-services {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px 10px;
+            margin-top: 22px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            color: #d3e0f5;
+        }
+        .brand-services span { text-transform: uppercase; }
+        .brand-services i { width: 5px; height: 5px; border-radius: 50%; background: #e52221; }
+        @media (min-width: 1024px) {
+            .brand { max-width: none; padding-bottom: 16vh; }
+            .brand-services { gap: 12px; margin-top: 34px; font-size: clamp(11px, 1.05vw, 15px); flex-wrap: nowrap; white-space: nowrap; }
+        }
+        @keyframes brand-in { from { opacity: 0; filter: blur(10px); transform: scale(1.1); } }
+        @keyframes brand-float {
+            from { transform: perspective(1100px) translateY(0); }
+            to { transform: perspective(1100px) translateY(-9px) rotateY(5deg) rotateX(-2deg); }
+        }
+        @keyframes brand-halo { from { opacity: .35; transform: scale(.92); } to { opacity: 1; transform: scale(1.06); } }
+        @keyframes brand-shine {
+            0% { transform: translateX(-130%) skewX(-20deg); }
+            42%, 100% { transform: translateX(260%) skewX(-20deg); }
+        }
         @media (prefers-reduced-motion: reduce) {
-            .sea-bg i { animation: none; }
+            .sea-bg i, .brand-logo, .brand-logo::before, .brand-shine::before { animation: none; }
         }
     </style>
     <script defer src="{{ asset('assets/light-sea.js') }}?v=1"></script>
@@ -65,56 +125,27 @@
 
     <div class="relative min-h-screen z-10 flex items-center">
         <div class="relative mx-auto w-full max-w-7xl px-6 py-12 lg:px-8">
-            <div class="grid w-full grid-cols-1 gap-16 lg:grid-cols-2 lg:items-center">
-                {{-- Left Side: Branding & Info --}}
-                <div class="hidden lg:block space-y-12">
-                    <div class="inline-flex items-center gap-4">
-                        <img src="{{ asset('assets/images/filomerkez_logo.png') }}" alt="FiloMERKEZ" class="h-14 w-14 rounded-2xl shadow-2xl shadow-indigo-500/20 object-cover border border-white/10" />
-                        <span class="text-3xl font-black tracking-tighter uppercase">Filo<span class="text-indigo-400">MERKEZ</span></span>
+            <div class="grid w-full grid-cols-1 gap-10 lg:gap-16 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+                {{-- Marka --}}
+                <div class="brand">
+                    <div class="brand-logo">
+                        <img src="{{ asset('assets/images/celebi-logo-white.png') }}" alt="Mehmet Çelebi Turizm" width="1600" height="373">
+                        <span class="brand-shine" aria-hidden="true"></span>
                     </div>
-
-                    <div class="space-y-6">
-                        <h1 class="text-7xl font-black leading-[1.1] tracking-tighter">
-                            Filonuzu <br>
-                            <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-rose-400 bg-clip-text text-transparent">
-                                Tek Merkezden
-                            </span><br>
-                            Yönetin.
-                        </h1>
-                        <p class="text-xl leading-relaxed text-slate-400 font-medium max-w-md">
-                            Taşımacılık operasyonunuzu modernize edin. Araç takibi, yakıt analizi ve personel yönetimini yapay zeka ile güçlendirin.
-                        </p>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-6 max-w-md">
-                        <div class="glass-card rounded-[32px] p-6 hover:bg-white/5 transition-all group">
-                            <div class="text-3xl group-hover:scale-110 transition-transform">🏢</div>
-                            <div class="mt-4 text-[10px] font-black text-white uppercase tracking-[0.2em]">Müşteri Portalı</div>
-                            <div class="mt-2 text-xs leading-relaxed text-slate-500 font-bold">Özel erişim alanı.</div>
-                        </div>
-
-                        <div class="glass-card rounded-[32px] p-6 hover:bg-white/5 transition-all group">
-                            <div class="text-3xl group-hover:scale-110 transition-transform">🚌</div>
-                            <div class="mt-4 text-[10px] font-black text-white uppercase tracking-[0.2em]">Yönetim Paneli</div>
-                            <div class="mt-2 text-xs leading-relaxed text-slate-500 font-bold">Tam operasyonel kontrol.</div>
-                        </div>
-                    </div>
+                    <p class="brand-services">
+                        <span>Personel</span><i></i><span>Öğrenci</span><i></i><span>Turizm</span><i></i><span>VIP Transfer</span><i></i><span>Organizasyon</span>
+                    </p>
                 </div>
 
                 {{-- Right Side: Login Form --}}
                 <div class="w-full flex justify-center lg:justify-end">
-                    <div class="w-full max-w-lg rounded-[48px] glass-card p-10 shadow-2xl relative overflow-hidden">
+                    <div class="w-full max-w-lg rounded-[32px] sm:rounded-[48px] glass-card p-7 sm:p-10 shadow-2xl relative overflow-hidden">
                         <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-rose-500 opacity-30"></div>
                         
-                        {{-- Mobile Logo --}}
-                        <div class="lg:hidden flex items-center gap-3 mb-10">
-                            <img src="{{ asset('assets/images/filomerkez_logo.png') }}" alt="FiloMERKEZ" class="h-10 w-10 rounded-xl object-cover border border-white/10" />
-                            <span class="text-xl font-black tracking-tighter uppercase">FiloMERKEZ</span>
-                        </div>
-
                         <div class="text-white">
                             {{ $slot }}
                         </div>
+                        <p class="mt-8 text-center text-xs text-slate-400">Geliştirici <strong class="ml-0.5 text-sm font-extrabold text-white">Sabri Doğru</strong></p>
                     </div>
                 </div>
             </div>

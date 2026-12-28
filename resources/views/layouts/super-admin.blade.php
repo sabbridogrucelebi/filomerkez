@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ ($title ?? '') ? $title . ' • ' : '' }}FiloMERKEZ Admin</title>
+    <title>{{ ($title ?? '') ? $title . ' • ' : '' }}Mehmet Çelebi Turizm Yönetim</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -36,11 +36,11 @@
                             🛡️
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="text-[18px] leading-none font-extrabold tracking-tight text-white whitespace-nowrap">
-                                FiloMERKEZ
+                            <div class="text-[16px] leading-none font-extrabold tracking-tight text-white whitespace-nowrap">
+                                Mehmet Çelebi
                             </div>
                             <div class="mt-1 text-[10px] uppercase tracking-[0.14em] text-rose-300 overflow-hidden text-ellipsis whitespace-nowrap">
-                                Platform Yönetimi
+                                Sistem Yönetimi
                             </div>
                         </div>
                     </div>
@@ -59,25 +59,7 @@
                                 <div class="mt-0.5 text-lg">🏢</div>
                                 <div>
                                     <div class="text-sm font-semibold text-white">Firmalar</div>
-                                    <div class="text-xs text-white/60">Firma & lisans yönetimi</div>
-                                </div>
-                            </a>
-
-                            <a href="{{ route('super-admin.plans.index') }}"
-                               class="flex items-start gap-3 rounded-2xl px-4 py-4 transition {{ request()->routeIs('super-admin.plans.*') ? 'bg-white/12 shadow-lg' : 'hover:bg-white/10' }}">
-                                <div class="mt-0.5 text-lg">💎</div>
-                                <div>
-                                    <div class="text-sm font-semibold text-white">Paketler</div>
-                                    <div class="text-xs text-white/60">Abonelik planları</div>
-                                </div>
-                            </a>
-
-                            <a href="{{ route('super-admin.finance.index') }}"
-                               class="flex items-start gap-3 rounded-2xl px-4 py-4 transition {{ request()->routeIs('super-admin.finance.*') ? 'bg-white/12 shadow-lg' : 'hover:bg-white/10' }}">
-                                <div class="mt-0.5 text-lg">💰</div>
-                                <div>
-                                    <div class="text-sm font-semibold text-white">Finans</div>
-                                    <div class="text-xs text-white/60">Ödemeler & Faturalar</div>
+                                    <div class="text-xs text-white/60">Firma bilgileri</div>
                                 </div>
                             </a>
 

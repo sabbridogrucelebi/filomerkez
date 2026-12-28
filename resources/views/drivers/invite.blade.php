@@ -146,7 +146,7 @@
         @endif
 
         <div class="text-center mt-12 mb-6 opacity-60">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Altyapı: FiloMERKEZ</p>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">Mehmet Çelebi Turizm</p>
         </div>
     </div>
 

@@ -85,12 +85,6 @@
             </button>
         </form>
 
-        <a href="{{ route('super-admin.companies.create') }}"
-           class="group relative inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-b from-indigo-500 to-violet-600 px-7 py-3.5 text-[15px] font-extrabold text-white shadow-[0_6px_0_0_#312e81,0_15px_20px_rgba(79,70,229,0.4)] transition-all hover:translate-y-1 hover:shadow-[0_2px_0_0_#312e81,0_10px_15px_rgba(79,70,229,0.4)] active:translate-y-1.5 active:shadow-none">
-            <div class="absolute inset-0 rounded-2xl bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"></div>
-            <svg class="w-5 h-5 drop-shadow-md transition-transform group-hover:scale-110" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-            <span class="drop-shadow-md tracking-wide">Yeni Firma Ekle</span>
-        </a>
     </div>
 
     {{-- FİRMA TABLOSU --}}
@@ -165,7 +159,9 @@
                                 @endif
                             </td>
                             <td class="px-8 py-6 text-center">
-                                @if($company->is_active)
+                                @if($company->isClosed())
+                                    <div class="inline-flex items-center justify-center rounded-full bg-rose-50 border border-rose-200 px-4 py-2 text-xs font-extrabold text-rose-700 shadow-sm">KAPALI</div>
+                                @elseif($company->is_active)
                                     <div class="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-2 text-xs font-extrabold text-emerald-700 shadow-sm">
                                         <span class="relative flex h-2.5 w-2.5">
                                           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -188,6 +184,7 @@
                                         Detay
                                     </a>
                                     
+                                    @unless($company->isClosed())
                                     <form action="{{ route('super-admin.companies.impersonate', $company) }}" method="POST" class="inline-block">
                                         @csrf
                                         <button type="submit" title="Firma Paneline Doğrudan Giriş Yap"
@@ -195,22 +192,13 @@
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                                         </button>
                                     </form>
+                                    @endunless
 
                                     <a href="{{ route('super-admin.companies.edit', $company) }}"
                                        title="Düzenle"
                                        class="inline-flex h-10 items-center justify-center rounded-xl bg-indigo-50 border border-indigo-100 px-4 text-xs font-extrabold text-indigo-700 hover:bg-indigo-600 hover:text-white hover:scale-105 transition-all shadow-sm ml-1">
                                         Düzenle
                                     </a>
-
-                                    <form action="{{ route('super-admin.companies.destroy', $company) }}" method="POST" class="inline-block"
-                                          onsubmit="return confirm('⚠️ DİKKAT!\n\nBu firmayı silmek üzeresiniz.\nFirmaya ait Tümü (Araçlar, Şoförler, Puantajlar, Faturalar, Seferler, Kullanıcılar vs.) SİLİNECEK ve bu işlem GERİ ALINAMAZ!\n\nDevam etmek istediğinize emin misiniz?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" title="Firmayı ve Tüm Verilerini Kalıcı Sil"
-                                                class="inline-flex h-10 items-center justify-center rounded-xl bg-rose-50 border border-rose-100 px-3 text-rose-600 hover:bg-rose-600 hover:text-white hover:scale-105 transition-all shadow-sm">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                        </button>
-                                    </form>
                                 </div>
                             </td>
                         </tr>

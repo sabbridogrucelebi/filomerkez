@@ -42,7 +42,7 @@ class PersonnelExport extends DefaultValueBinder implements FromQuery, WithColum
     public function headings(): array
     {
         return [
-            ['Filo Merkez | Personel Listesi'],
+            ['Mehmet Çelebi Turizm | Personel Listesi'],
             ['Ad Soyad', 'Telefon', 'Doğum Tarihi', 'Güncel Yaş'],
         ];
     }

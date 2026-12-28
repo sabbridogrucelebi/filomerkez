@@ -33,7 +33,7 @@ class TelegramFleetAlertService
             ->where('is_enabled', true)
             ->when($companyId !== null, fn ($q) => $q->where('company_id', $companyId))
             ->eachById(function (TelegramAlertBot $bot) use ($today, $scheduled, &$sent) {
-                if (isset(TelegramAlertBot::CHANNELS[$bot->channel])) {
+                if (isset(TelegramAlertBot::CHANNELS[$bot->channel]) && !\App\Models\Company::isClosedId($bot->company_id)) {
                     $sent += TelegramScheduledCheck::run($bot, $scheduled,
                         fn (TelegramScheduledCheck $check) => $this->sendForBot($bot, $today, $check));
                 }

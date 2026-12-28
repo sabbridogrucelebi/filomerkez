@@ -12,15 +12,15 @@
                 </div>
             </div>
 
-            <h1 class="text-4xl font-black text-white mb-4 tracking-tight">Erişim Süreniz Doldu</h1>
+            <h1 class="text-4xl font-black text-white mb-4 tracking-tight">Erişiminiz Kapalı</h1>
             <p class="text-slate-400 font-medium text-lg mb-10 mx-auto leading-relaxed">
-                Platformu kullanmaya devam edebilmek için aboneliğinizi yenilemeniz gerekmektedir. Ödeme yaptıysanız lütfen onaylanmasını bekleyin.
+                Hesabınız şu anda kullanıma kapalı. Lütfen sistem yöneticinizle iletişime geçin.
             </p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10 text-left">
                 <div class="p-4 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10">
                     <div class="text-[10px] font-bold text-slate-500 uppercase mb-1">Mevcut Durum</div>
-                    <div class="font-bold text-rose-500">Abonelik Pasif</div>
+                    <div class="font-bold text-rose-500">Kapalı</div>
                 </div>
                 <div class="p-4 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10">
                     <div class="text-[10px] font-bold text-slate-500 uppercase mb-1">Firma Adı</div>
@@ -29,9 +29,6 @@
             </div>
 
             <div class="flex flex-col gap-4">
-                <a href="{{ route('billing.index') }}" class="w-full text-center px-8 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-black rounded-2xl shadow-lg shadow-indigo-500/30 hover:shadow-xl transition-all hover:-translate-y-1 active:scale-95">
-                    ABONELİK SEÇENEKLERİNİ GÖR
-                </a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="w-full text-center px-8 py-4 bg-white/5 text-slate-300 font-black rounded-2xl border border-white/10 hover:bg-white/10 transition-all active:scale-95">
@@ -42,7 +39,7 @@
 
             <div class="mt-8 pt-8 border-t border-white/10">
                 <p class="text-xs text-slate-500 font-bold">
-                    Yardıma mı ihtiyacınız var? <a href="mailto:destek@FiloMERKEZ.com" class="text-indigo-400">Bize ulaşın.</a>
+                    Yardıma mı ihtiyacınız var? <a href="mailto:info@mehmetcelebiturizm.com" class="text-indigo-400">Bize ulaşın.</a>
                 </p>
             </div>
         </div>

@@ -31,6 +31,9 @@ class TelegramKaskoNotificationService
             ->when($companyId !== null, fn ($q) => $q->where('company_id', $companyId))
             ->get()
             ->each(function (TelegramKaskoNotificationSetting $setting) use ($today, $scheduled, &$sentCount) {
+                if (\App\Models\Company::isClosedId($setting->company_id)) {
+                    return;
+                }
                 $sentCount += TelegramScheduledCheck::run($setting, $scheduled,
                     fn (TelegramScheduledCheck $check) => $this->sendForSetting($setting, $today, $check));
             });
@@ -103,7 +106,7 @@ class TelegramKaskoNotificationService
             ->sortBy(fn (Vehicle $vehicle) => abs(TelegramPolicyAlerts::daysUntil($today, $vehicle->getRelation('telegramKaskoPolicy')->end_date)))->first();
 
         if (!$vehicle) {
-            $this->sendTextMessage($setting, "✅ <b>Filo Merkez bağlantı testi</b>\nMesaj bu gruba ulaştı. Yüklü kasko belgesi bulunan araç yok.");
+            $this->sendTextMessage($setting, "✅ <b>Mehmet Çelebi Turizm bağlantı testi</b>\nMesaj bu gruba ulaştı. Yüklü kasko belgesi bulunan araç yok.");
             return null;
         }
 
@@ -130,7 +133,7 @@ class TelegramKaskoNotificationService
             throw new RuntimeException('Kasko bitiş tarihi bulunamadı.');
         }
         $template = filled($setting->message_template)
-            ? $setting->message_template
+            ? TelegramKaskoNotificationSetting::withCurrentBrand($setting->message_template)
             : TelegramKaskoNotificationSetting::defaultMessageTemplate();
 
         // Eski, varsayılan şablonları da süresi geçmiş araçlar için doğru metne dönüştür.
@@ -147,7 +150,7 @@ class TelegramKaskoNotificationService
         $template = TelegramPolicyAlerts::withOptionalStart($this->ensureOwnershipFields($template), $startDate?->format('d.m.Y'), '{{kasko_end_date}}');
 
         return strtr($template, [
-            '{{company_name}}' => e($setting->company?->name ?? 'Filo Merkez'),
+            '{{company_name}}' => e($setting->company?->name ?? 'Mehmet Çelebi Turizm'),
             '{{days_left}}' => (string) abs($daysLeft),
             '{{kasko_status}}' => $this->kaskoStatus($daysLeft),
             '{{plate}}' => e($vehicle->plate ?: '-'),

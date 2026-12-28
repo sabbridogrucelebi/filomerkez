@@ -65,7 +65,7 @@ class CompanyUserApiController extends BaseApiController
         abort_unless(auth()->user()->isCompanyAdmin(), 403, 'Bu işlem için şirket yöneticisi yetkisine sahip olmalısınız.');
 
         $company = auth()->user()->company;
-        if (!is_null($company->max_users) && $company->users()->count() >= $company->max_users) {
+        if ($company->hasPackageQuota() && !is_null($company->max_users) && $company->users()->count() >= $company->max_users) {
             return response()->json([
                 'success' => false,
                 'message' => 'Lisans paketinize ait maksimum kullanıcı kotasına (' . $company->max_users . ' Kullanıcı) ulaştınız. Lütfen lisansınızı yükseltin.'

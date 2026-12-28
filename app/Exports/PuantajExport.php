@@ -81,7 +81,7 @@ class PuantajExport implements FromView, WithStyles, WithTitle, WithEvents
 
         // ===== ROW 2: Alt Bilgi =====
         $sheet->mergeCells("A2:{$lastCol}2");
-        $sheet->setCellValue('A2', 'Oluşturulma Tarihi: ' . now()->format('d.m.Y H:i') . ' • Güzergah Sayısı: ' . $routeCount . ' • ServisPilot Premium Motoru');
+        $sheet->setCellValue('A2', 'Oluşturulma Tarihi: ' . now()->format('d.m.Y H:i') . ' • Güzergah Sayısı: ' . $routeCount);
         $sheet->getStyle('A2')->applyFromArray([
             'font' => [
                 'italic' => true,

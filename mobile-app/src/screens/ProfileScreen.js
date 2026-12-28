@@ -46,7 +46,7 @@ export default function ProfileScreen({ navigation }) {
                             </View>
                             <View style={s.infoWrap}>
                                 <Text style={s.userName}>{userInfo?.name || 'Kullanıcı'}</Text>
-                                <Text style={s.userEmail}>{userInfo?.email || 'kullanici@servispilot.com'}</Text>
+                                <Text style={s.userEmail}>{userInfo?.email || '-'}</Text>
                                 <View style={s.roleBadge}>
                                     <Text style={s.roleText}>{getRoleName(userInfo?.role)}</Text>
                                 </View>

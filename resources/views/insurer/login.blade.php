@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sigortacı Girişi · FiloMerkez</title>
+    <title>Sigortacı Girişi · Mehmet Çelebi Turizm</title>
     <link rel="stylesheet" href="{{ asset('assets/insurer-portal.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/insurer-login.css') }}">
     <script defer src="{{ asset('assets/insurer-hologram.js') }}"></script>
@@ -11,9 +11,9 @@
 <body class="insurer-login">
     <main class="login-shell">
         <header class="login-brand">
-            <span class="sb-logo" aria-hidden="true">F</span>
+            <img class="sb-logo" src="{{ asset('assets/images/celebi-icon.png') }}" alt="">
             <div>
-                <div class="sb-title">FiloMERKEZ</div>
+                <div class="sb-title">Mehmet Çelebi Turizm</div>
                 <div class="sb-sub">Sigortacı Portalı</div>
             </div>
         </header>

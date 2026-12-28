@@ -40,7 +40,7 @@ class TelegramKaskoNotificationServiceTest extends TestCase
         $this->assertStringContainsString('ŞASE-001', $message);
         $this->assertStringContainsString('Mehmet Taşımacılık Tic. Ltd. Şti.', $message);
         $this->assertStringContainsString('6130942149', $message);
-        $this->assertStringContainsString('Filo Merkez | Filo Takip Sistemleri', $message);
+        $this->assertStringContainsString('Mehmet Çelebi Turizm | Filo Takip', $message);
     }
 
     public function test_it_describes_an_expired_kasko_correctly(): void

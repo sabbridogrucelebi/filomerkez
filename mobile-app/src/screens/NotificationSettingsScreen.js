@@ -95,7 +95,7 @@ export default function NotificationSettingsScreen({ navigation }) {
                         'megaphone-outline', 
                         '#EC4899', 
                         'Sistem Duyuruları', 
-                        'ServisPilot güncellemelerinden haberdar ol.', 
+                        'Güncellemelerden haberdar ol.', 
                         systemNotif, 
                         setSystemNotif
                     )}

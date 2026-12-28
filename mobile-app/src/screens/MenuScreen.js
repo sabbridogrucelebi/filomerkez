@@ -121,12 +121,12 @@ export default function MenuScreen({ navigation }) {
                     }
                 ]}>
                     <View style={s.logoGlowWrap}>
-                        <Image source={require('../../assets/icon.png')} style={s.logoImage} />
+                        <Image source={require('../../assets/celebi-icon.png')} style={s.logoImage} />
                     </View>
                     <Text style={s.companyName}>
                         {userInfo?.company_name 
                             ? userInfo.company_name.split(' ').map(w => w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1).toLocaleLowerCase('tr-TR')).join(' ')
-                            : 'Filomerkez'}
+                            : 'Mehmet Çelebi Turizm'}
                     </Text>
                     <Text style={s.companySubName}>YÖNETİM PANELİ</Text>
                 </Animated.View>

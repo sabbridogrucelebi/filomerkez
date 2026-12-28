@@ -7,6 +7,8 @@ use App\Models\Fleet\Vehicle;
 use App\Enums\CompanyStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Str;
 
 class Company extends Model
 {
@@ -139,6 +141,63 @@ class Company extends Model
 
     /*
     |--------------------------------------------------------------------------
+    | TEK FİRMA (Mehmet Çelebi Turizm)
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Sistemin sahibi olan firmanın kayıt numaraları.
+     * Bulunamazsa boş döner ve hiçbir firma kapatılmaz; böylece kimse yanlışlıkla dışarıda kalmaz.
+     */
+    public static function ownIds(): array
+    {
+        if (app()->bound('company.own_ids')) {
+            return app('company.own_ids');
+        }
+
+        try {
+            $names = self::query()->pluck('name', 'id')->map(fn ($name) => Str::slug((string) $name));
+        } catch (QueryException) {
+            return [];
+        }
+
+        $configured = (int) config('company.own_id');
+        $own = $names->has($configured)
+            ? collect([$configured])
+            : $names->filter(fn ($name) => str_contains($name, 'mehmet-celebi'))->keys();
+        if ($own->isEmpty()) {
+            $own = $names->filter(fn ($name) => str_contains($name, 'celebi'))->keys();
+        }
+
+        $ids = $own->map(fn ($id) => (int) $id)->values()->all();
+        if ($ids) {
+            app()->instance('company.own_ids', $ids);
+        }
+
+        return $ids;
+    }
+
+    /** Erişimi kapatılmış başka bir firma mı? Verisi korunur, yalnızca kullanılamaz. */
+    public static function isClosedId(int|string|null $id): bool
+    {
+        $own = self::ownIds();
+
+        return $id !== null && $own !== [] && !in_array((int) $id, $own, true);
+    }
+
+    public function isClosed(): bool
+    {
+        return self::isClosedId($this->id);
+    }
+
+    /** Paket kotası yalnızca eski SaaS düzeninde geçerlidir. */
+    public function hasPackageQuota(): bool
+    {
+        return !in_array((int) $this->id, self::ownIds(), true);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | LICENSE HELPERS
     |--------------------------------------------------------------------------
     */
@@ -150,6 +209,11 @@ class Company extends Model
     {
         if (!$this->is_active) {
             return false;
+        }
+
+        // Sistem tek firmaya ait: kendi firmamızda süre sınırı yok, diğerleri kapalı
+        if ($own = self::ownIds()) {
+            return in_array((int) $this->id, $own, true);
         }
 
         // Yeni abonelik sistemine göre kontrol et

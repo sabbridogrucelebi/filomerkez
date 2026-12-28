@@ -8,7 +8,7 @@ import SpaceWaves from '../components/SpaceWaves';
 export default function SupportScreen({ navigation }) {
 
     const openWhatsApp = () => {
-        const url = 'whatsapp://send?text=Merhaba, ServisPilot hakkında destek almak istiyorum.';
+        const url = 'whatsapp://send?text=Merhaba, Mehmet Çelebi Turizm uygulaması hakkında destek almak istiyorum.';
         Linking.canOpenURL(url).then(supported => {
             if (!supported) {
                 alert('WhatsApp uygulaması cihazınızda yüklü değil.');
@@ -19,7 +19,7 @@ export default function SupportScreen({ navigation }) {
     };
 
     const openEmail = () => {
-        Linking.openURL('mailto:destek@servispilot.com?subject=ServisPilot Teknik Destek Talebi');
+        Linking.openURL('mailto:info@mehmetcelebiturizm.com?subject=Uygulama Teknik Destek Talebi');
     };
 
     return (

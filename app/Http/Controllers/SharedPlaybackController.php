@@ -15,6 +15,7 @@ class SharedPlaybackController extends Controller
     public function showGuestView($uuid)
     {
         $shared = SharedPlayback::where('uuid', $uuid)->with('vehicle')->firstOrFail();
+        abort_if(\App\Models\Company::isClosedId($shared->company_id), 404);
 
         // Süresi geçmişse hata ver
         if ($shared->expires_at && $shared->expires_at->isPast()) {

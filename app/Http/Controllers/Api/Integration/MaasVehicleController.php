@@ -192,7 +192,7 @@ class MaasVehicleController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Şoför ataması FiloMerkez\'de güncellendi.',
+            'message' => 'Şoför ataması güncellendi.',
             'data'    => [
                 'changed'          => true,
                 'vehicle_id'       => $vehicle->id,

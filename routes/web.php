@@ -1084,12 +1084,6 @@ Route::middleware('auth')->group(function () {
         return view('support');
     })->name('support');
 
-    // Abonelik ve Faturalandırma (Tenant)
-    Route::get('/billing', [\App\Http\Controllers\BillingController::class, 'index'])->name('billing.index');
-    Route::post('/billing/plans/{plan}/select', [\App\Http\Controllers\BillingController::class, 'selectPlan'])->name('billing.plans.select');
-    Route::get('/billing/invoices/{invoice}', [\App\Http\Controllers\BillingController::class, 'showInvoice'])->name('billing.invoice');
-    Route::post('/billing/invoices/{invoice}/upload-receipt', [\App\Http\Controllers\BillingController::class, 'uploadReceipt'])->name('billing.invoice.upload-receipt');
-
     // PilotCell
     Route::get('/pilotcell', [\App\Http\Controllers\PilotCellController::class, 'dashboard'])
         ->middleware(['auth', 'permission:pilotcell.view'])
@@ -1220,7 +1214,8 @@ Route::prefix('super-admin')
         Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])
             ->name('dashboard');
 
-        Route::resource('companies', SuperAdminCompanyController::class);
+        // Yeni firma açma ve veriyi kalıcı silen firma silme kapalı
+        Route::resource('companies', SuperAdminCompanyController::class)->except(['create', 'store', 'destroy']);
 
         Route::post('/companies/{company}/users', [SuperAdminCompanyController::class, 'storeUser'])
             ->name('companies.users.store');
@@ -1251,16 +1246,6 @@ Route::prefix('super-admin')
             ->name('support-tickets.show');
         Route::post('/support-tickets/{supportTicket}/reply', [\App\Http\Controllers\SuperAdmin\SupportTicketController::class, 'reply'])
             ->name('support-tickets.reply');
-
-        // Paket ve Finans Yönetimi (Super Admin)
-        Route::resource('plans', \App\Http\Controllers\SuperAdmin\PlanController::class);
-        
-        Route::get('/finance', [\App\Http\Controllers\SuperAdmin\FinanceController::class, 'index'])
-            ->name('finance.index');
-        Route::post('/finance/invoices/{invoice}/approve', [\App\Http\Controllers\SuperAdmin\FinanceController::class, 'approve'])
-            ->name('finance.approve');
-        Route::post('/finance/invoices/{invoice}/reject', [\App\Http\Controllers\SuperAdmin\FinanceController::class, 'reject'])
-            ->name('finance.reject');
     });
 
 Route::get('/run-migrations', function () {

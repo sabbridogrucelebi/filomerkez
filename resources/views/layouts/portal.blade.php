@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'FiloMerkez - Ortak Girişim Portalı')</title>
+    <title>@yield('title', 'Mehmet Çelebi Turizm - Ortak Girişim Portalı')</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -23,7 +23,7 @@
                     <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg font-bold text-xl">
                         F
                     </div>
-                    <span class="text-xl font-bold tracking-tight text-slate-800">FiloMerkez</span>
+                    <span class="text-xl font-bold tracking-tight text-slate-800">Mehmet Çelebi Turizm</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600 ring-1 ring-inset ring-indigo-500/10">
@@ -45,7 +45,7 @@
     <footer class="bg-white border-t border-slate-200 mt-auto">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
             <p class="text-center text-sm text-slate-500">
-                &copy; {{ date('Y') }} FiloMerkez. Tüm hakları saklıdır. Güvenli evrak yönetim sistemi.
+                &copy; {{ date('Y') }} Mehmet Çelebi Turizm. Tüm hakları saklıdır. Güvenli evrak yönetim sistemi.
             </p>
         </div>
     </footer>

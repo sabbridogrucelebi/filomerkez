@@ -34,6 +34,12 @@ class AuthController extends Controller
             ], 401);
         }
 
+        if ($user->belongsToClosedCompany()) {
+            return response()->json([
+                'message' => 'Bu firmanın sisteme erişimi kapatılmıştır.'
+            ], 401);
+        }
+
         $token = $user->createToken($request->device_name)->plainTextToken;
 
         return response()->json([
@@ -46,7 +52,7 @@ class AuthController extends Controller
                 'role' => $user->role,
                 'user_type' => $user->user_type,
                 'company_id' => $user->company_id,
-                'company_name' => $user->company ? $user->company->name : 'ServisPilot',
+                'company_name' => $user->company ? $user->company->name : config('company.brand'),
                 'student_name' => $user->user_type === 'customer_portal' 
                     ? (\App\Models\PilotCell\PcStudent::where('parent_user_id', $user->id)->orWhere('parent2_user_id', $user->id)->value('name')) 
                     : null,
@@ -69,7 +75,7 @@ class AuthController extends Controller
                 'role' => $user->role,
                 'user_type' => $user->user_type,
                 'company_id' => $user->company_id,
-                'company_name' => $user->company ? $user->company->name : 'ServisPilot',
+                'company_name' => $user->company ? $user->company->name : config('company.brand'),
                 'student_name' => $user->user_type === 'customer_portal' 
                     ? (\App\Models\PilotCell\PcStudent::where('parent_user_id', $user->id)->orWhere('parent2_user_id', $user->id)->value('name')) 
                     : null,

@@ -26,7 +26,7 @@ const PilotCellDriverScreen = ({ navigation }) => {
         
         // Android Donanımsal Geri Tuşunu Yakalama (GO_BACK hatasını önler)
         const backAction = () => {
-            Alert.alert("Uygulamadan Çık", "ServisPilot uygulamasından çıkmak istiyor musunuz?", [
+            Alert.alert("Uygulamadan Çık", "Uygulamadan çıkmak istiyor musunuz?", [
                 {
                     text: "İptal",
                     onPress: () => null,

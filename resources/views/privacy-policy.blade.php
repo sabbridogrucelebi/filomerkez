@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gizlilik Politikası - FiloMERKEZ</title>
+    <title>Gizlilik Politikası - Mehmet Çelebi Turizm</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 800px; margin: 0 auto; padding: 40px 20px; color: #1E293B; line-height: 1.8; background: #F8FAFC; }
         h1 { color: #0F172A; border-bottom: 3px solid #3B82F6; padding-bottom: 12px; }
@@ -18,7 +18,7 @@
     <p class="updated">Son güncelleme: {{ date('d.m.Y') }}</p>
 
     <h2>1. Giriş</h2>
-    <p>FiloMERKEZ ("biz", "bizim") olarak, kullanıcılarımızın gizliliğini korumayı taahhüt ediyoruz. Bu gizlilik politikası, mobil uygulamamız ve web platformumuz aracılığıyla hangi verileri topladığımızı, nasıl kullandığımızı ve koruduğumuzu açıklamaktadır.</p>
+    <p>Mehmet Çelebi Turizm ("biz", "bizim") olarak, kullanıcılarımızın gizliliğini korumayı taahhüt ediyoruz. Bu gizlilik politikası, mobil uygulamamız ve web platformumuz aracılığıyla hangi verileri topladığımızı, nasıl kullandığımızı ve koruduğumuzu açıklamaktadır.</p>
 
     <h2>2. Toplanan Veriler</h2>
     <p>Hizmetlerimizi sunabilmek için aşağıdaki verileri topluyoruz:</p>

@@ -31,6 +31,10 @@ class NotifyBirthdays extends Command
         $totalSent = 0;
 
         foreach ($companyDrivers as $companyId => $driversInCompany) {
+            if (\App\Models\Company::isClosedId($companyId)) {
+                continue;
+            }
+
             $users = User::where('company_id', $companyId)
                 ->whereNotNull('expo_push_token')
                 ->get();

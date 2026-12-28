@@ -50,7 +50,7 @@ class InsurerAccounts
             $company = Company::lockForUpdate()->findOrFail($companyId);
             $accounts = $this->accounts($request);
             $account = $id ? $accounts->findOrFail($id) : new InsurerAccount(['company_id' => $companyId]);
-            if (!$id && $company->max_users !== null && $company->users()->count() + $accounts->count() >= $company->max_users) {
+            if (!$id && $company->hasPackageQuota() && $company->max_users !== null && $company->users()->count() + $accounts->count() >= $company->max_users) {
                 throw ValidationException::withMessages(['name' => 'Firma kullanıcı kotası dolu.']);
             }
             $account->name = $data['name'];

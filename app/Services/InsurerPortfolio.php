@@ -101,7 +101,7 @@ class InsurerPortfolio
 
         return [
             'insurer' => $user,
-            'companyName' => $user->company?->name ?? 'Filo Merkez',
+            'companyName' => $user->company?->name ?? 'Mehmet Çelebi Turizm',
             'vehicles' => $fleet,
             'alerts' => $alerts,
             'stats' => $stats,

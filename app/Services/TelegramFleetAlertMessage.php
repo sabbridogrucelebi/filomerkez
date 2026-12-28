@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Document;
 use App\Models\Fleet\Vehicle;
 use App\Models\TelegramAlertBot;
+use App\Models\TelegramKaskoNotificationSetting;
 use Carbon\Carbon;
 
 final class TelegramFleetAlertMessage
@@ -48,11 +49,11 @@ final class TelegramFleetAlertMessage
     public static function defaultTemplate(string $channel): string
     {
         [$heading, $lead, $action] = match ($channel) {
-            'imm' => ['☂️ İMM POLİÇESİ YENİLEME UYARISI', self::OLD_IMM_LEAD, 'Teminatın sürmesi için yeni poliçeyi düzenletip Filo Merkez’e yükleyin.'],
-            'insurance' => ['🛡️ TRAFİK SİGORTASI YENİLEME UYARISI', 'Aracınızın zorunlu trafik sigortasının bitişi yaklaşıyor.', 'Poliçenizi zamanında yenileyip Filo Merkez’e yükleyin.'],
-            'inspection' => ['🔍 ARAÇ MUAYENESİ HATIRLATMASI', 'Aracınızın muayene geçerlilik süresi sona ermek üzere.', 'Muayene randevusunu planlayıp yeni belgeyi Filo Merkez’e yükleyin.'],
-            'exhaust' => ['💨 EGZOZ EMİSYON ÖLÇÜMÜ HATIRLATMASI', 'Aracınızın egzoz emisyon ölçümünün geçerlilik süresi sona ermek üzere.', 'Yeni ölçümü planlayıp sonuç belgesini Filo Merkez’e yükleyin.'],
-            'maintenance' => ['🛠️ ARAÇ BAKIM UYARISI', 'Aşağıdaki araç için bakım planını kontrol edin.', 'Servis randevusunu planlayıp tamamlanan bakımı Filo Merkez’e kaydedin.'],
+            'imm' => ['☂️ İMM POLİÇESİ YENİLEME UYARISI', self::OLD_IMM_LEAD, 'Teminatın sürmesi için yeni poliçeyi düzenletip sisteme yükleyin.'],
+            'insurance' => ['🛡️ TRAFİK SİGORTASI YENİLEME UYARISI', 'Aracınızın zorunlu trafik sigortasının bitişi yaklaşıyor.', 'Poliçenizi zamanında yenileyip sisteme yükleyin.'],
+            'inspection' => ['🔍 ARAÇ MUAYENESİ HATIRLATMASI', 'Aracınızın muayene geçerlilik süresi sona ermek üzere.', 'Muayene randevusunu planlayıp yeni belgeyi sisteme yükleyin.'],
+            'exhaust' => ['💨 EGZOZ EMİSYON ÖLÇÜMÜ HATIRLATMASI', 'Aracınızın egzoz emisyon ölçümünün geçerlilik süresi sona ermek üzere.', 'Yeni ölçümü planlayıp sonuç belgesini sisteme yükleyin.'],
+            'maintenance' => ['🛠️ ARAÇ BAKIM UYARISI', 'Aşağıdaki araç için bakım planını kontrol edin.', 'Servis randevusunu planlayıp tamamlanan bakımı sisteme kaydedin.'],
             'fuel' => ['⛽ YÜKSEK YAKIT TÜKETİMİ UYARISI', 'Son yakıt alımında ölçülen verim, aracın kayıtlı alt sınırının altında kaldı.', 'Yakıt ve kilometre kayıtlarını kontrol edin. Ölçüm doğrulanırsa tüketimi inceleyin.'],
         };
 
@@ -81,14 +82,14 @@ Sayın <b>{{company_name}}</b> yetkilisi,
 {$details}
 
 📌 {$action}
-<i>Filo Merkez | Filo Takip Sistemleri</i>
+<i>Mehmet Çelebi Turizm | Filo Takip</i>
 TEXT;
     }
 
     public function render(TelegramAlertBot $bot, Vehicle $vehicle, array $event): string
     {
         $data = [
-            'company_name' => $bot->company?->name ?: 'Filo Merkez',
+            'company_name' => $bot->company?->name ?: 'Mehmet Çelebi Turizm',
             'plate' => $vehicle->plate,
             'brand_model' => trim(($vehicle->brand ?? '') . ' ' . ($vehicle->model ?? '')),
             'model_year' => $vehicle->model_year,
@@ -104,7 +105,7 @@ TEXT;
             $values['{{' . $field . '}}'] = filled($value) ? e($value) : '—';
         }
 
-        $template = $bot->message_template ?: self::defaultTemplate($bot->channel);
+        $template = TelegramKaskoNotificationSetting::withCurrentBrand($bot->message_template ?: self::defaultTemplate($bot->channel));
         if ($bot->channel === 'imm') {
             $template = ($event['expired'] ?? false) ? str_replace(self::OLD_IMM_LEAD, self::IMM_LEAD, $template)
                 : str_replace(self::IMM_LEAD, self::OLD_IMM_LEAD, $template);

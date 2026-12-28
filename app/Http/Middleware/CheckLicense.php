@@ -21,6 +21,11 @@ class CheckLicense
             return $next($request);
         }
 
+        // Sistem yalnızca Mehmet Çelebi Turizm'e ait; diğer firmaların girişi kapalı
+        if ($user->belongsToClosedCompany()) {
+            return $this->reject($request, 'Bu firmanın sisteme erişimi kapatılmıştır.');
+        }
+
         // Customer portal kullanıcıları lisans kontrolünden muaf
         if ($user->isCustomerPortal()) {
             return $next($request);
@@ -39,41 +44,40 @@ class CheckLicense
         }
 
         if (!$company->is_active) {
-            // API istekleri session kullanmaz — sadece JSON yanıt dön
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => 'Firmanız devre dışı bırakılmıştır.',
-                    'error' => 'company_inactive',
-                ], 403);
-            }
-
-            auth()->logout();
-            if ($request->hasSession()) {
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-            }
-
-            return redirect()->route('login')->withErrors([
-                'email' => 'Firmanız devre dışı bırakılmıştır. Lütfen platform yöneticisiyle iletişime geçin.',
-            ]);
+            return $this->reject($request, 'Firmanız devre dışı bırakılmıştır.');
         }
 
         if (!$company->isLicenseActive()) {
             // API Talebi ise JSON dön
             if ($request->expectsJson()) {
                 return response()->json([
-                    'message' => 'Firmanızın kullanım süresi dolmuştur. Lütfen ödeme yapınız.',
+                    'message' => 'Sisteme erişiminiz kapalı. Lütfen sistem yöneticinizle iletişime geçin.',
                     'error' => 'payment_required',
-                    'billing_url' => route('billing.index'),
                 ], 402);
             }
 
             // Lisans süresi dolmuşsa özel bir sayfaya yönlendir
-            if (!$request->routeIs('license.expired') && !$request->routeIs('logout') && !$request->routeIs('profile.*') && !$request->routeIs('billing.*')) {
+            if (!$request->routeIs('license.expired') && !$request->routeIs('logout') && !$request->routeIs('profile.*')) {
                 return redirect()->route('license.expired');
             }
         }
 
         return $next($request);
+    }
+
+    private function reject(Request $request, string $message): Response
+    {
+        // API istekleri session kullanmaz — sadece JSON yanıt dön
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message, 'error' => 'company_inactive'], 403);
+        }
+
+        auth()->logout();
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        return redirect()->route('login')->withErrors(['email' => $message]);
     }
 }

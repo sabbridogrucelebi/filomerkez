@@ -78,6 +78,12 @@ class User extends Authenticatable
     |--------------------------------------------------------------------------
     */
 
+    /** Kapatılan firmaların kullanıcıları (müşteri portalı dahil) giriş yapamaz. */
+    public function belongsToClosedCompany(): bool
+    {
+        return !$this->isSuperAdmin() && Company::isClosedId($this->company_id);
+    }
+
     public function isSuperAdmin(): bool
     {
         return (bool) $this->is_super_admin;

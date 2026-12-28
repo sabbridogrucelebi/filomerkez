@@ -38,6 +38,12 @@ class TelegramKaskoNotificationSetting extends Model
         'chat_id',
     ];
 
+    /** Önceden kaydedilmiş şablonlardaki eski imzayı günceller. */
+    public static function withCurrentBrand(string $template): string
+    {
+        return str_replace('Filo Merkez | Filo Takip Sistemleri', 'Mehmet Çelebi Turizm | Filo Takip', $template);
+    }
+
     public static function defaultMessageTemplate(): string
     {
         return <<<'TEXT'
@@ -60,7 +66,7 @@ Aşağıdaki aracın kasko poliçesi {{kasko_status}}
 ⏳ Poliçe yenileme işlemlerini zamanında yaparak
 aracınızın güvence sürekliliğini koruyun.
 
-<i>Filo Merkez | Filo Takip Sistemleri</i>
+<i>Mehmet Çelebi Turizm | Filo Takip</i>
 TEXT;
     }
 

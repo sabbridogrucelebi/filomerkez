@@ -59,7 +59,7 @@ class TelegramDateChatService
                 throw new RuntimeException("Telegram {$label} grubunun komut bağlantısını doğrulayamadı (HTTP {$info->status()}).");
             }
             if (filled($info->json('result.url')) && $info->json('result.url') !== $url) {
-                throw new RuntimeException("Bu bot başka bir uygulamaya bağlı. {$label} için Filo Merkez’e ait ayrı bir bot kullanın.");
+                throw new RuntimeException("Bu bot başka bir uygulamaya bağlı. {$label} için bu sisteme ait ayrı bir bot kullanın.");
             }
 
             $key = $this->cacheKey($bot);

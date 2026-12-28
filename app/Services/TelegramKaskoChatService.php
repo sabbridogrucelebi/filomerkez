@@ -29,7 +29,7 @@ class TelegramKaskoChatService
         TelegramKaskoNotificationSetting::query()
             ->get()
             ->each(function (TelegramKaskoNotificationSetting $setting) use (&$handled) {
-                if (!$setting->hasCredentials()) {
+                if (!$setting->hasCredentials() || \App\Models\Company::isClosedId($setting->company_id)) {
                     return;
                 }
 
@@ -94,7 +94,7 @@ class TelegramKaskoChatService
             }
             $currentUrl = $info->json('result.url');
             if ($currentUrl && $currentUrl !== $url) {
-                throw new RuntimeException('Bu bot başka bir adrese bağlı. Filo Merkez için ayrı bir bot kullanın.');
+                throw new RuntimeException('Bu bot başka bir adrese bağlı. Bu sistem için ayrı bir bot kullanın.');
             }
             $result = Http::timeout(15)->post($bot . '/setWebhook', [
                 'url' => $url, 'secret_token' => $this->webhookSecret($setting),
@@ -149,7 +149,7 @@ class TelegramKaskoChatService
                 return false;
             }
             $replies = $report === 'help'
-                ? ["👋 <b>Filo Merkez Kasko Asistanı</b>\n\n📋 <code>kontrol</code>\n❔ <code>kaskosu olmayan araçlar</code>\n⌛ <code>süresi geçenler</code>\n🛡️ <code>kaskolu araçlarım</code>\n💬 <code>/sor Son 5 günü kalan araçları listele</code>"]
+                ? ["👋 <b>Mehmet Çelebi Turizm Kasko Asistanı</b>\n\n📋 <code>kontrol</code>\n❔ <code>kaskosu olmayan araçlar</code>\n⌛ <code>süresi geçenler</code>\n🛡️ <code>kaskolu araçlarım</code>\n💬 <code>/sor Son 5 günü kalan araçları listele</code>"]
                 : $this->kaskoReportMessages($setting->company_id, $report);
             $next = (int) Cache::get($key, 0);
             foreach (array_slice($replies, $next) as $message) {

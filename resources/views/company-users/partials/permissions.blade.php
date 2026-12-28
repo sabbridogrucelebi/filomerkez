@@ -32,8 +32,6 @@
          'keys'=>['logs.view'],'labels'=>['Sistem Loglarını Görüntüleme']],
         ['title'=>'Kullanıcılar','icon'=>'👥','gradient'=>'from-purple-600 to-indigo-700','shadow'=>'shadow-purple-500/25','bg'=>'bg-purple-50','border'=>'border-purple-200','text'=>'text-purple-600',
          'keys'=>['company_users.view','company_users.create','company_users.edit','company_users.delete'],'labels'=>['Görüntüleme','Ekleme','Düzenleme','Silme']],
-        ['title'=>'Abonelik & Ödeme','icon'=>'💳','gradient'=>'from-yellow-500 to-amber-600','shadow'=>'shadow-yellow-500/25','bg'=>'bg-yellow-50','border'=>'border-yellow-200','text'=>'text-yellow-700',
-         'keys'=>['billing.view'],'labels'=>['Abonelik & Ödeme Erişimi']],
         ['title'=>'Destek','icon'=>'🆘','gradient'=>'from-red-500 to-rose-600','shadow'=>'shadow-red-500/25','bg'=>'bg-red-50','border'=>'border-red-200','text'=>'text-red-600',
          'keys'=>['support.view','support.create'],'labels'=>['Destek Görüntüleme','Talep Oluşturma']],
         ['title'=>'PilotCell','icon'=>'📱','gradient'=>'from-green-500 to-emerald-600','shadow'=>'shadow-green-500/25','bg'=>'bg-green-50','border'=>'border-green-200','text'=>'text-green-600',

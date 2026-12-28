@@ -70,7 +70,7 @@ export default function LoginTransitionScreen({ onFinish }) {
                 {/* Logo and Icon */}
                 <View style={styles.logoIcon}>
                     <Image 
-                        source={require('../../assets/icon.png')} 
+                        source={require('../../assets/celebi-icon.png')} 
                         style={{ width: 140, height: 140, borderRadius: 36 }} 
                         resizeMode="cover" 
                     />
@@ -78,7 +78,7 @@ export default function LoginTransitionScreen({ onFinish }) {
 
                 {/* Company Name */}
                 <Text style={styles.companyName}>
-                    {toTitleCase(userInfo?.company_name || 'ServisPilot')}
+                    {toTitleCase(userInfo?.company_name || 'Mehmet Çelebi Turizm')}
                 </Text>
 
                 {/* Welcome Message */}

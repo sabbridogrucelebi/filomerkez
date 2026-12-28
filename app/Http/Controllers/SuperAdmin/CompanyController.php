@@ -18,8 +18,9 @@ class CompanyController extends Controller
         $query = Company::withCount('users', 'vehicles', 'drivers');
 
         $totalCompanies = Company::count();
-        $activeCompanies = Company::where('is_active', true)->count();
-        $passiveCompanies = Company::where('is_active', false)->count();
+        $ownIds = Company::ownIds();
+        $activeCompanies = Company::where('is_active', true)->when($ownIds, fn ($q) => $q->whereIn('id', $ownIds))->count();
+        $passiveCompanies = $totalCompanies - $activeCompanies;
         $expiringSoonCompanies = Company::whereNotNull('license_expires_at')
             ->where('license_expires_at', '<=', now()->addDays(7))
             ->where('license_expires_at', '>=', now())
@@ -326,6 +327,8 @@ class CompanyController extends Controller
      */
     public function impersonate(Request $request, Company $company)
     {
+        abort_if($company->isClosed(), 403, 'Bu firma kapatıldı.');
+
         $admin = User::where('company_id', $company->id)->where('role', 'company_admin')->first();
         if (!$admin) {
             return response()->json(['success' => false, 'message' => 'Bu firmanın yönetici hesabı bulunamadı.'], 404);

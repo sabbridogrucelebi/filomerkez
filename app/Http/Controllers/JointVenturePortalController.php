@@ -12,7 +12,10 @@ class JointVenturePortalController extends Controller
 {
     private function getJointVenture(string $token)
     {
-        return CustomerJointVenture::where('access_token', $token)->firstOrFail();
+        $jv = CustomerJointVenture::where('access_token', $token)->firstOrFail();
+        abort_if(\App\Models\Company::isClosedId($jv->company_id), 404);
+
+        return $jv;
     }
 
     public function index($token)

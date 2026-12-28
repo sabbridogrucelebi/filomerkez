@@ -21,7 +21,7 @@ class DriverInviteController extends Controller
             abort(404, 'Firma bulunamadı.');
         }
 
-        if (!$company->is_driver_invite_active) {
+        if ($company->isClosed() || !$company->is_driver_invite_active) {
             abort(403, 'Bu firma için personel kayıt alımı şu anda kapalıdır.');
         }
 
@@ -39,7 +39,7 @@ class DriverInviteController extends Controller
             abort(404, 'Geçersiz davet linki.');
         }
 
-        if (!$company->is_driver_invite_active) {
+        if ($company->isClosed() || !$company->is_driver_invite_active) {
             abort(403, 'Bu firma için personel kayıt alımı şu anda kapalıdır.');
         }
 

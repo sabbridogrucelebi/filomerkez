@@ -11,7 +11,7 @@ final class TelegramWebhookAddress
         $base = rtrim(config('app.url'), '/');
         if (parse_url($base, PHP_URL_SCHEME) !== 'https' || !parse_url($base, PHP_URL_HOST)) {
             if (request()->getHost() !== 'mehmetcelebiturizm.com') {
-                throw new RuntimeException('Sunucuda APP_URL, Filo Merkez’in tam HTTPS adresi olmalı.');
+                throw new RuntimeException('Sunucuda APP_URL, sistemin tam HTTPS adresi olmalı.');
             }
             $base = 'https://mehmetcelebiturizm.com/app';
         } elseif (!parse_url($base, PHP_URL_PATH)) {

@@ -118,7 +118,7 @@
 
     <div class="header">
         <h1>{{ $selectedCustomer->company_name ?? 'Puantaj Raporu' }}</h1>
-        <p><strong>{{ $monthOptions[$selectedMonth] ?? '' }} {{ $selectedYear }}</strong> Dönemi Servis Kayıtları &bull; <i>FiloMERKEZ Premium PDF Motoru</i></p>
+        <p><strong>{{ $monthOptions[$selectedMonth] ?? '' }} {{ $selectedYear }}</strong> Dönemi Servis Kayıtları</p>
     </div>
 
     <table>
@@ -183,7 +183,7 @@
     </div>
 
     <div class="footer">
-        Oluşturulma Tarihi: {{ date('d.m.Y H:i') }} &bull; FiloMERKEZ Bulut Platformu &bull; Sayfa <span class="page-number"></span>
+        Oluşturulma Tarihi: {{ date('d.m.Y H:i') }} &bull; Mehmet Çelebi Turizm &bull; Sayfa <span class="page-number"></span>
     </div>
 
 </body>

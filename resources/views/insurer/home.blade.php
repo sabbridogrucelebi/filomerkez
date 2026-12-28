@@ -33,9 +33,9 @@
 <div class="app-shell">
     <aside class="sidebar">
         <div class="sb-brand">
-            <span class="sb-logo" aria-hidden="true">F</span>
+            <img class="sb-logo" src="{{ asset('assets/images/celebi-icon.png') }}" alt="">
             <div>
-                <div class="sb-title">FiloMERKEZ</div>
+                <div class="sb-title">Mehmet Çelebi</div>
                 <div class="sb-sub">Sigortacı Portalı</div>
             </div>
         </div>
