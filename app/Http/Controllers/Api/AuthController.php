@@ -6,15 +6,16 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Services\LoginGuard;
 
 class AuthController extends Controller
 {
-    public function login(Request $request)
+    public function login(Request $request, LoginGuard $guard)
     {
         $request->validate([
-            'email' => 'required',
-            'password' => 'required',
-            'device_name' => 'required',
+            'email' => 'required|string|max:140',
+            'password' => 'required|string|max:255',
+            'device_name' => 'required|string|max:255',
         ]);
 
         $user = User::with('company')
@@ -22,7 +23,13 @@ class AuthController extends Controller
             ->orWhere('username', $request->email)
             ->first();
 
-        if (! $user || ! Hash::check($request->password, $user->password)) {
+        if ($message = $guard->blockedMessage($request, $user)) {
+            return response()->json(['message' => $message], 429);
+        }
+
+        if (! $guard->passwordMatches($user, $request->password)) {
+            $guard->failed($request, $user);
+
             return response()->json([
                 'message' => 'Girdiğiniz bilgiler hatalı.'
             ], 401);
@@ -40,6 +47,7 @@ class AuthController extends Controller
             ], 401);
         }
 
+        $guard->succeeded($request, $user);
         $token = $user->createToken($request->device_name)->plainTextToken;
 
         return response()->json([

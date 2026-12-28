@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Mehmet Çelebi Turizm</title>
+    <script>try { if (localStorage.getItem('mct_theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
     <link rel="icon" type="image/png" href="{{ asset('assets/images/celebi-icon.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -57,6 +58,34 @@
             -webkit-text-fill-color: #fff;
             caret-color: #fff;
             -webkit-box-shadow: 0 0 0 100px #14294f inset;
+        }
+        /* Açık tema */
+        [data-theme=light] { color-scheme: light; }
+        [data-theme=light] body { background: #eaf2fc; }
+        [data-theme=light] .sea-bg { background: linear-gradient(180deg, #fff 0%, #dbe9fa 58%, #eaf2fc 74%, #fff 100%); }
+        [data-theme=light] .sea-bg i:nth-child(1) { --c: rgba(158, 146, 250, .3); }
+        [data-theme=light] .sea-bg i:nth-child(2) { --c: rgba(96, 178, 250, .36); }
+        [data-theme=light] .sea-bg i:nth-child(3) { --c: rgba(255, 132, 146, .27); }
+        [data-theme=light] .brand-logo::before { background: radial-gradient(closest-side, rgba(255, 255, 255, .85), transparent); }
+        [data-theme=light] .brand-shine::before { background: linear-gradient(90deg, transparent, #6db8ff 22%, #a5f0fb 40%, #fff 52%, #cfc4ff 66%, #ffb0ba 80%, transparent); }
+        [data-theme=light] .brand-services { color: #1d3a66; }
+        [data-theme=light] .glass-card { background: rgba(255, 255, 255, .82); border-color: rgba(14, 86, 164, .16); box-shadow: 0 30px 70px -25px rgba(14, 60, 120, .4); }
+        [data-theme=light] .glass-card .text-white:not([type=submit]) { color: #071936; }
+        [data-theme=light] .glass-card :is(.text-slate-300, .text-slate-400, .text-slate-500) { color: #4a5f80; }
+        [data-theme=light] .glass-card [class*="text-[#8cc4ff]"] { color: #0e56a4; }
+        [data-theme=light] .glass-card :is(.text-rose-300, .text-rose-400, .text-red-600) { color: #b4141f; }
+        [data-theme=light] .glass-card .text-emerald-300 { color: #0b6b43; }
+        [data-theme=light] .glass-card [class~="bg-white/5"] { background-color: #eef4fc; }
+        [data-theme=light] .glass-card [class~="bg-white/10"] { background-color: #fff; }
+        [data-theme=light] .glass-card [class*="border-white/"] { border-color: #c9d8ec; }
+        [data-theme=light] .glass-card input:focus { border-color: #0e56a4; }
+        [data-theme=light] .glass-card input::placeholder { color: #61758f !important; }
+        [data-theme=light] .glass-card input:-webkit-autofill,
+        [data-theme=light] .glass-card input:-webkit-autofill:hover,
+        [data-theme=light] .glass-card input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #071936;
+            caret-color: #071936;
+            -webkit-box-shadow: 0 0 0 100px #e6effb inset;
         }
         .guest-grid { display: grid; gap: 40px; }
         .guest-panel { width: 100%; max-width: 480px; margin: 0 auto; }
@@ -129,10 +158,12 @@
             42%, 100% { transform: translateX(260%) skewX(-20deg); }
         }
         @media (prefers-reduced-motion: reduce) {
-            .sea-bg i, .brand-logo, .brand-logo::before, .brand-shine::before { animation: none; }
+            .sea-bg i, .brand-logo, .brand-logo::before, .brand-shine::before { animation: none !important; }
         }
     </style>
-    <script defer src="{{ asset('assets/light-sea.js') }}?v=1"></script>
+    <link rel="stylesheet" href="{{ asset('assets/auth.css') }}?v=1">
+    <script defer src="{{ asset('assets/light-sea.js') }}?v=2"></script>
+    <script defer src="{{ asset('assets/guest.js') }}?v=1"></script>
 </head>
 <body class="min-h-screen bg-[#020617] text-white antialiased overflow-x-hidden">
     {{-- Işık denizi arka planı --}}
@@ -147,7 +178,8 @@
                 {{-- Marka --}}
                 <div class="brand">
                     <div class="brand-logo">
-                        <img src="{{ asset('assets/images/celebi-logo-white.png') }}" alt="Mehmet Çelebi Turizm" width="1600" height="373">
+                        <img src="{{ asset('assets/images/celebi-logo-white.png') }}" alt="Mehmet Çelebi Turizm" width="1600" height="373" class="logo-dark">
+                        <img src="{{ asset('assets/images/celebi-logo-color.png') }}" alt="Mehmet Çelebi Turizm" width="1600" height="373" class="logo-light">
                         <span class="brand-shine" aria-hidden="true"></span>
                     </div>
                     <p class="brand-services">
@@ -157,14 +189,21 @@
 
                 {{-- Right Side: Login Form --}}
                 <div class="guest-panel">
-                    <div class="w-full rounded-[32px] sm:rounded-[48px] glass-card p-7 sm:p-10 shadow-2xl relative overflow-hidden">
-                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#0E56A4] via-[#4aa3ff] to-[#E52221] opacity-80"></div>
-                        
-                        <div class="text-white">
-                            {{ $slot }}
-                        </div>
-                        <p class="mt-8 text-center text-xs text-slate-400">Geliştirici <strong class="ml-0.5 text-sm font-extrabold text-white">Sabri Doğru</strong></p>
+                    <div class="panel-bar">
+                        <span class="live-pill" id="live-pill" role="status" data-state="wait" data-url="{{ url('/up') }}"><span class="live-dot" aria-hidden="true"></span><span>Bağlantı kontrol ediliyor…</span></span>
+                        <span class="platform-tag" id="platform-tag">Web</span>
+                        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Açık temaya geç">
+                            <svg class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+                            <svg class="moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+                        </button>
                     </div>
+                    @if(request()->routeIs('login', 'password.request'))
+                        {{ $slot }}
+                    @else
+                    <div class="w-full rounded-[26px] glass-card p-7 sm:p-10 shadow-2xl text-white">
+                        {{ $slot }}
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>

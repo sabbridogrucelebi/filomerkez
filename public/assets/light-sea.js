@@ -74,10 +74,17 @@ void main(){
     const uTime = uniform('t');
     const uDpr = uniform('dpr');
     const uWide = uniform('wide');
-    gl.uniform1f(uniform('light'), 0);
+    const uLight = uniform('light');
     gl.uniform1f(uniform('horizon'), 0.66);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
+
+    // Koyu temada ışıklar üst üste parlar, açık temada boya gibi örter
+    function theme() {
+        const light = document.documentElement.dataset.theme === 'light';
+        gl.uniform1f(uLight, light ? 1 : 0);
+        gl.blendFunc(gl.ONE, light ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
+    }
+    theme();
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -101,6 +108,10 @@ void main(){
 
     resize();
     window.addEventListener('resize', resize);
+    document.addEventListener('themechange', () => {
+        theme();
+        draw(still ? 0 : performance.now());
+    });
 
     if (!still) {
         requestAnimationFrame(function loop(now) {

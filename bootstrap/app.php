@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'module'      => CheckModule::class,
         ]);
 
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->appendToGroup('web', CheckLicense::class);
         $middleware->appendToGroup('api', CheckLicense::class);
         $middleware->appendToGroup('api', ForceJsonResponseCharset::class);

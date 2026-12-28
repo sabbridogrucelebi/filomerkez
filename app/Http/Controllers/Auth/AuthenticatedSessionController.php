@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\LoginGuard;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -16,9 +17,9 @@ class AuthenticatedSessionController extends Controller
         return view('auth.login');
     }
 
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request, LoginGuard $guard): RedirectResponse
     {
-        $request->authenticate();
+        $request->authenticate($guard);
 
         $request->session()->regenerate();
 

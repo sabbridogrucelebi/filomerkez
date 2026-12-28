@@ -24,6 +24,8 @@ class SingleCompanyAccessTest extends TestCase
         DB::statement('CREATE TABLE user_permissions (permission_id INTEGER, user_id INTEGER, created_at TEXT, updated_at TEXT)');
         DB::statement('CREATE TABLE personal_access_tokens (id INTEGER PRIMARY KEY, tokenable_type TEXT, tokenable_id INTEGER, name TEXT, token TEXT, abilities TEXT, last_used_at TEXT, expires_at TEXT, created_at TEXT, updated_at TEXT)');
 
+        DB::statement('CREATE TABLE activity_logs (id INTEGER PRIMARY KEY, company_id INTEGER, user_id INTEGER, module TEXT, action TEXT, title TEXT, description TEXT, ip_address TEXT, user_agent TEXT, created_at TEXT, updated_at TEXT)');
+
         DB::table('companies')->insert([
             ['id' => 1, 'name' => 'Ana Firma', 'license_expires_at' => '2099-01-01'],
             ['id' => 2, 'name' => 'MEHMET ÇELEBİ TURİZM', 'license_expires_at' => null],
@@ -118,5 +120,42 @@ class SingleCompanyAccessTest extends TestCase
             $this->assertFalse(Route::has($name), $name);
         }
         $this->get('/login')->assertOk()->assertSee('Mehmet Çelebi Turizm')->assertDontSee('Merkez', false)->assertDontSee('MERKEZ', false);
+    }
+
+    public function test_web_login_works_is_logged_and_locks_after_five_wrong_passwords(): void
+    {
+        $user = $this->user(2);
+        $try = fn (string $password, string $type = 'staff') => $this->from('/login')->post('/login', [
+            'login_type' => $type, 'login' => $type === 'staff' ? $user->email : $user->username, 'password' => $password,
+        ]);
+
+        $try('dogru-sifre', 'customer')->assertSessionHasErrors('login'); // personel, müşteri sekmesinden giremez
+        $this->assertGuest();
+        $try('dogru-sifre')->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticatedAs($user);
+        $this->app['auth']->guard('web')->logout();
+
+        for ($i = 0; $i < 5; $i++) {
+            $try('yanlis')->assertSessionHasErrors(['login' => 'Giriş bilgileri hatalı.']);
+        }
+        $try('dogru-sifre')->assertSessionHasErrors('login');
+        $this->assertStringContainsString('15 dakika', session('errors')->first('login'));
+        $this->assertGuest();
+        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'dogru-sifre', 'device_name' => 't'])->assertStatus(429);
+        $this->travel(16)->minutes();
+        $try('dogru-sifre')->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertSame(2, DB::table('activity_logs')->where('action', 'login')->where('company_id', 2)->count());
+        $this->assertSame(5, DB::table('activity_logs')->where('action', 'login_failed')->count());
+    }
+
+    public function test_inactive_and_unknown_users_cannot_log_in_and_headers_are_set(): void
+    {
+        $passive = $this->user(2, ['is_active' => 0]);
+        foreach ([$passive->email, 'yok@ornek.test'] as $email) {
+            $this->post('/login', ['login_type' => 'staff', 'login' => $email, 'password' => 'dogru-sifre'])->assertSessionHasErrors('login');
+        }
+        $this->assertGuest();
+        $this->get('/login')->assertHeader('X-Frame-Options', 'SAMEORIGIN')->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 }

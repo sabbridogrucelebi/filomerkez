@@ -111,11 +111,11 @@ export default function ActivityScreen({ navigation }) {
 
         if (['created', 'image_uploaded', 'document_uploaded'].includes(action)) { bg = 'rgba(16,185,129,0.2)'; color = '#34D399'; } // Emerald
         else if (action === 'updated') { bg = 'rgba(59,130,246,0.2)'; color = '#60A5FA'; } // Blue
-        else if (['deleted', 'image_deleted', 'document_deleted'].includes(action)) { bg = 'rgba(239,68,68,0.2)'; color = '#F87171'; } // Red
+        else if (['deleted', 'image_deleted', 'document_deleted', 'login_failed'].includes(action)) { bg = 'rgba(239,68,68,0.2)'; color = '#F87171'; } // Red
         else if (action === 'exported') { bg = 'rgba(168,85,247,0.2)'; color = '#C084FC'; } // Purple
 
         const actionNames = {
-            created: 'OLUŞTURULDU',
+            login: 'GİRİŞ YAPILDI', login_failed: 'HATALI GİRİŞ', created: 'OLUŞTURULDU',
             updated: 'GÜNCELLENDİ',
             deleted: 'SİLİNDİ',
             exported: 'DIŞA AKTARILDI',
@@ -264,7 +264,7 @@ export default function ActivityScreen({ navigation }) {
                             <View style={st.chipGroup}>
                                 {[
                                     {val: '', label: 'Tümü'}, 
-                                    {val: 'created', label: 'Oluşturma'}, 
+                                    {val: 'login', label: 'Giriş'}, {val: 'login_failed', label: 'Hatalı Giriş'}, {val: 'created', label: 'Oluşturma'}, 
                                     {val: 'updated', label: 'Güncelleme'}, 
                                     {val: 'deleted', label: 'Silme'},
                                     {val: 'exported', label: 'Dışa Aktarım'},

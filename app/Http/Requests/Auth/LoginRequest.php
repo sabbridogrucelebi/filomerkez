@@ -2,11 +2,10 @@
 
 namespace App\Http\Requests\Auth;
 
-use Illuminate\Auth\Events\Lockout;
+use App\Models\User;
+use App\Services\LoginGuard;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
@@ -20,61 +19,29 @@ class LoginRequest extends FormRequest
     {
         return [
             'login_type' => ['required', 'in:staff,customer'],
-            'login' => ['required', 'string'],
-            'password' => ['required', 'string'],
+            'login' => ['required', 'string', 'max:140'],
+            'password' => ['required', 'string', 'max:255'],
         ];
     }
 
-    public function authenticate(): void
+    public function authenticate(LoginGuard $guard): void
     {
-        $this->ensureIsNotRateLimited();
+        $login = trim($this->string('login')->toString());
+        $user = $this->string('login_type')->toString() === 'customer'
+            ? User::where('username', $login)->where('user_type', 'customer_portal')->first()
+            : User::where('email', $login)->first();
 
-        $loginType = $this->string('login_type')->toString();
-        $loginValue = $this->string('login')->toString();
-
-        $credentials = $loginType === 'customer'
-            ? [
-                'username' => $loginValue,
-                'password' => $this->string('password')->toString(),
-                'user_type' => 'customer_portal',
-                'is_active' => true,
-            ]
-            : [
-                'email' => $loginValue,
-                'password' => $this->string('password')->toString(),
-                'is_active' => true,
-            ];
-
-        if (!Auth::attempt($credentials, $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
-
-            throw ValidationException::withMessages([
-                'login' => __('Giriş bilgileri hatalı.'),
-            ]);
+        if ($message = $guard->blockedMessage($this, $user)) {
+            throw ValidationException::withMessages(['login' => $message]);
         }
 
-        RateLimiter::clear($this->throttleKey());
-    }
+        if (!$guard->passwordMatches($user, $this->string('password')->toString()) || !$user->is_active) {
+            $guard->failed($this, $user);
 
-    public function ensureIsNotRateLimited(): void
-    {
-        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
-            return;
+            throw ValidationException::withMessages(['login' => 'Giriş bilgileri hatalı.']);
         }
 
-        event(new Lockout($this));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
-
-        throw ValidationException::withMessages([
-            'login' => __('Çok fazla deneme yaptınız. Lütfen :seconds saniye sonra tekrar deneyin.', [
-                'seconds' => $seconds,
-            ]),
-        ]);
-    }
-
-    public function throttleKey(): string
-    {
-        return Str::transliterate(Str::lower($this->string('login')).'|'.$this->ip());
+        Auth::login($user, $this->boolean('remember'));
+        $guard->succeeded($this, $user);
     }
 }

@@ -29,7 +29,7 @@ class ActivityLogController extends Controller
         // 3. Girdi temizleme (XSS / SQL-injection'a karşı whitelist)
         $validated = $request->validate([
             'module'   => ['nullable', 'string', 'max:50'],
-            'action'   => ['nullable', 'string', 'in:created,updated,deleted,exported,image_uploaded,image_deleted,document_uploaded,document_deleted'],
+            'action'   => ['nullable', 'string', 'in:created,updated,deleted,exported,image_uploaded,image_deleted,document_uploaded,document_deleted,login,login_failed'],
             'user_id'  => ['nullable', 'integer', 'exists:users,id'],
             'from'     => ['nullable', 'date'],
             'to'       => ['nullable', 'date', 'after_or_equal:from'],

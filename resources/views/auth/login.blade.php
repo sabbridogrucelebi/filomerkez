@@ -1,98 +1,59 @@
 <x-guest-layout>
-    <div x-data="{ loginType: 'staff', showPassword: false }" class="space-y-8">
-        <div class="text-center lg:text-left">
-            <h2 class="text-3xl font-black tracking-tight text-white">Hoş Geldiniz</h2>
-            <p class="mt-3 text-sm font-medium text-slate-400">
-                Sisteme erişmek için lütfen kimlik bilgilerinizi girin.
-            </p>
+    <section class="card" aria-label="Kullanıcı girişi">
+        <header class="card-head">
+            <span class="eyebrow">Kurumsal giriş</span>
+            <h1>Tekrar hoş geldiniz</h1>
+            <p>Devam etmek için hesabınıza güvenli şekilde giriş yapın. Hesaplar şirket yönetimi tarafından açılır.</p>
+        </header>
+
+        <div class="segment" role="radiogroup" aria-label="Giriş türü" data-active="{{ old('login_type') === 'customer' ? 'customer' : 'staff' }}">
+            <span class="segment-thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" data-value="staff" aria-checked="true">Personel</button>
+            <button type="button" role="radio" data-value="customer" aria-checked="false">Müşteri</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 rounded-2xl bg-white/5 p-1.5 border border-white/5">
-            <button type="button"
-                    @click="loginType = 'staff'"
-                    :class="loginType === 'staff'
-                        ? 'bg-white/10 text-white border-white/10 shadow-xl'
-                        : 'text-slate-500 border-transparent'"
-                    class="rounded-xl px-4 py-3 text-xs font-black uppercase tracking-widest border transition-all duration-300">
-                PERSONEL
-            </button>
-
-            <button type="button"
-                    @click="loginType = 'customer'"
-                    :class="loginType === 'customer'
-                        ? 'bg-white/10 text-white border-white/10 shadow-xl'
-                        : 'text-slate-500 border-transparent'"
-                    class="rounded-xl px-4 py-3 text-xs font-black uppercase tracking-widest border transition-all duration-300">
-                MÜŞTERİ
-            </button>
-        </div>
-
-        <a href="{{ route('insurer.login') }}" class="block text-center text-sm font-semibold text-[#8cc4ff]">Sigortacı girişi</a>
-        <x-auth-session-status class="mb-2" :status="session('status')" />
-
-        <form method="POST" action="{{ route('login') }}" class="space-y-6">
+        <form class="form" method="POST" action="{{ route('login') }}">
             @csrf
-            <input type="hidden" name="login_type" value="staff" x-model="loginType">
+            <input type="hidden" id="login_type" name="login_type" value="staff">
+
+            <div class="field @if($errors->any()) is-invalid @endif">
+                <span class="field-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6"/></svg></span>
+                <input id="login" name="login" type="text" value="{{ old('login') }}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="140" placeholder=" " required autofocus @if($errors->any()) aria-invalid="true" aria-describedby="alert" @endif>
+                <label for="login">E-posta adresi</label>
+            </div>
+
+            <div class="field @if($errors->any()) is-invalid @endif">
+                <span class="field-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></span>
+                <input id="password" name="password" type="password" autocomplete="current-password" maxlength="255" placeholder=" " required>
+                <label for="password">Şifre</label>
+                <button type="button" class="field-action" id="password-toggle" aria-label="Şifreyi göster" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <p class="caps" id="caps-warning" role="status" hidden>⇪ Caps Lock açık</p>
+
+            <div class="form-row">
+                <label class="switch">
+                    <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    <span>Beni hatırla</span>
+                </label>
+                <a class="link" href="{{ route('password.request') }}">Şifremi unuttum</a>
+            </div>
 
             @if ($errors->any())
-                <div class="rounded-xl bg-rose-500/10 border border-rose-500/20 p-4 mb-4">
-                    <ul class="list-disc list-inside text-xs text-rose-400">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+                <div class="alert error" id="alert" role="alert"><span>{{ $errors->first() }}</span></div>
+            @elseif (session('status'))
+                <div class="alert success" role="status"><span>{{ __(session('status')) }}</span></div>
             @endif
 
-            <div class="space-y-2">
-                <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1" x-text="loginType === 'customer' ? 'Kullanıcı Adı' : 'E-Posta Adresi'">E-Posta Adresi</label>
-                <input id="login"
-                       name="login"
-                       type="text"
-                       value="{{ old('login') }}"
-                       :placeholder="loginType === 'customer' ? 'Kullanıcı adınız...' : 'E-posta adresiniz...'"
-                       required
-                       autofocus
-                       class="block w-full rounded-[20px] bg-white/5 border border-white/10 px-6 py-4 text-sm text-white placeholder:text-slate-600 outline-none focus:border-[#4aa3ff] focus:ring-4 focus:ring-[#4aa3ff]/20 transition-all">
-                <x-input-error :messages="$errors->get('login')" class="mt-2" />
-            </div>
-
-            <div class="space-y-2">
-                <div class="flex items-center justify-between px-1">
-                    <label for="password" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Şifre</label>
-                    @if (Route::has('password.request'))
-                        <a class="text-[10px] font-bold text-[#8cc4ff] hover:text-white uppercase tracking-widest" href="{{ route('password.request') }}">
-                            Şifremi Unuttum
-                        </a>
-                    @endif
-                </div>
-                <div class="relative">
-                <input id="password"
-                       name="password"
-                       type="password"
-                       :type="showPassword ? 'text' : 'password'"
-                       required
-                       autocomplete="current-password"
-                       placeholder="••••••••"
-                       class="block w-full rounded-[20px] bg-white/5 border border-white/10 pl-6 pr-20 py-4 text-sm text-white placeholder:text-slate-600 outline-none focus:border-[#4aa3ff] focus:ring-4 focus:ring-[#4aa3ff]/20 transition-all">
-                <button type="button" @click="showPassword = !showPassword" x-text="showPassword ? 'Gizle' : 'Göster'"
-                        class="absolute inset-y-0 right-0 px-5 text-xs font-bold text-[#8cc4ff] hover:text-white">Göster</button>
-                </div>
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
-            </div>
-
-            <div class="flex items-center gap-3 px-1">
-                <input id="remember"
-                       type="checkbox"
-                       name="remember"
-                       class="h-5 w-5 rounded border-white/10 bg-white/5 text-indigo-600 focus:ring-offset-0 focus:ring-indigo-500">
-                <label for="remember" class="text-xs font-bold text-slate-400">Beni hatırla</label>
-            </div>
-
-            <button type="submit"
-                    class="group relative inline-flex w-full items-center justify-center rounded-[24px] bg-gradient-to-r from-[#0E56A4] to-[#2b8cff] py-4 text-sm font-black text-white shadow-2xl shadow-[#0E56A4]/40 transition-all hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.98] overflow-hidden">
-                GİRİŞ YAP
+            <button type="submit" class="submit" data-busy="Doğrulanıyor…">
+                <span class="submit-label">Giriş yap</span>
+                <span class="submit-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                <span class="spinner" aria-hidden="true"></span>
             </button>
         </form>
-    </div>
+
+        <p class="secure-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3.2v5.6c0 4.6-3.3 8.3-8 9.7-4.7-1.4-8-5.1-8-9.7V6.2L12 3zM8.8 12.2l2.2 2.2 4.3-4.5"/></svg>Bağlantınız şifrelidir ve tüm girişler kayıt altına alınır.</p>
+        <p class="legal-links"><a href="{{ route('insurer.login') }}">Sigortacı girişi</a><span aria-hidden="true">·</span><a href="{{ route('gizlilik') }}">Gizlilik Politikası</a></p>
+        <p class="signature">Geliştirici <strong>Sabri Doğru</strong></p>
+    </section>
 </x-guest-layout>
