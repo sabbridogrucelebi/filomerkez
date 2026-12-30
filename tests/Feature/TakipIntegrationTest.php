@@ -13,7 +13,7 @@ class TakipIntegrationTest extends TestCase
         config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:',
             'takip.anahtar_ozeti' => hash('sha256', 'dogru'), 'maas.firma_id' => 2]);
         DB::purge('sqlite');
-        DB::statement('CREATE TABLE vehicles (id INTEGER PRIMARY KEY, company_id INTEGER, plate TEXT, is_active INTEGER, current_km INTEGER, inspection_date TEXT, insurance_end_date TEXT, kasko_end_date TEXT, engine_no TEXT, deleted_at TEXT)');
+        DB::statement('CREATE TABLE vehicles (id INTEGER PRIMARY KEY, company_id INTEGER, plate TEXT, is_active INTEGER, current_km INTEGER, inspection_date TEXT, insurance_end_date TEXT, kasko_end_date TEXT, engine_no TEXT, min_km_per_liter REAL, deleted_at TEXT)');
         DB::statement('CREATE TABLE fuels (id INTEGER PRIMARY KEY, vehicle_id INTEGER, company_id INTEGER, km INTEGER, liters REAL, total_cost REAL, date TEXT)');
         DB::statement('CREATE TABLE documents (id INTEGER PRIMARY KEY, company_id INTEGER, documentable_type TEXT, documentable_id INTEGER, document_type TEXT, end_date TEXT, archived_at TEXT, created_at TEXT)');
         DB::statement('CREATE TABLE vehicle_maintenance_settings (vehicle_id INTEGER, company_id INTEGER, oil_change_interval_km INTEGER, under_lubrication_interval_km INTEGER)');
@@ -35,6 +35,8 @@ class TakipIntegrationTest extends TestCase
             ['id' => 2, 'company_id' => 2, 'plate' => '42 BOS 02', 'is_active' => 1, 'current_km' => null, 'inspection_date' => null, 'insurance_end_date' => null, 'kasko_end_date' => null, 'engine_no' => null],
             ['id' => 3, 'company_id' => 9, 'plate' => '06 BASKA 1', 'is_active' => 1, 'current_km' => 5, 'inspection_date' => null, 'insurance_end_date' => null, 'kasko_end_date' => null, 'engine_no' => null],
         ]);
+        DB::table('vehicles')->where('id', 1)->update(['min_km_per_liter' => 12.5]);
+        DB::table('vehicles')->where('id', 2)->update(['min_km_per_liter' => 0]);
         DB::table('fuels')->insert([
             ['id' => 1, 'vehicle_id' => 1, 'company_id' => 2, 'km' => 1500, 'liters' => 40, 'total_cost' => 1, 'date' => '2026-12-01'],
             ['id' => 2, 'vehicle_id' => 1, 'company_id' => 2, 'km' => 2000, 'liters' => 50, 'total_cost' => 1, 'date' => '2026-12-10'],
@@ -48,11 +50,13 @@ class TakipIntegrationTest extends TestCase
         $this->assertEquals([
             'plate' => '42 ABC 01', 'km' => 2000, 'km_date' => '2026-12-10',
             'fuel' => ['date' => '2026-12-10', 'liters' => 50, 'km_per_liter' => 10],
+            'min_km_per_liter' => 12.5,
             'inspection' => '2027-06-01', 'insurance' => '2027-03-01', 'kasko' => null,
             'maintenance' => [['type' => 'YAĞ BAKIMI', 'remaining_km' => 200, 'date' => null]],
         ], $rows[0]);
         $this->assertNull($rows[1]['km']);
         $this->assertNull($rows[1]['fuel']);
+        $this->assertNull($rows[1]['min_km_per_liter']);
         $this->assertSame([], $rows[1]['maintenance']);
     }
 }

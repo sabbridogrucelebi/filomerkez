@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  * Çelebi Takip (araç takip) bağlantısı; yalnızca okur.
  * Kimlik doğrulama: X-Takip-Anahtari başlığı (config/takip.php).
  *
- *  GET /api/entegrasyon/takip/araclar → plaka, güncel km, son yakıt ve km/L, muayene, sigorta, kasko, bakım
+ *  GET /api/entegrasyon/takip/araclar → plaka, güncel km, son yakıt, km/L ve alt sınırı, muayene, sigorta, kasko, bakım
  */
 class TakipVehicleController extends Controller
 {
@@ -67,6 +67,8 @@ class TakipVehicleController extends Controller
                 'liters' => (float) $last->liters,
                 'km_per_liter' => $perLiter,
             ] : null,
+            // Yakıt Oran Belirleme sayfasındaki alt sınır; girilmemişse null.
+            'min_km_per_liter' => $vehicle->min_km_per_liter > 0 ? (float) $vehicle->min_km_per_liter : null,
             'inspection' => $vehicle->alertDate('inspection')?->toDateString(),
             'insurance' => $vehicle->alertDate('insurance')?->toDateString(),
             'kasko' => $vehicle->kaskoExpiryDate()?->toDateString(),
