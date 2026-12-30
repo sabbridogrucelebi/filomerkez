@@ -26,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
             'route_driver' => \App\Models\CustomerServiceRoute::class,
         ]);
         
+        \Illuminate\Support\Facades\Event::listen('eloquent.deleting: *', fn (string $event, array $models) => \App\Services\Trash::keep($models[0]));
+
         // Kapatılan firmaların telefonlarda açık kalan oturumları da geçersiz sayılır
         \Laravel\Sanctum\Sanctum::authenticateAccessTokensUsing(
             fn ($token, bool $isValid) => $isValid

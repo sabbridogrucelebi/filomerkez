@@ -395,7 +395,7 @@ export default function MaintenancesScreen({ navigation }) {
         <View style={s.container}>
             {/* 3D Animated Background */}
             <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: scrollY.interpolate({ inputRange: [-100, 0, 500], outputRange: [-20, 0, 100], extrapolate: 'clamp' }) }] }]}>
-                <LinearGradient colors={['#020617', '#0F172A', '#1E1B4B']} style={StyleSheet.absoluteFillObject} />
+                <LinearGradient colors={['#000000', '#000000', '#000000']} style={StyleSheet.absoluteFillObject} />
                 <Animated.View style={[s.bgBlob1, { transform: [{ translateY: blob1Anim.interpolate({ inputRange:[0,1], outputRange:[0, 50] }) }, { scale: blob1Anim.interpolate({ inputRange:[0,1], outputRange:[1, 1.2] }) }] }]} />
                 <Animated.View style={[s.bgBlob2, { transform: [{ translateX: blob2Anim.interpolate({ inputRange:[0,1], outputRange:[0, -50] }) }, { scale: blob2Anim.interpolate({ inputRange:[0,1], outputRange:[1, 1.3] }) }] }]} />
             </Animated.View>
@@ -411,7 +411,7 @@ export default function MaintenancesScreen({ navigation }) {
                         {hasPermission('maintenances.view') && (
                             <TouchableOpacity style={s.headerIconBtn} onPress={() => navigation.navigate('MaintenanceSettings')}>
                                 <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFillObject} />
-                                <Icon name="cog" size={22} color="#FFF" />
+                                <Icon name="account-wrench" size={22} color="#FFF" />
                             </TouchableOpacity>
                         )}
                         {hasPermission('maintenances.create') && (
@@ -563,7 +563,7 @@ export default function MaintenancesScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
     bgBlob1: { position: 'absolute', top: -100, right: -100, width: 350, height: 350, borderRadius: 175, backgroundColor: 'rgba(99, 102, 241, 0.15)', filter: 'blur(40px)' },
     bgBlob2: { position: 'absolute', bottom: -50, left: -100, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(236, 72, 153, 0.12)', filter: 'blur(40px)' },
     

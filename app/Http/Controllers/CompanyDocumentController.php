@@ -102,10 +102,6 @@ class CompanyDocumentController extends Controller
             abort(404);
         }
 
-        if ($company_document->file_path && Storage::disk('public')->exists($company_document->file_path)) {
-            Storage::disk('public')->delete($company_document->file_path);
-        }
-
         $name = $company_document->document_name;
         $company_document->delete();
 
@@ -142,9 +138,6 @@ class CompanyDocumentController extends Controller
 
         $count = 0;
         foreach ($documents as $document) {
-            if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
-                Storage::disk('public')->delete($document->file_path);
-            }
             $document->delete();
             $count++;
         }

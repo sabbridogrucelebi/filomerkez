@@ -126,10 +126,9 @@ export default function VehicleFuelsScreen({ route, navigation }) {
             ]).start();
         }, []);
 
-        const isPaid = item.is_paid;
         return (
             <Animated.View style={{ opacity: opacityAnim, transform: [{ translateY: slideAnim }], marginBottom: 16 }}>
-                <BlurView intensity={30} tint="dark" style={[st.card, { borderLeftWidth: 4, borderLeftColor: isPaid ? '#34D399' : '#F87171' }]}>
+                <BlurView intensity={30} tint="dark" style={[st.card, { borderLeftWidth: 4, borderLeftColor: '#60A5FA' }]}>
                     <View style={st.cardTop}>
                         <View style={st.cardInfo}>
                             <Text style={st.dateText}>{new Date(item.date).toLocaleDateString('tr-TR')}</Text>
@@ -145,11 +144,6 @@ export default function VehicleFuelsScreen({ route, navigation }) {
                         </View>
                         <View style={{ alignItems: 'flex-end' }}>
                             <Text style={st.amountText}>{fmtMoney(item.total_cost || item.total_amount)}</Text>
-                            <View style={[st.paidBadge, isPaid ? {backgroundColor: 'rgba(16, 185, 129, 0.2)'} : {backgroundColor: 'rgba(239, 68, 68, 0.2)'}]}>
-                                <Text style={[st.paidText, isPaid ? {color: '#34D399'} : {color: '#F87171'}]}>
-                                    {isPaid ? 'Ödendi' : 'Bekliyor'}
-                                </Text>
-                            </View>
                         </View>
                     </View>
 
@@ -370,7 +364,7 @@ export default function VehicleFuelsScreen({ route, navigation }) {
 }
 
 const st = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
     loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 12 },
     backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
@@ -425,8 +419,6 @@ const st = StyleSheet.create({
     stationName: { fontSize: 15, fontWeight: '800', color: '#F8FAFC', letterSpacing: -0.2 },
     fuelTypeText: { fontSize: 11, fontWeight: '700', color: '#94A3B8' },
     amountText: { fontSize: 16, fontWeight: '800', color: '#F8FAFC' },
-    paidBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, marginTop: 4 },
-    paidText: { fontSize: 10, fontWeight: '800' },
     
     cardDates: { flexDirection: 'row', alignItems: 'center', marginTop: 8, padding: 12, backgroundColor: 'rgba(0,0,0,0.2)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.03)' },
     dateGroup: { flex: 1, alignItems: 'center' },

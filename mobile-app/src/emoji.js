@@ -25,6 +25,7 @@ const ICONS = {
     'objects/rolled-up newspaper': require('../assets/emoji/rolled_up_newspaper.png'),
     'objects/shield': require('../assets/emoji/shield.png'),
     'objects/tear-off calendar': require('../assets/emoji/tear_off_calendar.png'),
+    'objects/wastebasket': require('../assets/emoji/wastebasket.png'),
     'people/construction worker': require('../assets/emoji/construction_worker.png'),
     'people/man pilot': require('../assets/emoji/man_pilot.png'),
     'symbols/check mark button': require('../assets/emoji/check_mark_button.png'),
@@ -41,6 +42,8 @@ const ICONS = {
     'travel and places/oncoming bus': require('../assets/emoji/oncoming_bus.png'),
     'travel and places/police car light': require('../assets/emoji/police_car_light.png'),
     'travel and places/seat': require('../assets/emoji/seat.png'),
+    'travel and places/speedometer': require('../assets/emoji/kadran.png'),
+    'travel and places/wheel': require('../assets/emoji/wheel.png'),
 };
 
 const FALLBACK = ICONS['objects/framed picture'];
@@ -58,3 +61,11 @@ export const emoji = (key) => {
 };
 
 export default emoji;
+
+// Sunucudan gelen web ikon adı ('oncoming-automobile') uygulamadaki görsele çevrilir.
+const WEB_NAMES = { lastik: 'wheel', 'bus-stop': 'oncoming bus', 'file-folder': 'page facing up', 'oil-drum-3d': 'fuel pump', receipt: 'money with wings', 'busts-in-silhouette': 'construction worker', handshake: 'office building' };
+export const emojiByName = (name) => {
+    const wanted = WEB_NAMES[name] || String(name || '').replace(/-/g, ' ');
+    const key = Object.keys(ICONS).find((k) => k.split('/')[1].replace(/-/g, ' ') === wanted);
+    return key ? ICONS[key] : FALLBACK;
+};

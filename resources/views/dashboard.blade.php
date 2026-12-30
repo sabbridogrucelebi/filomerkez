@@ -1,173 +1,166 @@
 @extends('layouts.app')
 
-@section('title', 'Yönetim Paneli')
-@section('subtitle', 'Filo ve operasyon özeti')
-
-@push('page-styles')
-    <link rel="stylesheet" href="{{ asset('assets/fleet-dashboard.css') }}">
-@endpush
+@section('title', 'Ana Sayfa')
+@section('subtitle', now()->locale('tr')->translatedFormat('j F Y, l'))
 
 @section('content')
-
 @php
     $hour = now()->hour;
-    $greeting = 'İyi Günler';
-    if ($hour < 12) $greeting = 'Günaydın';
-    elseif ($hour < 18) $greeting = 'Tünaydın';
-    else $greeting = 'İyi Akşamlar';
-
-    // Bakım Verileri
-    $maintVehicles = \App\Models\Fleet\Vehicle::withMaintenanceReadings()
-        ->where('company_id', auth()->user()->company_id)
-        ->get();
-    
-    $maintAlerts = collect();
-    $healthyCount = 0;
-    
-    foreach ($maintVehicles as $v) {
-        $mStatus = $v->maintenance_status;
-        $needsAttention = false;
-        
-        if ($mStatus['has_oil_setting'] && $mStatus['oil_remaining'] !== null && $mStatus['oil_remaining'] <= 200) {
-            $maintAlerts->push([
-                'vehicle' => $v,
-                'type' => 'Yağ Değişimi',
-                'remaining' => $mStatus['oil_remaining'],
-                'critical' => $mStatus['oil_remaining'] < 0
-            ]);
-            $needsAttention = true;
-        }
-        
-        if ($mStatus['has_lube_setting'] && $mStatus['lube_remaining'] !== null && $mStatus['lube_remaining'] <= 200) {
-            $maintAlerts->push([
-                'vehicle' => $v,
-                'type' => 'Alt Yağlama',
-                'remaining' => $mStatus['lube_remaining'],
-                'critical' => $mStatus['lube_remaining'] < 0
-            ]);
-            $needsAttention = true;
-        }
-        
-        if (!$needsAttention) {
-            $healthyCount++;
-        }
-    }
-    
-    // Sort by remaining (most critical first)
-    $maintAlerts = $maintAlerts->sortBy('remaining')->values();
+    $greeting = $hour < 12 ? 'Günaydın' : ($hour < 18 ? 'İyi günler' : 'İyi akşamlar');
+    $firstName = explode(' ', trim(auth()->user()->name))[0];
+    $kinds = ['belge' => ['Belge', 'file-cabinet'], 'bakim' => ['Bakım', 'hammer-and-wrench'], 'puantaj' => ['Puantaj', 'high-speed-train'], 'ceza' => ['Ceza', 'police-car-light'], 'yakit' => ['Yakıt', 'fuel-pump'], 'maas' => ['Maaş', 'money-with-wings']];
+    $kindCounts = array_count_values(array_column($tasks, 'kind'));
+    $money0 = fn ($v) => number_format((float) $v, 0, ',', '.').' ₺';
 @endphp
 
-<div class="fleet-dashboard">
-    <section class="fleet-hero" aria-labelledby="fleet-greeting">
-        <div class="fleet-intro">
-            <time datetime="{{ now()->toDateString() }}">{{ now()->locale('tr')->translatedFormat('d F Y, l') }}</time>
-            <h2 id="fleet-greeting">{{ $greeting }}, <span>{{ explode(' ', auth()->user()->name)[0] }}</span></h2>
-            @if(auth()->user()->hasPermission('trips.view'))
-                <a class="fleet-action" href="{{ route('trips.create') }}"><span aria-hidden="true">+</span> Yeni sefer ekle</a>
-            @endif
-        </div>
+<div class="hp" x-data="homePanel()">
+    <section class="hp-top">
+        <h2>{{ $greeting }}, {{ $firstName }}.
+            <span>
+                @if($late_count) {{ $late_count }} iş gecikmiş{{ $soon_count ? ', '.$soon_count.' iş yaklaşıyor.' : '.' }}
+                @elseif($soon_count) Geciken iş yok, {{ $soon_count }} iş yaklaşıyor.
+                @else Bekleyen iş yok.
+                @endif
+            </span>
+        </h2>
 
-        <div class="fleet-scene" aria-hidden="true">
-            <img class="fleet-coach" src="{{ asset('assets/images/fleet-dashboard-coach.webp') }}"
-                alt="" width="1000" height="667" fetchpriority="high" decoding="async">
-        </div>
+        <button type="button" class="hp-search" data-find-open><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Plaka, şoför, müşteri, belge veya tarih ara</button>
 
-        <dl class="fleet-today" aria-label="Günlük operasyon">
-            <div><dt>Bugünkü sefer</dt><dd>{{ $todayTrips }}</dd></div>
-            <div><dt>Devam eden bakım</dt><dd>{{ $activeMaintenances }}</dd></div>
-            <div><dt>Bekleyen bakım</dt><dd>{{ $waitingMaintenances }}</dd></div>
-        </dl>
+        @if($shortcuts)
+            <nav class="hp-shortcuts" aria-label="Hızlı işlemler">
+                @foreach($shortcuts as [, $label, $icon, $url])
+                    <a href="{{ $url }}"><img src="{{ asset("assets/emoji/{$icon}.webp") }}" alt="" width="34" height="34"><span>{{ $label }}</span></a>
+                @endforeach
+            </nav>
+        @endif
     </section>
 
-    <dl class="fleet-summary" aria-label="Filo özeti">
-        <div><dt>Toplam araç</dt><dd>{{ $vehicleCount }}</dd></div>
-        <div><dt>Şoför</dt><dd>{{ $driverCount }}</dd></div>
-        <div><dt>Müşteri</dt><dd>{{ $customerCount }}</dd></div>
-        <div><dt>Aylık gelir</dt><dd>{{ number_format($monthlyIncome, 0, ',', '.') }} ₺</dd></div>
-    </dl>
-
-    <div class="fleet-columns">
-        <div class="fleet-stack">
-            <section class="fleet-panel" aria-labelledby="fleet-maintenance">
-                <div class="fleet-panel-heading">
-                    <div>
-                        <h3 id="fleet-maintenance">Filo Bakım Sağlığı</h3>
-                        <p class="fleet-detail">200 km içinde yaklaşan ve geciken bakımlar</p>
-                    </div>
-                    <div class="fleet-counts">
-                        <span class="fleet-count">{{ $healthyCount }} uyarısız araç</span>
-                        <span class="fleet-count">{{ $maintAlerts->count() }} bakım uyarısı</span>
-                    </div>
-                </div>
-
-                <ul>
-                    @forelse($maintAlerts as $alert)
-                        <li class="fleet-record">
-                            <div>
-                                <a class="fleet-link" href="{{ route('vehicles.show', ['vehicle' => $alert['vehicle']->id, 'tab' => 'maintenances']) }}"
-                                    aria-label="{{ $alert['vehicle']->plate }} bakım detayları">{{ $alert['vehicle']->plate }}</a>
-                                <p class="fleet-detail">{{ $alert['type'] }}</p>
-                            </div>
-                            <b class="{{ $alert['critical'] ? 'fleet-overdue' : 'fleet-due' }}">
-                                {{ number_format(abs($alert['remaining']), 0, ',', '.') }} km {{ $alert['critical'] ? 'gecikti' : 'kaldı' }}
-                            </b>
-                        </li>
-                    @empty
-                        <li class="fleet-empty">Bakım uyarısı yok.</li>
-                    @endforelse
-                </ul>
-            </section>
-
-            @if($fuelAnomalies->isNotEmpty())
-                <section class="fleet-panel" aria-labelledby="fleet-fuel">
-                    <div class="fleet-panel-heading">
-                        <h3 id="fleet-fuel">Yakıt Tüketim Uyarıları</h3>
-                        <span class="fleet-detail">{{ $fuelAnomalies->count() }} kayıt</span>
-                    </div>
-                    <ul>
-                        @foreach($fuelAnomalies as $anomaly)
-                            @php
-                                $belowLimit = $anomaly->anomaly_type === 'low';
-                                $limit = $belowLimit ? $anomaly->vehicle->min_km_per_liter : $anomaly->vehicle->max_km_per_liter;
-                            @endphp
-                            <li class="fleet-record">
-                                <div>
-                                    <a class="fleet-link" href="{{ route('fuels.edit', $anomaly->id) }}"
-                                        aria-label="{{ $anomaly->vehicle?->plate }} yakıt kaydı">{{ $anomaly->vehicle?->plate }}</a>
-                                    <p class="fleet-detail">{{ \Carbon\Carbon::parse($anomaly->date)->format('d.m.Y') }}</p>
-                                </div>
-                                <div>
-                                    <b class="{{ $belowLimit ? 'fleet-overdue' : 'fleet-due' }}">{{ $anomaly->kpl }} km/L</b>
-                                    <p class="fleet-detail">{{ $belowLimit ? 'Alt sınır' : 'Üst sınır' }} {{ $limit }} km/L</p>
-                                </div>
-                            </li>
+    <div class="hp-cols">
+        <section class="hp-card hp-tasks" aria-labelledby="hp-tasks">
+            <header>
+                <h3 id="hp-tasks">Yapılacaklar</h3>
+                @if(count($kindCounts) > 1)
+                    <div class="hp-chips" role="group" aria-label="Yapılacakları süz">
+                        <button type="button" @click="kind = ''" :aria-pressed="kind === ''">Hepsi <b>{{ count($tasks) }}</b></button>
+                        @foreach($kinds as $key => [$label])
+                            @if(!empty($kindCounts[$key]))
+                                <button type="button" @click="kind = '{{ $key }}'" :aria-pressed="kind === '{{ $key }}'">{{ $label }} <b>{{ $kindCounts[$key] }}</b></button>
+                            @endif
                         @endforeach
+                    </div>
+                @endif
+            </header>
+
+            @foreach(['late' => 'Gecikenler', 'soon' => 'Yaklaşanlar', 'check' => 'Yakıt kontrolü'] as $level => $heading)
+                @php
+                    $rows = array_values(array_filter($tasks, fn ($t) => $t['level'] === $level));
+                    $first = $level === 'check' ? 3 : 6;
+                @endphp
+                @if($rows)
+                    <div x-show="has('{{ $level }}')">
+                        <h4 class="is-{{ $level }}">{{ $heading }}</h4>
+                        <ul>
+                            @foreach($rows as $task)
+                                <li x-show="shown('{{ $level }}', '{{ $task['kind'] }}', {{ $loop->index }}, {{ $first }})" @if($loop->index >= $first) x-cloak @endif>
+                                    <a href="{{ $task['url'] }}">
+                                        <img src="{{ asset('assets/emoji/'.$kinds[$task['kind']][1].'.webp') }}" alt="{{ $kinds[$task['kind']][0] }}" width="30" height="30">
+                                        <span class="hp-task-text"><strong>{{ $task['title'] }}</strong><small>{{ $task['text'] }}</small></span>
+                                        <span class="hp-badge is-{{ $level }}">{{ $task['badge'] }}</span>
+                                        <span class="hp-go">{{ $task['action'] }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <button type="button" class="hp-more" x-show="!kind && !all.{{ $level }} && {{ count($rows) }} > {{ $first }}" @click="all.{{ $level }} = true">{{ count($rows) - $first }} {{ $level === 'check' ? 'araç' : 'iş' }} daha göster</button>
+                    </div>
+                @endif
+            @endforeach
+            @if(!$tasks)
+                <p class="hp-empty">Geciken ya da yaklaşan iş yok. Belgeler, bakımlar ve puantaj güncel.</p>
+            @endif
+        </section>
+
+        <div class="hp-side">
+            @if($money)
+                @php
+                    $diff = $money['income'] - $money['cost'];
+                    $peak = max(1, ...array_column($money['months'], 'income'), ...array_column($money['months'], 'cost'));
+                @endphp
+                <section class="hp-card" aria-labelledby="hp-money">
+                    <header><h3 id="hp-money">{{ $money['month'] }}</h3><a href="{{ route('reports.index') }}">Raporlar</a></header>
+                    <dl class="hp-money">
+                        <div><dt><i class="is-income"></i>Gelir</dt><dd>{{ $money0($money['income']) }}</dd></div>
+                        <div><dt><i class="is-cost"></i>Gider</dt><dd>{{ $money0($money['cost']) }}</dd></div>
+                        <div class="hp-diff"><dt>Fark</dt><dd>{{ ($diff < 0 ? '−' : '').$money0(abs($diff)) }}</dd></div>
+                    </dl>
+                    <p class="hp-costs">
+                        @foreach($money['cost_items'] as $item)
+                            @if($item['amount'] > 0)<span>{{ $item['label'] }} {{ $money0($item['amount']) }}</span>@endif
+                        @endforeach
+                    </p>
+                    @if($money['notes'])<p class="hp-note">{{ implode(' ', $money['notes']) }}</p>@endif
+
+                    <div class="hp-bars" aria-hidden="true" @mouseleave="tip = null">
+                        @foreach($money['months'] as $i => $m)
+                            <div @mouseenter="tip = {{ $i }}" @click="tip = {{ $i }}" :class="tip === {{ $i }} && 'is-on'">
+                                <span><i class="is-income" style="height: {{ round($m['income'] / $peak * 100, 1) }}%"></i><i class="is-cost" style="height: {{ round($m['cost'] / $peak * 100, 1) }}%"></i></span>
+                                <small>{{ $m['label'] }}</small>
+                            </div>
+                        @endforeach
+                    </div>
+                    <p class="hp-tip" aria-hidden="true">
+                        <span x-show="tip === null">Son 6 ay. Tutarı görmek için aya dokunun.</span>
+                        @foreach($money['months'] as $i => $m)
+                            <span x-show="tip === {{ $i }}" x-cloak><b>{{ $m['name'] }}</b> Gelir {{ $money0($m['income']) }}, gider {{ $money0($m['cost']) }}</span>
+                        @endforeach
+                    </p>
+                    <div class="sr-only">
+                        <table data-table-raw><caption>Son 6 ayın gelir ve gideri</caption>
+                            <thead><tr><th>Ay</th><th>Gelir</th><th>Gider</th></tr></thead>
+                            <tbody>@foreach($money['months'] as $m)<tr><td>{{ $m['name'] }}</td><td>{{ $money0($m['income']) }}</td><td>{{ $money0($m['cost']) }}</td></tr>@endforeach</tbody>
+                        </table>
+                    </div>
+                </section>
+            @endif
+
+            @if($today)
+                <section class="hp-card" aria-labelledby="hp-today">
+                    <header><h3 id="hp-today">Bugün girilenler</h3></header>
+                    <ul class="hp-rows">
+                        @foreach($today as $row)<li><a href="{{ $row['url'] }}"><span>{{ $row['label'] }}</span><b>{{ $row['value'] }}</b></a></li>@endforeach
+                    </ul>
+                </section>
+            @endif
+
+            @if($station_debts)
+                <section class="hp-card" aria-labelledby="hp-debt">
+                    <header><h3 id="hp-debt">İstasyon borçları</h3><a href="{{ route('fuel-stations.index') }}">Ödeme gir</a></header>
+                    <ul class="hp-rows">
+                        @foreach($station_debts as $row)<li><a href="{{ $row['url'] }}"><span>{{ $row['name'] }}</span><b>{{ $money0($row['debt']) }}</b></a></li>@endforeach
+                    </ul>
+                </section>
+            @endif
+
+            @if($recent)
+                <section class="hp-card" aria-labelledby="hp-recent">
+                    <header><h3 id="hp-recent">Son işlemler</h3><a href="{{ route('activity-logs.index') }}">Tümü</a></header>
+                    <ul class="hp-rows">
+                        @foreach($recent as $row)<li><span>{{ $row['title'] }}<small>{{ $row['who'] }} · {{ $row['when'] }}</small></span></li>@endforeach
                     </ul>
                 </section>
             @endif
         </div>
-
-        <section class="fleet-panel" aria-labelledby="fleet-activity">
-            <div class="fleet-panel-heading">
-                <h3 id="fleet-activity">Sistem Günlüğü</h3>
-                <a class="fleet-link" href="{{ route('activity-logs.index') }}">Tüm kayıtlar <span aria-hidden="true">→</span></a>
-            </div>
-            <ul>
-                @forelse($recentActivity as $activity)
-                    <li class="fleet-record">
-                        <div>
-                            <strong>{{ $activity->title }}</strong>
-                            <p class="fleet-detail">{{ $activity->user->name ?? 'Sistem' }} · {{ $activity->created_at->diffForHumans() }}</p>
-                        </div>
-                    </li>
-                @empty
-                    <li class="fleet-empty">Henüz işlem kaydı yok.</li>
-                @endforelse
-            </ul>
-            @if($lastBackupDate)
-                <p class="fleet-detail fleet-backup">Son yedek · {{ $lastBackupDate }} · {{ $lastBackupSize }}</p>
-            @endif
-        </section>
     </div>
 </div>
+
+<script>
+    function homePanel() {
+        const counts = @js(collect($tasks)->groupBy('level')->map(fn ($g) => $g->pluck('kind')->countBy()));
+        return {
+            kind: '', tip: null, all: { late: false, soon: false, check: false },
+            has(level) { return !this.kind || !!(counts[level] || {})[this.kind]; },
+            shown(level, kind, index, first) { return this.kind ? this.kind === kind : (this.all[level] || index < first); },
+        };
+    }
+</script>
 @endsection

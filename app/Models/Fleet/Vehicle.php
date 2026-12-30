@@ -96,6 +96,95 @@ class Vehicle extends Model
             ->orderBy('vehicles.id');
     }
 
+    /** Plakayı boşluksuz karşılaştırır: "42 C 0149" ile "42C0149" aynı araçtır. */
+    public function scopeWherePlateIs(Builder $query, string $plate): Builder
+    {
+        return $query->whereRaw("UPPER(REPLACE(vehicles.plate, ' ', '')) = ?", [self::compactPlate($plate)]);
+    }
+
+    /** Plaka aramasında boşluk fark etmez: "42C01" de "42 C 01" de bulur. */
+    public function scopePlateContains(Builder $query, string $text): Builder
+    {
+        return $query->whereRaw("REPLACE(vehicles.plate, ' ', '') LIKE ?", ['%'.str_replace(' ', '', addcslashes($text, '%_')).'%']);
+    }
+
+    public static function compactPlate(string $plate): string
+    {
+        return mb_strtoupper(preg_replace('/\s+/u', '', $plate));
+    }
+
+    private const PLATE_PATTERN = '/^(0[1-9]|[1-7]\d|8[01])([A-Z]{1,3})(\d{2,5})$/';
+
+    /** Nasıl yazılırsa yazılsın "42 C 0149" biçimine getirir. Plakaya benzemeyen metin yalnız büyük harfe çevrilir. */
+    public static function formatPlate(?string $plate): ?string
+    {
+        if ($plate === null) {
+            return null;
+        }
+        $compact = preg_replace('/[^\p{L}\d]/u', '', mb_strtoupper(strtr($plate, ['ı' => 'I', 'i' => 'I', 'İ' => 'I'])));
+
+        return preg_match(self::PLATE_PATTERN, $compact, $part)
+            ? "{$part[1]} {$part[2]} {$part[3]}"
+            : mb_strtoupper(trim(preg_replace('/\s+/u', ' ', $plate)));
+    }
+
+    public static function isPlate(string $plate): bool
+    {
+        return (bool) preg_match(self::PLATE_PATTERN, str_replace(' ', '', self::formatPlate($plate)));
+    }
+
+    /** Web ve mobil formlarının ortak plaka kuralı. */
+    public static function plateRules(?int $ignoreId = null): array
+    {
+        return ['required', 'string', 'max:20', function ($attribute, $value, $fail) use ($ignoreId) {
+            if (! self::isPlate((string) $value)) {
+                $fail('Plaka 42 C 0149, 42 AA 1245 veya 42 ABC 123 gibi olmalı.');
+            } elseif (self::wherePlateIs(self::formatPlate($value))->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists()) {
+                $fail('Bu plaka zaten kayıtlı.');
+            }
+        }];
+    }
+
+    /** Plaka her yerde aynı biçimde okunur ve kaydedilir. */
+    protected function plate(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: fn ($value) => self::formatPlate($value), set: fn ($value) => self::formatPlate($value));
+    }
+
+    /** Listede yaklaşan bakım sayılacak kalan km sınırları (yağ değişimi / alt yağlama). */
+    public const MAINTENANCE_ALERT_KM = ['oil' => 2000, 'lube' => 1000];
+
+    /** Yağ değişimi ya da alt yağlaması yaklaşan veya geçen araç mı? */
+    public function hasMaintenanceAlert(): bool
+    {
+        $status = $this->maintenance_status;
+        foreach (self::MAINTENANCE_ALERT_KM as $kind => $limit) {
+            if ($status["{$kind}_remaining"] !== null && $status["{$kind}_remaining"] < $limit) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Bakımı yaklaşan aktif araç ID'leri (web ve mobil listesi). */
+    public static function maintenanceAlertIds(?int $companyId = null): array
+    {
+        return static::withMaintenanceReadings()->fleet()
+            ->where('is_active', true)
+            ->whereHas('maintenanceSetting')
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->get()
+            ->filter(fn (Vehicle $v) => $v->hasMaintenanceAlert())
+            ->pluck('id')->values()->all();
+    }
+
+    /** Yalnız takip cihazı için açılmış kayıtlar filo listesinde ve sayılarda yer almaz. */
+    public function scopeFleet(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->whereNull('vehicle_type')->orWhere('vehicle_type', '!=', 'TRACKING_ONLY'));
+    }
+
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
@@ -159,6 +248,9 @@ class Vehicle extends Model
     /** Verilen tür için etkin bitiş tarihi (inspection | insurance). */
     public function alertDate(string $kind): ?\Carbon\Carbon
     {
+        if ($kind === 'kasko') {
+            return $this->kaskoExpiryDate();
+        }
         $types = self::ALERT_DOC_TYPES[$kind] ?? [];
         $field = self::ALERT_FALLBACK_FIELDS[$kind] ?? null;
 
@@ -264,6 +356,15 @@ class Vehicle extends Model
             ]);
     }
 
+    /** Güncel km: araç kartı, yakıt ve bakım kayıtlarındaki en yüksek değer. */
+    public function latestKm(): int
+    {
+        $fuelKm = array_key_exists('max_fuel_km', $this->attributes) ? $this->max_fuel_km : $this->fuels()->max('km');
+        $maintenanceKm = array_key_exists('max_maintenance_km', $this->attributes) ? $this->max_maintenance_km : $this->maintenances()->max('km');
+
+        return max((int) $this->current_km, (int) $fuelKm, (int) $maintenanceKm);
+    }
+
     public function getMaintenanceStatusAttribute(): array
     {
         $setting = $this->maintenanceSetting;
@@ -274,15 +375,11 @@ class Vehicle extends Model
                 'has_lube_setting' => false,
                 'oil_remaining' => null,
                 'lube_remaining' => null,
+                'current_km' => $this->latestKm(),
             ];
         }
 
-        // Güncel KM'yi en yüksek değere göre bul (Araç, Yakıt, Bakım)
-        $maxFuelKm = array_key_exists('max_fuel_km', $this->attributes)
-            ? $this->max_fuel_km : $this->fuels()->max('km');
-        $maxMaintenanceKm = array_key_exists('max_maintenance_km', $this->attributes)
-            ? $this->max_maintenance_km : $this->maintenances()->max('km');
-        $currentKm = max((int)$this->current_km, (int)$maxFuelKm, (int)$maxMaintenanceKm);
+        $currentKm = $this->latestKm();
 
         // Yağ Değişimi Hesaplama
         $oilInterval = $setting->oil_change_interval_km;

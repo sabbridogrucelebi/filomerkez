@@ -9,6 +9,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('notify:birthdays')->dailyAt('09:00');
+Schedule::command('vehicles:notify-expiries')->dailyAt('09:00')->timezone('Europe/Istanbul');
 Schedule::command('app:backup-tenant-data')->dailyAt('00:00');
 Schedule::command('maintenance:check-health')->everyTenMinutes();
 Schedule::command('trips:analyze-stops')->dailyAt('03:00');

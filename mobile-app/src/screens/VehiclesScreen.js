@@ -11,7 +11,9 @@ import { BlurView } from 'expo-blur';
 import { useFocusEffect } from '@react-navigation/native';
 import api from '../api/axios';
 import { emoji } from '../emoji';
+import { downloadVehicleList } from '../api/downloadVehicleList';
 import SpaceWaves from '../components/SpaceWaves';
+import { ui } from '../components/PlainScreen';
 
 // Her bir liste elemanının giriş animasyonu için ayrı Component
 const AnimatedVehicleRow = ({ item, index, navigation, kpiFilter, getVehicleImage, setActionItem, floatAnim }) => {
@@ -48,15 +50,18 @@ const AnimatedVehicleRow = ({ item, index, navigation, kpiFilter, getVehicleImag
     const imgSource = item.image_url ? { uri: item.image_url } : getVehicleImage(item.vehicle_type || item.type);
 
     const inspectionDays = item.inspection_date ? Math.ceil((new Date(item.inspection_date) - new Date()) / (1000 * 60 * 60 * 24)) : null;
-    const showInspectionWarning = kpiFilter === 'upcoming_inspection' && inspectionDays !== null && inspectionDays <= 15;
+    const showInspectionWarning = kpiFilter === 'upcoming_inspection' && inspectionDays !== null && inspectionDays <= 30;
 
     const insuranceDays = item.insurance_end_date ? Math.ceil((new Date(item.insurance_end_date) - new Date()) / (1000 * 60 * 60 * 24)) : null;
-    const showInsuranceWarning = kpiFilter === 'upcoming_insurance' && insuranceDays !== null && insuranceDays <= 10;
+    const showInsuranceWarning = kpiFilter === 'upcoming_insurance' && insuranceDays !== null && insuranceDays <= 30;
+
+    const kaskoDays = item.kasko_end_date ? Math.ceil((new Date(item.kasko_end_date) - new Date()) / (1000 * 60 * 60 * 24)) : null;
+    const showKaskoWarning = kpiFilter === 'upcoming_kasko' && kaskoDays !== null;
 
     return (
         <Animated.View style={{ opacity: opacityAnim, transform: [{ translateY: slideAnim }] }}>
             <TouchableOpacity 
-                style={[s.tableRow, (showInspectionWarning || showInsuranceWarning) && {flexDirection: 'column', alignItems: 'stretch'}]} 
+                style={[s.tableRow, (showInspectionWarning || showInsuranceWarning || showKaskoWarning) && {flexDirection: 'column', alignItems: 'stretch'}]} 
                 activeOpacity={0.7} 
                 onPress={()=>navigation.navigate('VehicleDetail', { vehicle: item })} 
                 onLongPress={()=>setActionItem(item)}
@@ -78,13 +83,14 @@ const AnimatedVehicleRow = ({ item, index, navigation, kpiFilter, getVehicleImag
                         <View style={s.rowBadge}>
                             <Text style={s.rowBadgeText}>{item.model_year || 'Yıl Yok'}</Text>
                         </View>
+                        {!!item.seat_count && <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}><Image source={emoji('Travel and places/Seat')} style={{ width: 16, height: 16, marginRight: 3 }} /><Text style={s.rowBadgeText}>{item.seat_count}</Text></View>}
                         <View style={[s.statusDotSmall, { backgroundColor: item.status === 'active' ? '#10B981' : '#EF4444', shadowColor: item.status === 'active' ? '#10B981' : '#EF4444' }]} />
                     </View>
 
                     <View style={s.rowColRight}>
-                        <Text style={s.rowDriver} numberOfLines={1}>{item.driver || 'Atanmamış'}</Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }}><Image source={emoji('People/Man Pilot')} style={{ width: 20, height: 20, marginRight: 4, opacity: item.driver ? 1 : 0.4 }} /><Text style={[s.rowDriver, { flexShrink: 1 }]} numberOfLines={1}>{item.driver || 'Atanmamış'}</Text></View>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                            <Icon name="speedometer" size={12} color="#10B981" style={{ marginRight: 2 }} />
+                            <Image source={emoji('Travel and places/Speedometer')} style={{ width: 18, height: 18, marginRight: 4 }} />
                             <Text style={s.rowKm}>{(!item.current_km || item.current_km === 0) ? '0 km' : `${Number(item.current_km).toLocaleString('tr-TR')} km`}</Text>
                         </View>
                     </View>
@@ -124,6 +130,13 @@ const AnimatedVehicleRow = ({ item, index, navigation, kpiFilter, getVehicleImag
                     </View>
                 )}
 
+                {showKaskoWarning && (
+                    <View style={s.warningBox}>
+                        <Text style={s.warningDateText}>KASKO BİTİŞ: {new Date(item.kasko_end_date).toLocaleDateString('tr-TR')}</Text>
+                        <Text style={[s.warningDaysText, { color: kaskoDays < 0 ? '#EF4444' : '#FBBF24' }]}>{kaskoDays < 0 ? `${Math.abs(kaskoDays)} GÜN GEÇTİ` : `${kaskoDays} GÜN KALDI`}</Text>
+                    </View>
+                )}
+
             </TouchableOpacity>
         </Animated.View>
     );
@@ -153,7 +166,7 @@ export default function VehiclesScreen({ navigation }) {
     // Animasyon Değerleri
     const scrollY = useRef(new Animated.Value(0)).current;
     const floatAnim = useRef(new Animated.Value(0)).current;
-    const kpiFlipAnims = useRef([new Animated.Value(0), new Animated.Value(0), new Animated.Value(0)]).current;
+    const kpiFlipAnims = useRef([new Animated.Value(0), new Animated.Value(0), new Animated.Value(0), new Animated.Value(0)]).current;
 
     useEffect(() => {
         const handler = setTimeout(() => {
@@ -297,15 +310,15 @@ export default function VehiclesScreen({ navigation }) {
                 <TouchableOpacity activeOpacity={0.8} onPress={onPress} style={{ flex: 1 }}>
                     <BlurView intensity={isActive ? 60 : 30} tint="dark" style={{ borderRadius: 20, overflow: 'hidden' }}>
                         <LinearGradient 
-                            colors={isActive ? [gradientColors[0], gradientColors[1]] : [gradientColors[0]+'50', gradientColors[1]+'30']} 
+                            colors={gradientColors} 
                             style={[s.kpiCard, isActive && s.kpiCardActive]}
                             start={{x:0, y:0}} end={{x:1, y:1}}
                         >
+                            <Text style={s.kpiTitle} numberOfLines={1}>{label}</Text>
                             <Animated.View style={[s.kpiIconWrap, floatTransform]}>
                                 <Image source={iconUrl} style={s.kpiIcon} resizeMode="contain" />
                             </Animated.View>
                             <Text style={s.kpiValue} adjustsFontSizeToFit numberOfLines={1}>{value}</Text>
-                            <Text style={s.kpiTitle} numberOfLines={1}>{label}</Text>
                         </LinearGradient>
                     </BlurView>
                 </TouchableOpacity>
@@ -317,7 +330,7 @@ export default function VehiclesScreen({ navigation }) {
         <View style={s.container}>
             {/* Parallax Arka Plan */}
             <Animated.View style={[StyleSheet.absoluteFill, bgTransform]}>
-                <LinearGradient colors={['#020617', '#0F172A', '#1E1B4B']} style={StyleSheet.absoluteFillObject} />
+                <LinearGradient colors={['#000000', '#000000', '#000000']} style={StyleSheet.absoluteFillObject} />
                 <View style={s.bgBlob1} />
                 <View style={s.bgBlob2} />
             </Animated.View>
@@ -327,8 +340,9 @@ export default function VehiclesScreen({ navigation }) {
                 {/* Header */}
                 <View style={s.header}>
                     <View style={{ flex: 1 }}>
-                        <Text style={s.headerTitle}>Filo Yönetimi</Text>
-                        <Text style={s.headerSub}>Araçlarınızın anlık durumunu takip edin</Text>
+                        <Text style={s.headerSub}>Operasyon</Text>
+                        <Text style={s.headerTitle}>Araçlar</Text>
+                        <Text style={s.headerSub}>Filonuzun evrak, bakım, yakıt ve ceza durumunu tek ekrandan yönetin.</Text>
                     </View>
                     {hasPermission('vehicles.create') && (
                         <TouchableOpacity style={s.addBtn} activeOpacity={0.8} onPress={() => {/* add logic */}}>
@@ -341,30 +355,52 @@ export default function VehiclesScreen({ navigation }) {
                     )}
                 </View>
 
+                <View style={s.tools}>
+                    <TouchableOpacity style={s.tool} onPress={() => navigation.navigate('Search')}><Icon name="magnify" size={18} color="#F8FAFC" /><Text style={s.toolText}>Ara</Text></TouchableOpacity>
+                    {hasPermission('maintenances.view') && <TouchableOpacity style={s.tool} onPress={() => navigation.navigate('MaintenancePlans')}><Icon name="wrench-outline" size={18} color="#F8FAFC" /><Text style={s.toolText}>Bakım Planları</Text></TouchableOpacity>}
+                    <TouchableOpacity style={s.tool} onPress={() => Alert.alert('Araç listesi', 'Hangi biçimde indirilsin?', [{ text: 'Vazgeç', style: 'cancel' }, { text: 'PDF', onPress: () => downloadVehicleList('pdf') }, { text: 'Excel', onPress: () => downloadVehicleList('excel') }])}><Icon name="tray-arrow-down" size={18} color="#F8FAFC" /><Text style={s.toolText}>Excel / PDF</Text></TouchableOpacity>
+                </View>
+
                 {/* KPI Cards */}
                 <View style={s.kpiContainer}>
                     {renderKpiCard(
                         0, 'Toplam', kpi?.total || 0, 
                         kpiFilter === null, 
                         () => { setKpiFilter(null); setStatusFilter('all'); animateKPIs(); }, 
-                        ['#3B82F6', '#1D4ED8'], 
+                        ['#5C92F6', '#346CCB'], 
                         emoji('Travel and places/Oncoming Bus')
                     )}
                     {renderKpiCard(
                         1, 'Muayene', kpi?.upcoming_inspection || 0, 
                         kpiFilter === 'upcoming_inspection', 
                         () => { setKpiFilter('upcoming_inspection'); setStatusFilter('all'); animateKPIs(); }, 
-                        ['#F59E0B', '#B45309'], 
+                        ['#F7A046', '#CE7720'], 
                         emoji('Symbols/Warning')
                     )}
                     {renderKpiCard(
                         2, 'Sigorta', kpi?.upcoming_insurance || 0, 
                         kpiFilter === 'upcoming_insurance', 
                         () => { setKpiFilter('upcoming_insurance'); setStatusFilter('all'); animateKPIs(); }, 
-                        ['#EF4444', '#B91C1C'], 
+                        ['#F26079', '#CA4154'], 
                         emoji('Objects/Shield')
                     )}
+                    {renderKpiCard(
+                        3, 'İMM', kpi?.has_imm || 0, 
+                        kpiFilter === 'has_imm', 
+                        () => { setKpiFilter('has_imm'); setStatusFilter('all'); animateKPIs(); }, 
+                        ['#A873F3', '#804DCA'], 
+                        emoji('Objects/Page Facing Up')
+                    )}
                 </View>
+
+                {/* Yalnız uyarı varken çıkan ek süzgeçler */}
+                {(kpi?.upcoming_kasko > 0 || kpi?.high_fuel > 0) && (
+                    <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10 }}>
+                        {[['upcoming_kasko', 'Kasko'], ['high_fuel', 'Fazla yakan']].filter(([key]) => kpi[key] > 0).map(([key, label]) => (
+                            <TouchableOpacity key={key} style={[ui.chip, kpiFilter === key && ui.chipOn]} onPress={() => { setKpiFilter(kpiFilter === key ? null : key); setStatusFilter('all'); }}><Text style={ui.chipText}>{label} {kpi[key]}</Text></TouchableOpacity>
+                        ))}
+                    </View>
+                )}
 
                 {/* Search & Filter */}
                 <View style={s.searchContainer}>
@@ -463,7 +499,7 @@ export default function VehiclesScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
     
     // Parallax background elements
     bgBlob1: { position: 'absolute', top: -100, right: -50, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(59, 130, 246, 0.12)', transform: [{ scale: 1.5 }] },
@@ -475,14 +511,17 @@ const s = StyleSheet.create({
     addBtn: { borderRadius: 16, shadowColor: '#3B82F6', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.6, shadowRadius: 10, elevation: 8 },
     addBtnGradient: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
 
+    tools: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingBottom: 16 },
+    tool: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10, borderRadius: 14, backgroundColor: '#1C1C1E', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.14)' },
+    toolText: { color: '#F8FAFC', fontSize: 13.5, fontWeight: '600' },
     kpiContainer: { flexDirection: 'row', paddingHorizontal: 20, paddingBottom: 16, gap: 10 },
     kpiCardWrap: { flex: 1, borderRadius: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 12, elevation: 6 },
     kpiCard: { padding: 14, borderRadius: 20, justifyContent: 'space-between', minHeight: 90, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-    kpiCardActive: { borderColor: 'rgba(255,255,255,0.3)', shadowColor: '#FFF', shadowOpacity: 0.2, shadowRadius: 10 },
-    kpiIconWrap: { width: 28, height: 28, marginBottom: 8 },
-    kpiIcon: { width: 28, height: 28 },
+    kpiCardActive: { borderColor: '#FFF', shadowColor: '#FFF', shadowOpacity: 0.2, shadowRadius: 10 },
+    kpiIconWrap: { width: 34, height: 34, borderRadius: 11, marginVertical: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' },
+    kpiIcon: { width: 25, height: 25 },
     kpiValue: { fontSize: 22, fontWeight: '900', color: '#FFF', letterSpacing: -0.5, textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: {width: 0, height: 1}, textShadowRadius: 2 },
-    kpiTitle: { fontSize: 11, color: 'rgba(255,255,255,0.85)', fontWeight: '700', marginTop: 2 },
+    kpiTitle: { fontSize: 12, color: '#FFF', fontWeight: '700' },
 
     searchContainer: { flexDirection: 'row', paddingHorizontal: 20, marginBottom: 12, gap: 10 },
     searchWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', borderRadius: 14, paddingHorizontal: 12, height: 46, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },

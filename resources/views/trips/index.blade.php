@@ -1,4 +1,5 @@
 @extends(request('is_customer_portal') ? 'layouts.customer-portal' : 'layouts.app')
+@section('width', '1560px')
 @section('title', 'Puantaj / Seferler')
 @section('subtitle', request('is_customer_portal') ? 'Aylık servis hakediş raporu' : 'Müşteri bazlı aylık sefer puantaj kayıtları')
 

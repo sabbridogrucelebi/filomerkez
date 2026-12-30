@@ -6,13 +6,13 @@ import api from '../api/axios';
 import { AuthContext } from '../context/AuthContext';
 import useStatusBarStyle from '../hooks/useStatusBarStyle';
 
-export default function MaintenanceSettingsScreen({ navigation }) {
+// plans: Araçlar > Bakım Planları (km aralıkları); yoksa Bakım > Ustalar
+export default function MaintenanceSettingsScreen({ navigation, route }) {
+    const activeTab = route.params?.plans ? 'intervals' : 'mechanics';
     useStatusBarStyle('dark-content');
     const { hasPermission } = React.useContext(AuthContext);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-    
-    const [activeTab, setActiveTab] = useState('intervals'); // 'intervals' | 'mechanics'
     
     // Data states
     const [vehicles, setVehicles] = useState([]);
@@ -172,24 +172,7 @@ export default function MaintenanceSettingsScreen({ navigation }) {
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
                     <Ionicons name="arrow-back" size={24} color="#1e293b" />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Bakım Ayarları</Text>
-            </View>
-
-            <View style={styles.tabContainer}>
-                <TouchableOpacity 
-                    style={[styles.tabButton, activeTab === 'intervals' && styles.tabButtonActive]}
-                    onPress={() => setActiveTab('intervals')}
-                >
-                    <Ionicons name="options-outline" size={20} color={activeTab === 'intervals' ? '#4F46E5' : '#64748b'} />
-                    <Text style={[styles.tabText, activeTab === 'intervals' && styles.tabTextActive]}>Araç Aralıkları</Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                    style={[styles.tabButton, activeTab === 'mechanics' && styles.tabButtonActive]}
-                    onPress={() => setActiveTab('mechanics')}
-                >
-                    <Ionicons name="people-outline" size={20} color={activeTab === 'mechanics' ? '#4F46E5' : '#64748b'} />
-                    <Text style={[styles.tabText, activeTab === 'mechanics' && styles.tabTextActive]}>Ustalar</Text>
-                </TouchableOpacity>
+                <Text style={styles.headerTitle}>{activeTab === 'intervals' ? 'Bakım Planları' : 'Ustalar'}</Text>
             </View>
 
             <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : null}>
@@ -388,8 +371,6 @@ const styles = StyleSheet.create({
     tabContainer: { flexDirection: 'row', backgroundColor: '#fff', paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
     tabButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 14, gap: 8, borderBottomWidth: 2, borderBottomColor: 'transparent' },
     tabButtonActive: { borderBottomColor: '#4F46E5' },
-    tabText: { fontSize: 14, fontWeight: '600', color: '#64748b' },
-    tabTextActive: { color: '#4F46E5' },
 
     scrollContent: { padding: 16, paddingBottom: 120 },
     section: { gap: 16 },

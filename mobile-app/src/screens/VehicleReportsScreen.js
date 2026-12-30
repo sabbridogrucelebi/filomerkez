@@ -213,7 +213,7 @@ export default function VehicleReportsScreen({ route, navigation }) {
 }
 
 const st = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
     listContent: { paddingBottom: 120 },
     headerWrap: { paddingHorizontal: 16, paddingTop: Platform.OS === 'android' ? 20 : 30, paddingBottom: 16 },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },

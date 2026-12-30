@@ -72,7 +72,7 @@ class TrafficPenaltyExport implements FromCollection, WithHeadings, WithMapping,
                     ->orWhere('penalty_article', 'like', "%{$search}%")
                     ->orWhere('penalty_location', 'like', "%{$search}%")
                     ->orWhereHas('vehicle', function ($vehicleQuery) use ($search) {
-                        $vehicleQuery->where('plate', 'like', "%{$search}%")
+                        $vehicleQuery->plateContains($search)
                             ->orWhere('brand', 'like', "%{$search}%")
                             ->orWhere('model', 'like', "%{$search}%");
                     });

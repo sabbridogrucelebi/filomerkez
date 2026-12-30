@@ -165,4 +165,24 @@ class Driver extends Model
             ->orderBy('assigned_at')
             ->get();
     }
+
+    /** Şoförü başka araca geçirir (null: araçsız bırakır); zimmet geçmişi de güncellenir. */
+    public function moveToVehicle(?int $vehicleId): void
+    {
+        $today = now()->toDateString();
+        \App\Models\DriverVehicleAssignment::where('driver_id', $this->id)->whereNull('unassigned_at')->get()
+            ->each(fn ($open) => $open->close(max(now()->subDay()->toDateString(), $open->assigned_at->toDateString())));
+
+        if ($vehicleId) {
+            \App\Models\DriverVehicleAssignment::create([
+                'company_id' => $this->company_id,
+                'driver_id' => $this->id,
+                'vehicle_id' => $vehicleId,
+                'assigned_at' => $today,
+                'assigned_shift' => 'morning',
+            ]);
+        }
+
+        $this->update(['vehicle_id' => $vehicleId]);
+    }
 }

@@ -582,7 +582,7 @@ class LiveTrackingController extends Controller
         
         // 1. IMEI Başka Araca Kayıtlı Mı?
         $imeiCheck = Vehicle::where('company_id', $companyId)->where('device_imei', $request->imei)->first();
-        if ($imeiCheck && $imeiCheck->plate !== $request->plate) {
+        if ($imeiCheck && $imeiCheck->plate !== Vehicle::formatPlate($request->plate)) {
             return response()->json(['success' => false, 'message' => "Bu IMEI zaten başka bir araca ('{$imeiCheck->plate}') kayıtlı."]);
         }
         
@@ -596,6 +596,9 @@ class LiveTrackingController extends Controller
 
         // Araç bulunamadıysa YENİ ARAÇ oluştur (SADECE TAKİP İÇİN, FiloMerkez'de görünmez)
         if (!$vehicle) {
+            if (!Vehicle::isPlate($request->plate)) {
+                return response()->json(['success' => false, 'message' => 'Plaka 42 C 0149, 42 AA 1245 veya 42 ABC 123 gibi olmalı.']);
+            }
             $vehicle = new Vehicle(['plate' => $request->plate, 'company_id' => $companyId]);
             $vehicle->vehicle_type = 'TRACKING_ONLY'; // FiloMerkez "Araçlar" panelinde gizlemek için
         }

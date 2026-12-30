@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'PilotChat')
+@section('title', 'Mesajlar')
 @section('subtitle', 'Kurum İçi İletişim')
 
 @section('content')
@@ -17,10 +17,20 @@
     }
 
     .bubble-received { background-color: #FFFFFF; border-radius: 20px 20px 20px 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    /* Koyu tema */
+    [data-theme='dark'] .chat-root .text-black { color: rgb(var(--tx-n-900)); }
+    [data-theme='dark'] .chat-root .chat-bg { background-color: rgb(var(--page)); }
+    [data-theme='dark'] .chat-root :is(.bg-\[\#F0F2F5\]) { background-color: var(--fill); }
+    [data-theme='dark'] .chat-root .hover\:bg-\[\#F5F6F6\]:hover { background-color: var(--fill); }
+    [data-theme='dark'] .chat-root .bubble-received { background-color: rgb(var(--surface-2)); }
+    [data-theme='dark'] .chat-root .bubble-sent { background-color: #14594a; }
+    [data-theme='dark'] .chat-root .bubble-sent span { color: #dff5ea; }
+    .chat-root input, .chat-root textarea { background-color: transparent; }
+
     .bubble-sent { background-color: #DCF8C6; border-radius: 20px 20px 4px 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
 </style>
 
-<div class="max-w-[1200px] mx-auto h-[calc(100vh-140px)] flex gap-4 p-4 lg:p-6" x-data="chatApp()" x-init="init()">
+<div class="chat-root max-w-[1200px] mx-auto h-[calc(100vh-140px)] flex gap-4 p-4 lg:p-6" x-data="chatApp()" x-init="init()">
     
     {{-- SOL PANEL (Chats List) --}}
     <div class="w-full lg:w-[400px] flex-shrink-0 bg-white rounded-[32px] shadow-sm border border-slate-100 flex flex-col overflow-hidden relative z-10" :class="{ 'hidden lg:flex': activeChat }">
@@ -46,7 +56,7 @@
         </div>
 
         <div class="px-6 pb-4 bg-white shrink-0 border-b border-slate-50">
-            <h1 class="text-[34px] font-bold text-black tracking-tight leading-none">Sohbetler</h1>
+            <h1 class="chat-title text-[34px] font-bold text-black tracking-tight leading-none">Sohbetler</h1>
         </div>
 
         <div class="px-6 py-2 shrink-0 bg-white">
@@ -92,8 +102,13 @@
             </template>
         </div>
 
+        <div x-show="loaded && !conversations.length" x-cloak class="absolute inset-x-0 top-1/2 -translate-y-1/2 px-8 text-center pointer-events-none">
+            <p class="text-[16px] font-semibold text-slate-800">Henüz sohbet yok</p>
+            <p class="mt-1 text-[14px] text-slate-500">Yukarıdaki + düğmesiyle bir arkadaşınıza yazın.</p>
+        </div>
+
         {{-- Bottom Tab Bar --}}
-        <div class="absolute bottom-0 left-0 right-0 h-[65px] bg-white/95 backdrop-blur-md border-t border-slate-100 flex justify-between items-center px-6 pb-2 pt-1 shrink-0 z-20">
+        <div class="chat-tabs absolute bottom-0 left-0 right-0 h-[65px] bg-white/95 backdrop-blur-md border-t border-slate-100 flex justify-between items-center px-6 pb-2 pt-1 shrink-0 z-20">
             <button class="flex flex-col items-center gap-1 text-slate-400 hover:text-black transition-colors"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span class="text-[10px] font-semibold">Güncellemeler</span></button>
             <button class="flex flex-col items-center gap-1 text-slate-400 hover:text-black transition-colors"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span class="text-[10px] font-semibold">Aramalar</span></button>
             <button class="flex flex-col items-center gap-1 text-slate-400 hover:text-black transition-colors"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="text-[10px] font-semibold">Topluluklar</span></button>
@@ -109,7 +124,7 @@
             <div class="w-32 h-32 mb-6 text-[#25D366]/40">
                 <svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
             </div>
-            <h1 class="text-[28px] font-bold text-black mb-2 tracking-tight">PilotChat Web</h1>
+            <h1 class="text-[28px] font-bold text-black mb-2 tracking-tight">Mesajlar</h1>
             <p class="text-[15px] text-slate-500 max-w-sm leading-relaxed">Mesajlaşmaya başlamak için bir sohbet seçin veya yeni grup kurun. Kurumunuz için uçtan uca şifrelidir.</p>
         </div>
 
@@ -282,6 +297,8 @@
             conversations: [],
             searchQuery: '',
             activeChat: null,
+            lastChat: null,
+            loaded: false,
             messages: [],
             newMessage: '',
             isSending: false,
@@ -300,6 +317,14 @@
             init() {
                 this.fetchConversations();
                 this.fetchUsersList();
+
+                // Sağ alttaki pencere: kapalıyken açık sohbet okundu sayılmasın, açılınca kaldığı yerden sürsün
+                window.addEventListener('mct:chat', async ({ detail }) => {
+                    if (detail === 'close') { this.lastChat = this.activeChat ?? this.lastChat; this.activeChat = null; return; }
+                    await this.fetchConversations();
+                    if (detail === 'open' && this.lastChat) { this.activeChat = this.lastChat; this.lastChat = null; }
+                    if (this.activeChat) this.fetchMessages();
+                });
 
                 // Echo Realtime Listeners
                 if (window.Echo) {
@@ -368,6 +393,7 @@
                     }
 
                     this.conversations = data;
+                    this.loaded = true;
                 } catch (e) {}
             },
 
@@ -382,6 +408,7 @@
                     
                     const chatInList = this.conversations.find(c => c.id === this.activeChat.id);
                     if (chatInList) chatInList.unread_count = 0;
+                    if (window.parent !== window) window.parent.dispatchEvent(new Event('mct:read'));
                 } catch (e) {}
             },
 

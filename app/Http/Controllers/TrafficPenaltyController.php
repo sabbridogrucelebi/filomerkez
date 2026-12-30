@@ -305,14 +305,6 @@ class TrafficPenaltyController extends Controller
         abort_unless(auth()->user()->hasPermission('penalties.delete'), 403);
         abort_unless($trafficPenalty->company_id === auth()->user()->company_id, 403);
 
-        if ($trafficPenalty->traffic_penalty_document) {
-            Storage::disk('public')->delete($trafficPenalty->traffic_penalty_document);
-        }
-
-        if ($trafficPenalty->payment_receipt) {
-            Storage::disk('public')->delete($trafficPenalty->payment_receipt);
-        }
-
         $trafficPenalty->delete();
 
         return redirect()

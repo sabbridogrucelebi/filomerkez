@@ -37,6 +37,12 @@ class VehiclesImport implements ToCollection, WithHeadingRow
     {
         $companyId = auth()->user()->company_id;
 
+        // Hatalı plaka varsa dosyanın hiçbir satırı kaydedilmez
+        $wrong = $rows->map(fn ($row) => trim($row['plaka'] ?? ''))->filter(fn ($plate) => $plate !== '' && !Vehicle::isPlate($plate));
+        if ($wrong->isNotEmpty()) {
+            throw new \RuntimeException('Şu plakalar hatalı: ' . $wrong->take(10)->implode(', ') . '. Plaka 42 C 0149, 42 AA 1245 veya 42 ABC 123 gibi olmalı.');
+        }
+
         foreach ($rows as $row) {
             $plate = trim($row['plaka'] ?? '');
             
@@ -45,11 +51,11 @@ class VehiclesImport implements ToCollection, WithHeadingRow
             }
 
             // Normalization
-            $plate = strtoupper(str_replace(' ', '', $plate));
+            $plate = Vehicle::compactPlate($plate);
 
             // Check if vehicle already exists in this company
             $vehicle = Vehicle::where('company_id', $companyId)
-                              ->where('plate', $plate)
+                              ->wherePlateIs($plate)
                               ->first();
 
             if (!$vehicle) {

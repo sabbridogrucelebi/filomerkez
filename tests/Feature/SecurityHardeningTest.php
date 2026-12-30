@@ -24,6 +24,7 @@ class SecurityHardeningTest extends TestCase
         DB::statement('CREATE TABLE user_permissions (permission_id INTEGER, user_id INTEGER, created_at TEXT, updated_at TEXT)');
         DB::statement('CREATE TABLE activity_logs (id INTEGER PRIMARY KEY, company_id INTEGER, user_id INTEGER, module TEXT, action TEXT, title TEXT, description TEXT, ip_address TEXT, user_agent TEXT, created_at TEXT, updated_at TEXT)');
         DB::statement('CREATE TABLE drivers (id INTEGER PRIMARY KEY, company_id INTEGER, full_name TEXT, deleted_at TEXT, created_at TEXT, updated_at TEXT)');
+        DB::statement('CREATE TABLE trash_items (id INTEGER PRIMARY KEY, company_id INTEGER, model_type TEXT, model_id INTEGER, title TEXT, is_soft INTEGER, data TEXT, related TEXT, deleted_by INTEGER, created_at TEXT, updated_at TEXT)');
         DB::statement('CREATE TABLE leaves (id INTEGER PRIMARY KEY, company_id INTEGER, driver_id INTEGER, start_date TEXT, end_date TEXT, leave_type TEXT, status TEXT, notes TEXT, deleted_at TEXT, created_at TEXT, updated_at TEXT)');
         DB::table('companies')->insert(['id' => 2, 'name' => 'MEHMET ÇELEBİ TURİZM', 'is_active' => 1]);
         foreach (['drivers.view', 'drivers.edit', 'customers.view'] as $i => $key) {

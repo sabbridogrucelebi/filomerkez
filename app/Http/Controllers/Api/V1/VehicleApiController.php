@@ -15,6 +15,23 @@ class VehicleApiController extends BaseApiController
         $this->vehicleService = $vehicleService;
     }
 
+    /** Son 12 ayın aylık kazancı ve km maliyeti (web'deki Kazanç sekmesi). */
+    public function economy(Request $request, $id, \App\Services\VehicleEconomy $economy)
+    {
+        if (!$this->userHasPermission($request->user(), 'vehicles.view') || !$this->userHasPermission($request->user(), 'financials.view')) {
+            return $this->error('Kazanç bilgisini görme yetkiniz yok.', 403);
+        }
+        $vehicle = \App\Models\Fleet\Vehicle::where('company_id', $this->getCompanyId())->findOrFail($id);
+        $months = $economy->monthly($vehicle->company_id, [$vehicle->id], now()->startOfMonth()->subMonths(11), now())[$vehicle->id];
+
+        return $this->success('Kazanç bilgisi getirildi.', [
+            'labels' => $economy::COSTS,
+            'total' => $economy::sum($months),
+            'months' => collect($months)->map(fn ($row, $month) => ['month' => $month] + $row)->reverse()->values(),
+            'fuel_alert' => \App\Services\VehicleAlerts::fuel($vehicle->company_id, $vehicle->id)->first(),
+        ]);
+    }
+
     public function index(Request $request)
     {
         if (!$this->userHasPermission($request->user(), 'vehicles.view')) {
@@ -36,6 +53,18 @@ class VehicleApiController extends BaseApiController
             ['vehicles' => $result['vehicles'], 'kpi' => $result['kpi']],
             $result['pagination']
         );
+    }
+
+    /** Araç listesi: Excel ya da PDF (web ile aynı dosyalar). */
+    public function export(Request $request, string $format)
+    {
+        if (!$this->userHasPermission($request->user(), 'vehicles.view')) {
+            return $this->error('Araçları görüntüleme yetkiniz yok.', 403);
+        }
+
+        return $format === 'pdf'
+            ? \App\Services\VehicleListPdf::make($this->getCompanyId())->download('Araclar.pdf')
+            : \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\VehiclesExport(), 'Araclar.xlsx');
     }
 
     public function show(Request $request, $id)
@@ -218,10 +247,6 @@ class VehicleApiController extends BaseApiController
         $image = $vehicle->images()->find($imageId);
         if (!$image) {
             return $this->error('Görsel bulunamadı.', 404);
-        }
-
-        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($image->file_path)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($image->file_path);
         }
 
         $image->delete();

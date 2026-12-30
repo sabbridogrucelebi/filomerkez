@@ -128,10 +128,6 @@ class ContractApiController extends BaseApiController
             $q->where('company_id', $this->getCompanyId());
         })->findOrFail($id);
 
-        if ($contract->file_path && Storage::disk('public')->exists($contract->file_path)) {
-            Storage::disk('public')->delete($contract->file_path);
-        }
-
         $contract->delete();
 
         return $this->successResponse(null, 'Sözleşme kaydı başarıyla silindi.');

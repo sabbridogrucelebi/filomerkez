@@ -229,10 +229,6 @@ class PersonnelApiController extends BaseApiController
 
         if (!$document) return $this->errorResponse('Dosya bulunamadı.', 404);
 
-        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($document->file_path)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($document->file_path);
-        }
-
         $document->delete();
 
         return $this->successResponse(null, 'Dosya başarıyla silindi.');

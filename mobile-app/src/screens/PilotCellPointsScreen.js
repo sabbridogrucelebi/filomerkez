@@ -258,7 +258,7 @@ export default function PilotCellPointsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 15, zIndex: 10 },
     backBtn: { padding: 8, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12 },
     headerTitle: { fontSize: 20, fontWeight: '900', color: '#FFF', letterSpacing: 0.5 },
@@ -287,11 +287,11 @@ const styles = StyleSheet.create({
     emptyWrap: { alignItems: 'center', justifyContent: 'center', padding: 40, marginTop: 40, backgroundColor: 'rgba(15, 23, 42, 0.6)', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
     emptyText: { color: '#94A3B8', marginTop: 16, textAlign: 'center', fontSize: 14, fontWeight: '500', lineHeight: 22 },
 
-    modalContainer: { flex: 1, backgroundColor: '#020617' },
+    modalContainer: { flex: 1, backgroundColor: '#000000' },
     modalHeader: { backgroundColor: '#0F172A', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 15, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
     modalTitle: { fontSize: 18, fontWeight: '800', color: '#FFF' },
     map: { flex: 1 },
-    mapLoader: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#020617' },
+    mapLoader: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000' },
     modalFooter: { backgroundColor: '#0F172A', padding: 20, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
     accuracyBox: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', backgroundColor: 'rgba(16, 185, 129, 0.15)', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, marginBottom: 16, borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.3)' },
     accuracyText: { color: '#34D399', fontWeight: '800', marginLeft: 6, fontSize: 13 },

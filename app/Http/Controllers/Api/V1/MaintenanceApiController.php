@@ -45,7 +45,7 @@ class MaintenanceApiController extends BaseApiController
                     ->orWhere('maintenance_type', 'like', '%' . $search . '%')
                     ->orWhere('description', 'like', '%' . $search . '%')
                     ->orWhereHas('vehicle', function ($vehicleQuery) use ($search) {
-                        $vehicleQuery->where('plate', 'like', '%' . $search . '%');
+                        $vehicleQuery->plateContains($search);
                     });
             });
         }
@@ -454,7 +454,7 @@ class MaintenanceApiController extends BaseApiController
                   ->orWhere('maintenance_type', 'like', '%' . $search . '%')
                   ->orWhere('description', 'like', '%' . $search . '%')
                   ->orWhereHas('vehicle', function ($vehicleQuery) use ($search) {
-                      $vehicleQuery->where('plate', 'like', '%' . $search . '%');
+                      $vehicleQuery->plateContains($search);
                   });
             });
         }

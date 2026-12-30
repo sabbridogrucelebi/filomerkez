@@ -93,7 +93,7 @@
                         >
                             <option value="">Kategori seçiniz</option>
                             @foreach($maintenanceTypes as $type)
-                                <option value="{{ $type }}" {{ old('maintenance_type') === $type ? 'selected' : '' }}>
+                                <option value="{{ $type }}" {{ old('maintenance_type', request('type')) === $type ? 'selected' : '' }}>
                                     {{ $type }}
                                 </option>
                             @endforeach

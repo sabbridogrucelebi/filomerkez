@@ -1,166 +1,69 @@
 @extends('layouts.app')
 
-@section('title', 'Araç Detayı')
-@section('subtitle', 'Araç yönetim merkezi')
+@section('title', $vehicle->plate)
+@section('eyebrow', 'Araçlar')
+@section('subtitle', implode(' · ', array_filter([trim("{$vehicle->brand} {$vehicle->model}") ?: 'Marka girilmemiş', $vehicle->vehicle_type, $vehicle->model_year ? "{$vehicle->model_year} model" : null, $vehicle->seat_count ? "{$vehicle->seat_count} koltuk" : null, $vehicle->is_active ? null : 'Pasif'])))
+@section('actions')
+    @if(auth()->user()->hasPermission('vehicles.edit'))<a class="v-btn is-main" href="{{ route('vehicles.edit', $vehicle) }}"><x-ico name="edit" />Düzenle</a>@endif
+    @if(auth()->user()->hasPermission('vehicles.delete'))
+        <form action="{{ route('vehicles.destroy', $vehicle) }}" method="POST" onsubmit="return confirm(@js($vehicle->plate . ' geri dönüşüm kutusuna taşınacak. Emin misiniz?'))">
+            @csrf @method('DELETE')
+            <button class="v-btn"><x-ico name="trash" />Sil</button>
+        </form>
+    @endif
+@endsection
 
 @section('content')
-
 @php
-    use Illuminate\Support\Collection;
+    $user = auth()->user();
+    [$canAdd, $canEdit, $canDelete] = [$user->hasPermission('vehicles.create'), $user->hasPermission('vehicles.edit'), $user->hasPermission('vehicles.delete')];
+    $canSeeMoney = $user->hasPermission('financials.view');
+    $driver = $assignedDrivers->first();
+    $photo = $vehicleImages->firstWhere('is_featured', true) ?? $vehicleImages->first();
+    $number = fn ($value, $digits = 0) => number_format((float) $value, $digits, ',', '.');
+    $file = fn ($path) => asset('storage/' . $path);
 
-    $activeTab = request('tab', 'general');
+    $icon = asset('assets/emoji/' . (['Otobüs' => 'bus', 'Minibüs' => 'minibus', 'Midibüs' => 'minibus'][$vehicle->vehicle_type] ?? 'automobile') . '.webp');
 
-    $displayColor = $vehicle->color === 'Diğer'
-        ? ($vehicle->other_color ?: 'Diğer')
-        : ($vehicle->color ?: '-');
-
-    $profitColorClass = $profit >= 0
-        ? 'from-emerald-500 to-teal-500'
-        : 'from-rose-500 to-pink-500';
-
-    $profitTextClass = $profit >= 0
-        ? 'text-emerald-600'
-        : 'text-rose-600';
-
-    $activeVehicleDocuments = collect($activeVehicleDocuments ?? []);
-    $archivedVehicleDocuments = collect($archivedVehicleDocuments ?? []);
-    $recentFuels = collect($recentFuels ?? []);
-    $assignedDrivers = collect($assignedDrivers ?? []);
-    $recentTrips = collect($recentTrips ?? []);
-    $vehicleMaintenances = collect($vehicleMaintenances ?? []);
-    $vehiclePenalties = collect($vehiclePenalties ?? []);
-    $vehicleImages = collect($vehicleImages ?? []);
-
-    $featuredImage = $vehicleImages->firstWhere('is_featured', true) ?? $vehicleImages->first();
-
-    $driverFullName = null;
-    if (!empty($primaryDriver)) {
-        $driverFullName = data_get($primaryDriver, 'full_name')
-            ?? data_get($primaryDriver, 'name')
-            ?? trim((data_get($primaryDriver, 'first_name', '') . ' ' . data_get($primaryDriver, 'last_name', '')));
-        $driverFullName = trim($driverFullName) !== '' ? trim($driverFullName) : null;
-    }
-
-    $driverPhone = !empty($primaryDriver)
-        ? (
-            data_get($primaryDriver, 'phone')
-            ?? data_get($primaryDriver, 'phone_number')
-            ?? data_get($primaryDriver, 'mobile_phone')
-            ?? data_get($primaryDriver, 'gsm')
-        )
-        : null;
-
-    $formattedKm = number_format((float) ($currentKm ?? 0), 0, ',', '.');
-
-    $dateCard = function ($date) {
-        if (!$date) {
-            return ['text' => '-', 'status' => 'Tanımsız', 'class' => 'bg-slate-100 text-slate-600'];
-        }
-
-        $days = now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($date)->startOfDay(), false);
-
-        if ($days < 0) {
-            return [
-                'text' => \Carbon\Carbon::parse($date)->format('d.m.Y'),
-                'status' => 'Süresi Geçmiş',
-                'class' => 'bg-rose-100 text-rose-700',
-            ];
-        }
-
-        if ($days <= 30) {
-            return [
-                'text' => \Carbon\Carbon::parse($date)->format('d.m.Y'),
-                'status' => $days . ' gün kaldı',
-                'class' => 'bg-amber-100 text-amber-700',
-            ];
-        }
-
-        return [
-            'text' => \Carbon\Carbon::parse($date)->format('d.m.Y'),
-            'status' => $days . ' gün kaldı',
-            'class' => 'bg-emerald-100 text-emerald-700',
-        ];
+    // Kalan süre: [metin, renk]
+    $left = function ($date) {
+        if (!$date) return ['Girilmemiş', ''];
+        $days = (int) now()->startOfDay()->diffInDays($date->copy()->startOfDay(), false);
+        return $days < 0 ? [abs($days) . ' gün geçti', 'is-bad'] : [$days === 0 ? 'Bugün bitiyor' : "{$days} gün kaldı", $days <= 30 ? 'is-warn' : 'is-ok'];
     };
 
-    // Kritik Takvim: TÜM belgelerden (aktif + arşiv) en güncel olanı her tür için oku
-    $allDocs = collect($activeVehicleDocuments ?? [])->merge(collect($archivedVehicleDocuments ?? []));
-    $latestDocByType = $allDocs->groupBy('document_type')->map(function ($group) {
-        return $group->sortByDesc(function ($d) { return $d->end_date ?? $d->created_at; })->first();
-    });
-
-    $inspectionDoc = $latestDocByType->get('Muayene');
-    $exhaustDoc    = $latestDocByType->get('Egzoz');
-    $insuranceDoc  = $latestDocByType->get('Sigorta');
-    $immDoc        = $latestDocByType->get('İMM Poliçesi') ?? $latestDocByType->get('İMM POLİÇESİ');
-
-    // Önce documents'tan oku, yoksa vehicle model alanlarına fallback yap
-    $inspectionInfo = $dateCard($inspectionDoc?->end_date ?? $vehicle->inspection_date ?? null);
-    $exhaustInfo    = $dateCard($exhaustDoc?->end_date ?? $vehicle->exhaust_date ?? null);
-    $insuranceInfo  = $dateCard($insuranceDoc?->end_date ?? $vehicle->insurance_end_date ?? null);
-    $kaskoInfo      = $dateCard($vehicle->kaskoExpiryDate());
-    $immInfo        = $dateCard($immDoc?->end_date ?? null);
-
-    $tabClass = function ($key) use ($activeTab) {
-        return $activeTab === $key
-            ? 'inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg'
-            : 'inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition';
-    };
-
-    $remainingBadge = function ($endDate) {
-        if (!$endDate) {
-            return ['text' => '-', 'class' => 'bg-slate-100 text-slate-600'];
-        }
-
-        $days = now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($endDate)->startOfDay(), false);
-
-        if ($days < 0) {
-            return ['text' => abs($days) . ' gün geçti', 'class' => 'bg-rose-100 text-rose-700'];
-        }
-
-        if ($days <= 30) {
-            return ['text' => $days . ' gün kaldı', 'class' => 'bg-amber-100 text-amber-700'];
-        }
-
-        return ['text' => $days . ' gün kaldı', 'class' => 'bg-emerald-100 text-emerald-700'];
-    };
+    // Her tür için en ileri tarihli belge; yoksa araç kartındaki tarih
+    $latest = $activeVehicleDocuments->concat($archivedVehicleDocuments)->filter(fn ($d) => $d->end_date)->sortByDesc('end_date')->groupBy('document_type');
+    $deadlines = [
+        ['Muayene', 'magnifying-glass-tilted-right', $vehicle->alertDate('inspection'), '245 142 38'],
+        ['Sigorta', 'shield', $vehicle->alertDate('insurance'), '240 78 100'],
+        ['Kasko', 'briefcase', $vehicle->kaskoExpiryDate(), '30 168 114'],
+        ['İMM', 'page-with-curl', ($latest->get('İMM Poliçesi') ?? $latest->get('İMM POLİÇESİ'))?->first()->end_date, '152 92 240'],
+        ['Koltuk sigortası', 'seat', $latest->get('Koltuk Sigortası')?->first()->end_date, '22 166 192'],
+        ['Egzoz', 'factory', $latest->get('Egzoz')?->first()->end_date ?? $vehicle->exhaust_date, '62 128 242'],
+    ];
 @endphp
 
-<div class="space-y-10 pb-24">
-    @if(session('success'))
-        <div class="rounded-[24px] border border-emerald-200 bg-emerald-50/80 backdrop-blur-sm px-6 py-4 text-sm font-bold text-emerald-800 shadow-xl shadow-emerald-500/10 flex items-center gap-3">
-            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white text-[10px]">✓</span>
-            {{ session('success') }}
-        </div>
+<div class="v" x-data="{ assign: null }">
+    @include('vehicles.partials.flash')
+
+    <nav class="v-seg v-tabs" aria-label="Araç bölümleri">
+        @foreach([
+            'general' => ['Özet', 'bar-chart'], 'documents' => ['Belgeler', 'open-file-folder'], 'fuels' => ['Yakıt', 'fuel-pump'], 'maintenances' => ['Bakım', 'hammer-and-wrench'],
+            'tires' => ['Lastik', 'lastik'], 'accidents' => ['Hasar', 'automobile'], 'penalties' => ['Cezalar', 'police-car-light'], 'economy' => ['Kazanç', 'money-bag'], 'reports' => ['Seferler', 'chart-increasing'], 'images' => ['Fotoğraflar', 'camera-with-flash'],
+        ] as $key => [$label, $image])
+            @continue(!in_array($key, $tabs))
+            <a href="{{ route('vehicles.show', ['vehicle' => $vehicle, 'tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif><img src="{{ asset("assets/emoji/{$image}.webp") }}" alt="">{{ $label }}</a>
+        @endforeach
+    </nav>
+    <script>(() => { const a = document.querySelector('.v-tabs [aria-current]'); if (a) a.parentElement.scrollLeft = a.offsetLeft - (a.parentElement.clientWidth - a.offsetWidth) / 2; })();</script>
+
+    @if($fuelAlert)
+        <p class="v-flash is-bad" role="status">Bu araç normalden %{{ $fuelAlert['percent'] }} fazla yakıyor. Son iki alımda litreyle {{ $number($fuelAlert['rate'], 1) }} km gitti, normali {{ $number($fuelAlert['normal'], 1) }} km.</p>
     @endif
 
-    @if ($errors->any())
-        <div class="rounded-[24px] border border-rose-200 bg-rose-50/80 backdrop-blur-sm px-6 py-4 text-sm font-bold text-rose-800 shadow-xl shadow-rose-500/10">
-            <div class="mb-3 flex items-center gap-2">
-                <span class="text-xl">⚠️</span>
-                <span>Lütfen aşağıdaki hataları düzeltin:</span>
-            </div>
-            <ul class="list-disc space-y-1 pl-10 opacity-80">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include("vehicles.partials.tabs.{$tab}")
 
-    {{-- Colorful Header Section --}}
-    <div class="relative">
-        @include('vehicles.partials.header')
-    </div>
-
-    {{-- Vibrant Tabs Section --}}
-    <div class="relative">
-        @include('vehicles.partials.tabs')
-    </div>
-
-    {{-- AI Assistant Partial --}}
-    @include('vehicles.partials.ai_assistant')
+    @if($canEdit && $tab === 'general') @include('vehicles.partials.assign') @endif
 </div>
-
-@include('vehicles.partials.scripts')
-
 @endsection

@@ -1,131 +1,72 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $vehicle->plate }} • Araç Fotoğraf Yükleme</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>{{ $vehicle->plate }} • Fotoğraf yükleme</title>
+    <script>if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';</script>
+    @vite(['resources/css/app.css', 'resources/css/shell.css'])
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
-    <div class="mx-auto max-w-3xl px-4 py-6 sm:px-6">
-        <div class="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-xl">
-            <div class="border-b border-slate-100 px-6 py-5">
-                <div class="flex items-center gap-3">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-2xl">📷</div>
-                    <div>
-                        <h1 class="text-xl font-extrabold text-slate-900">Araç Fotoğraf Yükleme</h1>
-                        <p class="mt-1 text-sm text-slate-500">
-                            Araç: <span class="font-semibold text-slate-700">{{ $vehicle->plate }}</span>
-                            @if($vehicle->brand || $vehicle->model)
-                                • {{ trim(($vehicle->brand ?? '') . ' ' . ($vehicle->model ?? '')) }}
-                            @endif
-                        </p>
-                    </div>
-                </div>
+<body class="app-body">
+<main class="app-main" style="max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 40px">
+    <div class="v">
+        <header class="v-card">
+            <h2 style="display:flex;font-size:26px"><span class="v-plate"><span>{{ $vehicle->plate }}</span></span></h2>
+            <p class="v-sub" style="margin-top:10px">{{ trim("{$vehicle->brand} {$vehicle->model}") ?: "Araç" }}. Aracın fotoğraflarını çekin. Her fotoğraf seçtiğiniz anda yüklenir.</p>
+        </header>
+        @include('vehicles.partials.flash')
+        <section class="v-card is-flush">
+            <div class="v-rows">
+                @foreach($imageTypeOptions as $key => $label)
+                    <form action="{{ route('vehicles.public-images.store', ['vehicle' => $vehicle->id, 'token' => $token]) }}" method="POST" enctype="multipart/form-data" data-shot>
+                        @csrf
+                        <input type="hidden" name="image_type" value="{{ $key }}">
+                        <span class="v-grow"><strong>{{ $label }}</strong><small role="status" aria-live="polite">Henüz çekilmedi</small></span>
+                        <label class="v-btn is-main"><span>Çek</span><input type="file" name="image" accept="image/*" capture="environment" class="sr-only"></label>
+                    </form>
+                @endforeach
             </div>
-
-            @if(session('success'))
-                <div class="mx-6 mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="mx-6 mt-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                    <div class="font-semibold">Lütfen alanları kontrol et.</div>
-                    <ul class="mt-2 list-disc pl-5">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <div class="p-6">
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    @foreach($imageTypeOptions as $key => $label)
-                        <form action="{{ route('vehicles.public-images.store', ['vehicle' => $vehicle->id, 'token' => $token]) }}"
-                              method="POST"
-                              enctype="multipart/form-data"
-                              class="upload-form rounded-[24px] border border-slate-200 bg-slate-50 p-4">
-                            @csrf
-
-                            <input type="hidden" name="image_type" value="{{ $key }}">
-
-                            <div class="text-base font-bold text-slate-900">{{ $label }}</div>
-                            <div class="mt-1 text-sm text-slate-500">{{ $label }} çekiniz ve yükleyiniz.</div>
-
-                            <div class="mt-4">
-                                <label class="mb-2 block text-sm font-semibold text-slate-700">Fotoğraf Seç / Kamera Aç</label>
-                                <input type="file"
-                                       name="image"
-                                       accept="image/*"
-                                       capture="environment"
-                                       required
-                                       class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm outline-none">
-                            </div>
-
-                            <button type="submit"
-                                    class="upload-btn mt-4 w-full rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow transition-all relative overflow-hidden">
-                                <span class="relative z-10 btn-text">Yükle</span>
-                            </button>
-                        </form>
-                    @endforeach
-                </div>
-
-                <div class="mt-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-700">
-                    Fotoğrafı çektikten sonra <span class="font-semibold">Yükle</span> butonuna basın. Başarıyla yüklenince sistemde araca otomatik işlenir.
-                </div>
-            </div>
-        </div>
+        </section>
+        <p class="v-note">İnternet zayıfsa yükleme biraz sürebilir. "Yüklendi" yazısını görmeden sayfayı kapatmayın.</p>
     </div>
-
-    <script>
-        document.querySelectorAll('.upload-form').forEach(form => {
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                const btn = form.querySelector('.upload-btn');
-                const btnText = btn.querySelector('.btn-text');
-                const fileInput = form.querySelector('input[type="file"]');
-                
-                if (!fileInput.files.length) return;
-                
-                const formData = new FormData(form);
-                const xhr = new XMLHttpRequest();
-                
-                xhr.open('POST', form.action, true);
-                
-                xhr.upload.onprogress = function(e) {
-                    if (e.lengthComputable) {
-                        const percent = Math.round((e.loaded / e.total) * 100);
-                        btnText.innerHTML = `Yükleniyor... %${percent}`;
-                        btn.style.background = `linear-gradient(to right, #4f46e5 ${percent}%, #818cf8 ${percent}%)`;
-                        btn.disabled = true;
-                    }
-                };
-                
-                xhr.onload = function() {
-                    if (xhr.status >= 200 && xhr.status < 300) {
-                        btnText.innerHTML = '✅ Yüklendi';
-                        btn.style.background = '#10b981';
-                        setTimeout(() => { window.location.reload(); }, 1500);
-                    } else {
-                        btnText.innerHTML = '❌ Hata! Tekrar Dene';
-                        btn.style.background = '#ef4444';
-                        btn.disabled = false;
-                    }
-                };
-                
-                xhr.onerror = function() {
-                    btnText.innerHTML = '❌ Hata! Tekrar Dene';
-                    btn.style.background = '#ef4444';
-                    btn.disabled = false;
-                };
-                
-                xhr.send(formData);
-            });
+</main>
+<script>
+    /** Telefon fotoğrafını 2000 piksele indirir: hızlı yüklenir, sunucu sınırına ve HEIC biçimine takılmaz */
+    async function shrink(file) {
+        try {
+            const pic = await createImageBitmap(file, { imageOrientation: 'from-image' });
+            const scale = Math.min(1, 2000 / Math.max(pic.width, pic.height));
+            const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(pic.width * scale), height: Math.round(pic.height * scale) });
+            canvas.getContext('2d').drawImage(pic, 0, 0, canvas.width, canvas.height);
+            return await new Promise((ok) => canvas.toBlob((blob) => ok(blob ? new File([blob], 'foto.jpg', { type: 'image/jpeg' }) : file), 'image/jpeg', .86));
+        } catch (e) { return file; }
+    }
+    document.querySelectorAll('[data-shot]').forEach((form) => {
+        const input = form.querySelector('[type=file]'), text = form.querySelector('small'), button = form.querySelector('label'), word = button.querySelector('span');
+        const say = (message, tone = '') => { text.textContent = message; text.className = tone; };
+        form.addEventListener('submit', (e) => e.preventDefault());
+        input.addEventListener('change', async () => {
+            if (!input.files.length) return;
+            button.style.pointerEvents = 'none'; say('Hazırlanıyor…');
+            const data = new FormData(form);
+            data.set('image', await shrink(input.files[0]));
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', form.action);
+            xhr.setRequestHeader('Accept', 'application/json'); // hata olursa yönlendirme yerine açık yanıt gelsin
+            xhr.upload.onprogress = (e) => e.lengthComputable && say(`Yükleniyor… %${Math.round(e.loaded / e.total * 100)}`);
+            xhr.onloadend = () => {
+                const ok = xhr.status >= 200 && xhr.status < 300;
+                let why = 'Yüklenemedi, tekrar deneyin';
+                if (!ok) try { why = Object.values(JSON.parse(xhr.responseText).errors)[0][0]; } catch (e) {}
+                say(ok ? 'Yüklendi ✓' : why);
+                word.textContent = ok ? 'Yeniden çek' : 'Tekrar dene';
+                button.classList.toggle('is-main', !ok);
+                button.style.pointerEvents = ''; input.value = '';
+            };
+            xhr.send(data);
         });
-    </script>
+    });
+</script>
 </body>
 </html>

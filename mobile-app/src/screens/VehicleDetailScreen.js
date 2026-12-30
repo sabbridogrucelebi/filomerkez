@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
+import * as Clipboard from 'expo-clipboard';
 import api from '../api/axios';
 import { emoji } from '../emoji';
 
@@ -26,6 +27,23 @@ const getVehicleImage = (type) => {
 const fmtKm = (v) => new Intl.NumberFormat('tr-TR').format(v || 0);
 const fmtMoney = (v) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 0 }).format(v || 0);
 import { AuthContext } from '../context/AuthContext';
+function CopyRow({ label, value, first }) {
+    const [copied, setCopied] = useState(false);
+    const empty = value === null || value === undefined || value === '';
+    const copy = async () => {
+        await Clipboard.setStringAsync(String(value));
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1600);
+    };
+    return (
+        <TouchableOpacity style={[st.copyRow, first && { borderTopWidth: 0 }]} disabled={empty} onPress={copy} accessibilityLabel={`${label} kopyala`}>
+            <Text style={st.copyLabel}>{label}</Text>
+            <Text style={[st.copyValue, empty && st.dateNone]}>{empty ? 'Girilmemiş' : String(value)}</Text>
+            {!empty && (copied ? <Text style={st.copyDone}>Kopyalandı</Text> : <Icon name="content-copy" size={18} color="#98989F" />)}
+        </TouchableOpacity>
+    );
+}
+
 export default function VehicleDetailScreen({ route, navigation }) {
     const { hasPermission } = React.useContext(AuthContext);
     const { vehicle: init } = route.params || {};
@@ -106,7 +124,8 @@ export default function VehicleDetailScreen({ route, navigation }) {
     const imm = daysUntil(v.imm_end_date);
     const kasko = daysUntil(v.kasko_end_date);
     const exhaust = daysUntil(v.exhaust_date);
-    const profit = (stats.revenue || 0) - (stats.fuel || 0) - (stats.salary || 0);
+    const seat = daysUntil(v.seat_insurance_end_date);
+    const profit = stats.net || 0;
 
     const quickStats = [
         { img: emoji('Travel and places/Police Car Light'), label: 'Kilometre', value: `${fmtKm(v.current_km)} km`, color: '#3B82F6' },
@@ -120,6 +139,9 @@ export default function VehicleDetailScreen({ route, navigation }) {
         { icon: 'file-document-outline', label: 'Belgeler', color: '#3B82F6', gradient: ['#3B82F6', '#2563EB'], screen: 'VehicleDocuments', perm: 'documents.view' },
         { icon: 'gas-station-outline', label: 'Yakıt', color: '#F59E0B', gradient: ['#F59E0B', '#D97706'], screen: 'VehicleFuels', perm: 'fuels.view' },
         { icon: 'wrench-outline', label: 'Bakım', color: '#10B981', gradient: ['#10B981', '#059669'], screen: 'VehicleMaintenances', perm: 'maintenances.view' },
+        { icon: 'tire', label: 'Lastik', color: '#38BDF8', gradient: ['#38BDF8', '#0284C7'], screen: 'VehicleRecords', params: { type: 'tires' }, perm: 'maintenances.view' },
+        { icon: 'car-emergency', label: 'Hasar', color: '#FB923C', gradient: ['#FB923C', '#EA580C'], screen: 'VehicleRecords', params: { type: 'accidents' }, perm: 'maintenances.view' },
+        { icon: 'cash-multiple', label: 'Kazanç', color: '#4ADE80', gradient: ['#4ADE80', '#16A34A'], screen: 'VehicleEconomy', perm: 'financials.view' },
         { icon: 'alert-octagon-outline', label: 'Cezalar', color: '#EF4444', gradient: ['#EF4444', '#DC2626'], screen: 'VehiclePenalties', perm: 'penalties.view' },
         { icon: 'image-multiple-outline', label: 'Galeri', color: '#8B5CF6', gradient: ['#8B5CF6', '#7C3AED'], screen: 'VehicleGallery', perm: 'vehicles.view' },
         { icon: 'chart-bar', label: 'Raporlar', color: '#06B6D4', gradient: ['#06B6D4', '#0891B2'], screen: 'VehicleReports', perm: 'reports.view' },
@@ -149,7 +171,7 @@ export default function VehicleDetailScreen({ route, navigation }) {
         <View style={st.container}>
             {/* Parallax Arka Plan */}
             <Animated.View style={[StyleSheet.absoluteFill, bgTransform]}>
-                <LinearGradient colors={['#020617', '#0F172A', '#1E1B4B']} style={StyleSheet.absoluteFillObject} />
+                <LinearGradient colors={['#000000', '#000000', '#000000']} style={StyleSheet.absoluteFillObject} />
                 <View style={st.bgBlob1} />
                 <View style={st.bgBlob2} />
             </Animated.View>
@@ -217,57 +239,56 @@ export default function VehicleDetailScreen({ route, navigation }) {
 
                     {/* ── DATE STATUS CARDS ── */}
                     <View style={st.section}>
-                        <Text style={st.sectionTitle}>Tarih Durumları</Text>
-                        <View style={st.grid3Row}>
+                        <Text style={st.sectionTitle}>Belge süreleri</Text>
+                        <View style={st.dateGrid}>
                             {[
-                                { label: 'Egzoz Emisyon', date: v.exhaust_date, info: exhaust, icon: 'weather-windy' },
-                                { label: 'İMM Poliçesi', date: v.imm_end_date, info: imm, icon: 'file-document-outline' },
-                                { label: 'Kasko Poliçesi', date: v.kasko_end_date, info: kasko, icon: 'car-wrench' },
-                            ].map((item, i) => (
-                                <View key={i} style={st.dateCard3}>
-                                    <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFillObject} />
-                                    <View style={st.dateCardTop3}>
-                                        <Icon name={item.icon} size={16} color="#94A3B8" />
-                                        <Text style={st.dateCardLabel3} numberOfLines={1} adjustsFontSizeToFit>{item.label}</Text>
+                                { label: 'Muayene', date: v.inspection_date, info: inspection, icon: 'Objects/Magnifying Glass Tilted Left', tone: ['#F7A046', '#CE7720'] },
+                                { label: 'Sigorta', date: v.insurance_end_date, info: insurance, icon: 'Objects/Shield', tone: ['#F26079', '#CA4154'] },
+                                { label: 'Kasko', date: v.kasko_end_date, info: kasko, icon: 'Objects/Briefcase', tone: ['#42B684', '#198D60'] },
+                                { label: 'İMM', date: v.imm_end_date, info: imm, icon: 'Objects/Page Facing Up', tone: ['#A873F3', '#804DCA'] },
+                                { label: 'Koltuk sigortası', date: v.seat_insurance_end_date, info: seat, icon: 'Travel and places/Seat', tone: ['#3BB4CA', '#128BA1'] },
+                                { label: 'Egzoz', date: v.exhaust_date, info: exhaust, icon: 'Travel and places/Automobile', tone: ['#5C92F6', '#346CCB'] },
+                            ].map((item) => (
+                                <LinearGradient key={item.label} colors={item.date ? item.tone : ['#1C1C1E', '#1C1C1E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.dateCard}>
+                                    <View style={st.dateTop}>
+                                        <Text style={[st.dateLabel, !item.date && st.dateNone]} numberOfLines={1}>{item.label}</Text>
+                                        <Image source={emoji(item.icon)} style={[{ width: 26, height: 26 }, !item.date && { opacity: 0.45 }]} resizeMode="contain" />
                                     </View>
-                                    <Text style={st.dateCardDate3}>{formatDate(item.date)}</Text>
-                                    <View style={[st.dateBadge, { backgroundColor: item.info.color + '20', borderColor: item.info.color + '40', borderWidth: 1 }]}>
-                                        <View style={[st.dateBadgeDot, { backgroundColor: item.info.color }]} />
-                                        <Text style={[st.dateBadgeText, { color: item.info.color }]} numberOfLines={1} adjustsFontSizeToFit>{item.info.text}</Text>
-                                    </View>
-                                </View>
+                                    <Text style={[st.dateValue, !item.date && st.dateNone]}>{item.date ? item.info.text : 'Girilmemiş'}</Text>
+                                    <Text style={[st.dateNote, !item.date && st.dateNone]}>{item.date ? formatDate(item.date) : 'Tarih yok'}</Text>
+                                </LinearGradient>
                             ))}
                         </View>
-                        <View style={st.grid2RowCentered}>
-                            {[
-                                { label: 'TÜVTÜRK Muayene', date: v.inspection_date, info: inspection, icon: 'clipboard-check-outline' },
-                                { label: 'Trafik Sigortası', date: v.insurance_end_date, info: insurance, icon: 'shield-check-outline' },
-                            ].map((item, i) => (
-                                <View key={i} style={st.dateCard2}>
-                                    <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFillObject} />
-                                    <View style={st.dateCardTop2}>
-                                        <Icon name={item.icon} size={20} color="#94A3B8" />
-                                        <Text style={st.dateCardLabel2} numberOfLines={1} adjustsFontSizeToFit>{item.label}</Text>
-                                    </View>
-                                    <Text style={st.dateCardDate2}>{formatDate(item.date)}</Text>
-                                    <View style={[st.dateBadge, { backgroundColor: item.info.color + '20', borderColor: item.info.color + '40', borderWidth: 1 }]}>
-                                        <View style={[st.dateBadgeDot, { backgroundColor: item.info.color }]} />
-                                        <Text style={[st.dateBadgeText, { color: item.info.color }]} numberOfLines={1} adjustsFontSizeToFit>{item.info.text}</Text>
-                                    </View>
-                                </View>
-                            ))}
+                    </View>
+
+                    {/* ── ŞOFÖR: bilgilere dokununca kopyalanır ── */}
+                    {(v.drivers || []).map((d) => (
+                        <View key={d.id} style={st.section}>
+                            <Text style={st.sectionTitle}>Şoför</Text>
+                            <View style={st.person}>
+                                <Text style={st.personName}>{d.full_name}</Text>
+                                {[['Telefon', d.phone], ['T.C. no', d.tc_no], ['Yaş', d.age], ['Adres', d.address]].map(([label, value]) => <CopyRow key={label} label={label} value={value} />)}
+                            </View>
+                        </View>
+                    ))}
+
+                    <View style={st.section}>
+                        <Text style={st.sectionTitle}>Araç bilgileri</Text>
+                        <View style={[st.person, { paddingTop: 0 }]}>
+                            {[['Şasi no', v.chassis_no], ['Motor no', v.engine_no], ['Ruhsat seri', v.license_serial_no], ['Ruhsat sahibi', v.license_owner], ['Vergi / T.C.', v.owner_tax_or_tc_no]].map(([label, value], i) => <CopyRow key={label} label={label} value={value} first={i === 0} />)}
                         </View>
                     </View>
 
                     {/* ── FINANCIAL SUMMARY ── */}
                     {hasPermission('financials.view') && (
                         <View style={st.section}>
-                            <Text style={st.sectionTitle}>Finansal Özet {loading && <ActivityIndicator size="small" color="#3B82F6" style={{marginLeft: 10}} />}</Text>
+                            <Text style={st.sectionTitle}>Kazanç, son 12 ay {loading && <ActivityIndicator size="small" color="#3B82F6" style={{marginLeft: 10}} />}</Text>
                         <View style={st.finRow}>
                             {[
                                 { label: 'Gelir', value: stats.revenue, img: emoji('Objects/Money Bag'), color: '#10B981', bg: ['rgba(16, 185, 129, 0.2)', 'rgba(16, 185, 129, 0.05)'] },
                                 { label: 'Yakıt', value: stats.fuel, img: emoji('Travel and places/Fuel Pump'), color: '#F59E0B', bg: ['rgba(245, 158, 11, 0.2)', 'rgba(245, 158, 11, 0.05)'] },
                                 { label: 'Maaş', value: stats.salary, img: emoji('People/Man Pilot'), color: '#3B82F6', bg: ['rgba(59, 130, 246, 0.2)', 'rgba(59, 130, 246, 0.05)'] },
+                                { label: 'Diğer gider', value: stats.other, img: emoji('Objects/Hammer and Wrench'), color: '#C4B5FD', bg: ['rgba(139, 92, 246, 0.2)', 'rgba(139, 92, 246, 0.05)'] },
                             ].map((f, i) => (
                                 <View key={i} style={st.finCardWrap}>
                                     <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFillObject} />
@@ -347,7 +368,7 @@ export default function VehicleDetailScreen({ route, navigation }) {
                                         }
                                     ]}>
                                         <TouchableOpacity style={st.menuCard} activeOpacity={0.7}
-                                            onPress={() => navigation.navigate(m.screen, { vehicleId: v.id, vehicle: v })}>
+                                            onPress={() => navigation.navigate(m.screen, { vehicleId: v.id, vehicle: v, ...m.params })}>
                                             <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFillObject} />
                                             <LinearGradient colors={m.gradient} style={st.menuIcon}>
                                                 <Icon name={m.icon} size={22} color="#fff" />
@@ -369,8 +390,8 @@ export default function VehicleDetailScreen({ route, navigation }) {
 }
 
 const st = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
-    loaderWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
+    loaderWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000000' },
 
     bgBlob1: { position: 'absolute', top: -50, right: -50, width: 350, height: 350, borderRadius: 175, backgroundColor: 'rgba(59, 130, 246, 0.15)', transform: [{ scale: 1.5 }] },
     bgBlob2: { position: 'absolute', bottom: 100, left: -80, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(139, 92, 246, 0.1)', transform: [{ scale: 1.8 }] },
@@ -405,21 +426,19 @@ const st = StyleSheet.create({
     sectionTitle: { fontSize: 18, fontWeight: '900', color: '#F8FAFC', marginBottom: 16, letterSpacing: -0.3, textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 4 },
 
     // Date cards
-    grid3Row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 },
-    grid2RowCentered: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
-    dateCard3: { width: '48%', flexGrow: 1, borderRadius: 16, padding: 12, alignItems: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 },
-    dateCardTop3: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-    dateCardLabel3: { fontSize: 11, fontWeight: '800', color: '#CBD5E1' },
-    dateCardDate3: { fontSize: 12, color: '#94A3B8', fontWeight: '700', marginBottom: 8 },
-    
-    dateCard2: { flex: 1, maxWidth: '48%', borderRadius: 18, padding: 14, alignItems: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4 },
-    dateCardTop2: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-    dateCardLabel2: { fontSize: 13, fontWeight: '800', color: '#CBD5E1' },
-    dateCardDate2: { fontSize: 13, color: '#94A3B8', fontWeight: '700', marginBottom: 10 },
-    
-    dateBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 6, borderRadius: 10, gap: 6, alignSelf: 'center', width: '100%', justifyContent: 'center' },
-    dateBadgeDot: { width: 8, height: 8, borderRadius: 4, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 4 },
-    dateBadgeText: { fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
+    dateGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+    dateCard: { width: '48%', flexGrow: 1, minHeight: 108, padding: 14, borderRadius: 18 },
+    dateTop: { flex: 1, flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
+    dateLabel: { flex: 1, color: '#FFF', fontSize: 13, fontWeight: '700' },
+    dateValue: { color: '#FFF', fontSize: 18, fontWeight: '800' },
+    dateNote: { color: '#FFF', fontSize: 13, fontWeight: '500', marginTop: 2 },
+    person: { padding: 16, paddingBottom: 4, borderRadius: 18, backgroundColor: '#1C1C1E' },
+    personName: { color: '#F8FAFC', fontSize: 18, fontWeight: '700', marginBottom: 8 },
+    copyRow: { flexDirection: 'row', gap: 10, minHeight: 46, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.14)' },
+    copyLabel: { width: 96, color: '#98989F', fontSize: 15 },
+    copyValue: { flex: 1, color: '#F8FAFC', fontSize: 15, fontWeight: '600' },
+    copyDone: { color: '#4ADE80', fontSize: 13, fontWeight: '600' },
+    dateNone: { color: '#98989F' },
 
     // Financial
     finRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 },

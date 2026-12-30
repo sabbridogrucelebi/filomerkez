@@ -64,11 +64,15 @@ import VehicleMaintenancesScreen from './src/screens/VehicleMaintenancesScreen';
 import VehiclePenaltiesScreen from './src/screens/VehiclePenaltiesScreen';
 import VehicleGalleryScreen from './src/screens/VehicleGalleryScreen';
 import VehicleReportsScreen from './src/screens/VehicleReportsScreen';
+import VehicleEconomyScreen from './src/screens/VehicleEconomyScreen';
+import VehicleRecordsScreen from './src/screens/VehicleRecordsScreen';
+import TrashScreen from './src/screens/TrashScreen';
 import FuelsScreen from './src/screens/FuelsScreen';
 import FuelFormScreen from './src/screens/FuelFormScreen';
 import FuelStationsScreen from './src/screens/FuelStationsScreen';
 import StationStatementScreen from './src/screens/StationStatementScreen';
 import MaintenancesScreen from './src/screens/MaintenancesScreen';
+import SearchScreen from './src/screens/SearchScreen';
 import MaintenanceSettingsScreen from './src/screens/MaintenanceSettingsScreen';
 import PenaltiesScreen from './src/screens/PenaltiesScreen';
 import PenaltyFormScreen from './src/screens/PenaltyFormScreen';
@@ -88,7 +92,7 @@ const Tab = createBottomTabNavigator();
 // Tema Renkleri (Uzay Derinliği Mavisi)
 const theme = {
     primary: '#60A5FA', // Daha parlak mavi (Koyu tema için)
-    bg: '#020617',
+    bg: '#000000',
     inactive: '#64748B',
     shadow: '#3B82F6'
 };
@@ -246,6 +250,8 @@ function VehiclesStackScreen() {
     return (
         <VehiclesStack.Navigator screenOptions={{ headerShown: false, gestureEnabled: true, fullScreenGestureEnabled: true, animation: 'slide_from_right', gestureDirection: 'horizontal', customAnimationOnSwipe: true }}>
             <VehiclesStack.Screen name="Vehicles" component={VehiclesScreen} />
+            <VehiclesStack.Screen name="Search" component={SearchScreen} />
+            <VehiclesStack.Screen name="MaintenancePlans" component={MaintenanceSettingsScreen} initialParams={{ plans: true }} />
             <VehiclesStack.Screen name="VehicleDetail" component={VehicleDetailScreen} />
             <VehiclesStack.Screen name="Fuels" component={FuelsScreen} />
             <VehiclesStack.Screen name="FuelForm" component={FuelFormScreen} />
@@ -257,6 +263,8 @@ function VehiclesStackScreen() {
             <VehiclesStack.Screen name="VehiclePenalties" component={VehiclePenaltiesScreen} />
             <VehiclesStack.Screen name="VehicleGallery" component={VehicleGalleryScreen} />
             <VehiclesStack.Screen name="VehicleReports" component={VehicleReportsScreen} />
+            <VehiclesStack.Screen name="VehicleEconomy" component={VehicleEconomyScreen} />
+            <VehiclesStack.Screen name="VehicleRecords" component={VehicleRecordsScreen} />
         </VehiclesStack.Navigator>
     );
 }
@@ -294,6 +302,7 @@ function MenuStackScreen() {
             <MenuStack.Screen name="CompanyUserForm" component={CompanyUserFormScreen} />
             <MenuStack.Screen name="InsurerAccount" component={InsurerAccountScreen} />
             <MenuStack.Screen name="Settings" component={SettingsScreen} />
+            <MenuStack.Screen name="Trash" component={TrashScreen} />
             <MenuStack.Screen name="TelegramKaskoSettings" component={TelegramKaskoSettingsScreen} />
             <MenuStack.Screen name="PilotCellDriver" component={PilotCellDriverScreen} />
             <MenuStack.Screen name="PilotCellPoints" component={PilotCellPointsScreen} />

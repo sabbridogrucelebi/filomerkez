@@ -155,7 +155,7 @@ class MaintenanceController extends Controller
                     ->orWhere('maintenance_type', 'like', '%' . $search . '%')
                     ->orWhere('description', 'like', '%' . $search . '%')
                     ->orWhereHas('vehicle', function ($vehicleQuery) use ($search) {
-                        $vehicleQuery->where('plate', 'like', '%' . $search . '%')
+                        $vehicleQuery->plateContains($search)
                             ->orWhere('brand', 'like', '%' . $search . '%')
                             ->orWhere('model', 'like', '%' . $search . '%');
                     });
@@ -165,52 +165,48 @@ class MaintenanceController extends Controller
         return $query;
     }
 
+    /** Ustalar. Araçların km aralıkları Araçlar > Bakım Planları sayfasındadır. */
     public function settings()
     {
         abort_unless(auth()->user()->hasPermission('maintenances.view'), 403);
-
-        $vehicles = Vehicle::with('maintenanceSetting')
-            ->orderBy('plate')
-            ->get();
 
         $mechanics = \App\Models\Mechanic::where('company_id', auth()->user()->company_id)
             ->orderBy('name')
             ->get();
 
-        return view('maintenances.settings', compact('vehicles', 'mechanics'));
+        return view('maintenances.settings', compact('mechanics'));
     }
 
-    public function saveSettings(Request $request)
+    /** Araç başına yağ bakımı ve alt yağlama km aralığı. */
+    public function plans()
+    {
+        abort_unless(auth()->user()->hasPermission('maintenances.view'), 403);
+
+        return view('vehicles.plans', [
+            'vehicles' => Vehicle::withMaintenanceReadings()->fleet()->orderByDesc('is_active')->orderByCPlateNumber()->get(),
+            'canEdit' => auth()->user()->hasPermission('maintenances.edit'),
+        ]);
+    }
+
+    public function savePlans(Request $request)
     {
         abort_unless(auth()->user()->hasPermission('maintenances.edit'), 403);
 
         $data = $request->validate([
-            'settings' => ['nullable', 'array'],
-            'settings.*.vehicle_id' => ['required', 'exists:vehicles,id'],
-            'settings.*.oil_change_interval_km' => ['nullable', 'integer', 'min:0'],
-            'settings.*.under_lubrication_interval_km' => ['nullable', 'integer', 'min:0'],
-        ]);
+            'plans' => ['required', 'array'],
+            'plans.*.oil' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'plans.*.lube' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+        ], [], ['plans.*.oil' => 'yağ bakımı aralığı', 'plans.*.lube' => 'alt yağlama aralığı']);
 
-        foreach (($data['settings'] ?? []) as $settingRow) {
-            VehicleMaintenanceSetting::updateOrCreate(
-                [
-                    'company_id' => auth()->user()->company_id,
-                    'vehicle_id' => $settingRow['vehicle_id'],
-                ],
-                [
-                    'oil_change_interval_km' => $settingRow['oil_change_interval_km'] !== null && $settingRow['oil_change_interval_km'] !== ''
-                        ? $settingRow['oil_change_interval_km']
-                        : null,
-                    'under_lubrication_interval_km' => $settingRow['under_lubrication_interval_km'] !== null && $settingRow['under_lubrication_interval_km'] !== ''
-                        ? $settingRow['under_lubrication_interval_km']
-                        : null,
-                ]
-            );
+        foreach (Vehicle::with('maintenanceSetting')->whereKey(array_keys($data['plans']))->get() as $vehicle) {
+            $plan = $data['plans'][$vehicle->id];
+            $values = ['oil_change_interval_km' => ($plan['oil'] ?? null) ?: null, 'under_lubrication_interval_km' => ($plan['lube'] ?? null) ?: null];
+            if ($vehicle->maintenanceSetting || array_filter($values)) {
+                VehicleMaintenanceSetting::updateOrCreate(['company_id' => $vehicle->company_id, 'vehicle_id' => $vehicle->id], $values);
+            }
         }
 
-        return redirect()
-            ->route('maintenances.settings')
-            ->with('success', 'Bakım ayarları başarıyla kaydedildi.');
+        return redirect()->route('vehicles.plans')->with('success', 'Bakım planları kaydedildi.');
     }
 
     public function create(Request $request)
@@ -481,7 +477,9 @@ class MaintenanceController extends Controller
             'ids.*' => 'integer|exists:vehicle_maintenances,id',
         ]);
 
-        $deleted = VehicleMaintenance::whereIn('id', $request->ids)->delete();
+        $records = VehicleMaintenance::whereIn('id', $request->ids)->get();
+        $records->each->delete();
+        $deleted = $records->count();
 
         return redirect()
             ->route('maintenances.index')

@@ -733,9 +733,9 @@ class TelegramKaskoFlowTest extends TestCase
             $this->assertSame($group, $document['chat_id']);
             $this->assertSame($group, $card['chat_id']);
             $this->assertStringContainsString($heading, $document['text']);
-            $this->assertStringContainsString($channel . '-DOC', $document['text']);
+            $this->assertStringContainsStringIgnoringCase($channel . '-DOC', $document['text']);
             $this->assertStringContainsString($startLabel . ':</b> 27.11.2025', $document['text']);
-            $this->assertStringContainsString($channel . '-CARD', $card['text']);
+            $this->assertStringContainsStringIgnoringCase($channel . '-CARD', $card['text']);
             $this->assertStringNotContainsString($startLabel, $card['text']);
         }
     }

@@ -11,7 +11,7 @@ class VehicleReadService
 {
     public function getVehicles(int $companyId, array $filters, int $perPage = 20): array
     {
-        $query = Vehicle::with('alertDocuments')
+        $query = Vehicle::with('alertDocuments')->fleet()
             ->select('vehicles.*')
             ->where('company_id', $companyId)
             ->addSelect([
@@ -21,18 +21,25 @@ class VehicleReadService
                     ->whereColumn('vehicle_id', 'vehicles.id'),
                 'last_driver_name' => \App\Models\Fleet\Driver::select('full_name')
                     ->whereColumn('vehicle_id', 'vehicles.id')
+                    ->where('is_active', true)
                     ->latest('id')
                     ->limit(1)
             ]);
 
-        $upcomingInspectionIds = Vehicle::upcomingAlertIds('inspection', $companyId);
-        $upcomingInsuranceIds  = Vehicle::upcomingAlertIds('insurance', $companyId);
+        $deadlines = VehicleAlerts::deadlines($companyId)->groupBy('kind')->map(fn ($rows) => $rows->pluck('vehicle.id')->all());
+        $immIds = VehicleAlerts::imm($companyId)->keys()->all();
+        $fuelAlertIds = VehicleAlerts::fuel($companyId)->keys()->all();
+        $maintenanceIds = Vehicle::maintenanceAlertIds($companyId);
 
         if (isset($filters['filter'])) {
-            if ($filters['filter'] === 'upcoming_inspection') {
-                $query->whereIn('vehicles.id', $upcomingInspectionIds);
-            } elseif ($filters['filter'] === 'upcoming_insurance') {
-                $query->whereIn('vehicles.id', $upcomingInsuranceIds);
+            if (in_array($filters['filter'], ['upcoming_inspection', 'upcoming_insurance', 'upcoming_kasko'], true)) {
+                $query->whereIn('vehicles.id', $deadlines[substr($filters['filter'], 9)] ?? []);
+            } elseif ($filters['filter'] === 'has_imm') {
+                $query->whereIn('vehicles.id', $immIds);
+            } elseif ($filters['filter'] === 'high_fuel') {
+                $query->whereIn('vehicles.id', $fuelAlertIds);
+            } elseif ($filters['filter'] === 'upcoming_maintenance') {
+                $query->whereIn('vehicles.id', $maintenanceIds);
             }
         }
 
@@ -47,7 +54,7 @@ class VehicleReadService
         if (!empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function($q) use ($search) {
-                $q->where('plate', 'like', "%$search%")
+                $q->whereRaw("REPLACE(plate, ' ', '') LIKE ?", ['%' . str_replace(' ', '', $search) . '%'])
                   ->orWhere('brand', 'like', "%$search%")
                   ->orWhere('model', 'like', "%$search%")
                   ->orWhereHas('drivers', function($sq) use ($search) {
@@ -75,6 +82,7 @@ class VehicleReadService
                 'current_km' => (int) $currentKm,
                 'inspection_date' => $vehicle->alertDate('inspection')?->toDateString(),
                 'insurance_end_date' => $vehicle->alertDate('insurance')?->toDateString(),
+                'kasko_end_date' => $vehicle->alertDate('kasko')?->toDateString(),
                 'engine_no' => $vehicle->engine_no,
                 'chassis_no' => $vehicle->chassis_no,
                 'fuel_type' => $vehicle->fuel_type,
@@ -88,9 +96,13 @@ class VehicleReadService
         });
 
         $kpi = [
-            'total' => Vehicle::where('company_id', $companyId)->count(),
-            'upcoming_inspection' => count($upcomingInspectionIds),
-            'upcoming_insurance' => count($upcomingInsuranceIds),
+            'total' => Vehicle::where('company_id', $companyId)->fleet()->count(),
+            'upcoming_inspection' => count($deadlines['inspection'] ?? []),
+            'upcoming_insurance' => count($deadlines['insurance'] ?? []),
+            'upcoming_kasko' => count($deadlines['kasko'] ?? []),
+            'has_imm' => count($immIds),
+            'high_fuel' => count($fuelAlertIds),
+            'upcoming_maintenance' => count($maintenanceIds),
         ];
 
         return [
@@ -117,6 +129,7 @@ class VehicleReadService
                     ->whereColumn('vehicle_id', 'vehicles.id'),
                 'last_driver_name' => \App\Models\Fleet\Driver::select('full_name')
                     ->whereColumn('vehicle_id', 'vehicles.id')
+                    ->where('is_active', true)
                     ->latest('id')
                     ->limit(1)
             ])
@@ -129,22 +142,20 @@ class VehicleReadService
 
         $currentKm = max((int)$vehicle->current_km, (int)$vehicle->max_fuel_km, (int)$vehicle->max_maintenance_km);
 
-        $income = \App\Models\Trip::where('vehicle_id', $vehicle->id)->sum('trip_price');
-        $fuel = \App\Models\Fuel::where('vehicle_id', $vehicle->id)->sum('total_cost');
-        $salary = \App\Models\Payroll::whereHas('driver', function ($q) use ($vehicle) {
-            $q->where('vehicle_id', $vehicle->id);
-        })->sum('net_salary');
-        $profit = $income - ($fuel + $salary);
+        // Son 12 ay, web'deki Kazanç sekmesiyle aynı hesap
+        $economy = VehicleEconomy::sum(app(VehicleEconomy::class)->monthly($companyId, [$vehicle->id], now()->startOfMonth()->subMonths(11), now())[$vehicle->id]);
 
         $driver = $vehicle->last_driver_name;
         $image = $vehicle->images->where('is_featured', true)->first() ?: $vehicle->images->first();
         $imageUrl = $image ? url(Storage::url($image->file_path)) : null;
 
         $stats = [
-            'revenue' => (float) $income,
-            'fuel' => (float) $fuel,
-            'salary' => (float) $salary,
-            'net' => (float) $profit,
+            'revenue' => (float) $economy['income'],
+            'fuel' => (float) $economy['fuel'],
+            'salary' => (float) $economy['salary'],
+            'other' => (float) ($economy['cost'] - $economy['fuel'] - $economy['salary']),
+            'net' => (float) $economy['net'],
+            'per_km' => $economy['per_km'],
         ];
 
         // Maintenance Health Calculation (Canlı Veri / Live Data Calculation)
@@ -160,7 +171,7 @@ class VehicleReadService
         ];
 
         // Tüm kritik belge tarihlerini documents tablosundan oku
-        $docTypes = ['Muayene', 'Egzoz', 'Sigorta', 'Kasko', 'İMM Poliçesi', 'İMM POLİÇESİ'];
+        $docTypes = ['Muayene', 'Egzoz', 'Sigorta', 'Kasko', 'İMM Poliçesi', 'İMM POLİÇESİ', 'Koltuk Sigortası'];
         $latestDocs = $vehicle->documents()
             ->whereIn('document_type', $docTypes)
             ->whereNotNull('end_date')
@@ -184,6 +195,14 @@ class VehicleReadService
                 'insurance_end_date'=> $insuranceDoc?->end_date?->toDateString() ?? ($vehicle->insurance_end_date ? $vehicle->insurance_end_date->toDateString() : null),
                 'kasko_end_date'    => $vehicle->kaskoExpiryDate()?->toDateString(),
                 'imm_end_date'      => $immDoc?->end_date?->toDateString() ?? null,
+                'seat_insurance_end_date' => $latestDocs->get('Koltuk Sigortası')?->end_date?->toDateString(),
+                // Kişisel bilgiler yalnızca personel görme yetkisi olana gider
+                'drivers' => auth()->user()?->hasPermission('drivers.view')
+                    ? $vehicle->drivers()->where('is_active', true)->latest('id')->get()->map(fn ($d) => [
+                        'id' => $d->id, 'full_name' => $d->full_name, 'phone' => $d->phone,
+                        'tc_no' => $d->tc_no, 'age' => $d->birth_date?->age, 'address' => $d->address,
+                    ])->all()
+                    : [],
             ]),
             'stats' => $stats,
             'maintenance_health' => $maintenanceHealth,

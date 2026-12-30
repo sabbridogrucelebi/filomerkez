@@ -245,7 +245,7 @@ export default function ParentAbsenceScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
     header: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 10, alignItems: 'center' },
     headerTitle: { fontSize: 24, fontWeight: '900', color: '#FFF', letterSpacing: 0.5 },
     headerSub: { fontSize: 14, color: '#A78BFA', fontWeight: '700', marginTop: 4 },

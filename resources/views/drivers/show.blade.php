@@ -539,7 +539,7 @@
                                                                 @endif
                                                             </td>
                                                             <td class="px-6 py-5">
-                                                                <form action="{{ route('drivers.documents.destroy', [$driver, $document]) }}" method="POST" onsubmit="return confirm('Bu belgeyi kalıcı olarak silmek istediğine emin misin?')">
+                                                                <form action="{{ route('drivers.documents.destroy', [$driver, $document]) }}" method="POST" onsubmit="return confirm('Bu belge geri dönüşüm kutusuna taşınacak. Emin misiniz?')">
                                                                     @csrf
                                                                     @method('DELETE')
                                                                     <button type="submit"

@@ -26,7 +26,7 @@
          'keys'=>['documents.view','documents.create','documents.edit','documents.delete'],'labels'=>['Görüntüleme','Ekleme','Düzenleme','Silme']],
         ['title'=>'Raporlar & Finans','icon'=>'📊','gradient'=>'from-indigo-500 to-blue-600','shadow'=>'shadow-indigo-500/25','bg'=>'bg-indigo-50','border'=>'border-indigo-200','text'=>'text-indigo-600',
          'keys'=>['reports.view','reports.export','financials.view'],'labels'=>['Rapor Görüntüleme','Dışa Aktarma','Finansal Özet']],
-        ['title'=>'PilotChat','icon'=>'💬','gradient'=>'from-fuchsia-500 to-pink-600','shadow'=>'shadow-fuchsia-500/25','bg'=>'bg-fuchsia-50','border'=>'border-fuchsia-200','text'=>'text-fuchsia-600',
+        ['title'=>'Mesajlar','icon'=>'💬','gradient'=>'from-fuchsia-500 to-pink-600','shadow'=>'shadow-fuchsia-500/25','bg'=>'bg-fuchsia-50','border'=>'border-fuchsia-200','text'=>'text-fuchsia-600',
          'keys'=>['chat.view','chat.create'],'labels'=>['Mesajlaşma Görüntüleme','Mesaj Gönderme']],
         ['title'=>'Loglar','icon'=>'📜','gradient'=>'from-stone-500 to-stone-700','shadow'=>'shadow-stone-500/25','bg'=>'bg-stone-50','border'=>'border-stone-200','text'=>'text-stone-600',
          'keys'=>['logs.view'],'labels'=>['Sistem Loglarını Görüntüleme']],
@@ -40,6 +40,8 @@
          'keys'=>['settings.view','settings.edit'],'labels'=>['Görüntüleme','Düzenleme']],
         ['title'=>'Telegram','icon'=>'✈️','gradient'=>'from-sky-500 to-blue-700','shadow'=>'shadow-sky-500/25','bg'=>'bg-sky-50','border'=>'border-sky-200','text'=>'text-sky-600',
          'keys'=>['telegram.manage'],'labels'=>['Kasko Uyarılarını Yönetme']],
+        ['title'=>'Geri Dönüşüm Kutusu','icon'=>'🗑️','gradient'=>'from-slate-500 to-slate-700','shadow'=>'shadow-slate-500/25','bg'=>'bg-slate-50','border'=>'border-slate-200','text'=>'text-slate-600',
+         'keys'=>['trash.view'],'labels'=>['Silinenleri Görme ve Geri Getirme']],
         ['title'=>'Yedeklemeler','icon'=>'💾','gradient'=>'from-gray-600 to-gray-800','shadow'=>'shadow-gray-500/25','bg'=>'bg-gray-50','border'=>'border-gray-300','text'=>'text-gray-600',
          'keys'=>['backups.view','backups.create'],'labels'=>['Görüntüleme','Oluşturma']],
     ];

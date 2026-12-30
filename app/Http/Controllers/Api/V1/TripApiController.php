@@ -547,7 +547,7 @@ class TripApiController extends BaseApiController
             Trip::where('service_route_id', $serviceRoute->id)
                 ->where('company_id', $this->getCompanyId())
                 ->where('trip_date', $tripDate->toDateString())
-                ->delete();
+                ->get()->each->delete();
 
             return response()->json([
                 'success' => true,

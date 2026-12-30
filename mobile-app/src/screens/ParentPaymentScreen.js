@@ -149,7 +149,7 @@ export default function ParentPaymentScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
     centerContent: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     loadingText: { color: '#94A3B8', marginTop: 12, fontSize: 14, fontWeight: '500' },
     

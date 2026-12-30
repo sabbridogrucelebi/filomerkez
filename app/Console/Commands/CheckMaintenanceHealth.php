@@ -7,8 +7,6 @@ use App\Models\Fleet\Vehicle;
 use App\Models\User;
 use App\Jobs\SendFcmpushNotification;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
 
 class CheckMaintenanceHealth extends Command
 {
@@ -44,12 +42,11 @@ class CheckMaintenanceHealth extends Command
 
             // Yağ Bakımı Kontrolü
             if ($status['has_oil_setting'] && $status['oil_remaining'] !== null && $status['oil_remaining'] <= 200) {
-                // Sadece mevcut KM, son bildirilen KM'den farklı veya bildirim hiç atılmamışsa gönder (spamı önlemek için)
-                // Daha iyi bir yaklaşım: Sadece KM daha da düştüyse (örneğin her 50 km'de bir) veya hiç atılmadıysa
+                // İlk seferde, sonra araç her 50 km yaptıkça bir kez bildirilir
                 $lastNotifiedKm = $setting->oil_last_notified_km;
-                $currentKm = clone $status['current_km']; // Assuming int
+                $currentKm = (int) $status['current_km'];
 
-                if ($lastNotifiedKm === null || ($lastNotifiedKm - $currentKm >= 50) || $status['oil_remaining'] < 0) {
+                if ($lastNotifiedKm === null || $currentKm - $lastNotifiedKm >= 50) {
                     $this->sendNotificationToAdmins(
                         $vehicle->company_id,
                         '⚠️ Yağ Bakımı Uyarısı',
@@ -63,9 +60,9 @@ class CheckMaintenanceHealth extends Command
             // Alt Yağlama Kontrolü
             if ($status['has_lube_setting'] && $status['lube_remaining'] !== null && $status['lube_remaining'] <= 200) {
                 $lastNotifiedKm = $setting->lube_last_notified_km;
-                $currentKm = clone $status['current_km'];
+                $currentKm = (int) $status['current_km'];
 
-                if ($lastNotifiedKm === null || ($lastNotifiedKm - $currentKm >= 50) || $status['lube_remaining'] < 0) {
+                if ($lastNotifiedKm === null || $currentKm - $lastNotifiedKm >= 50) {
                     $this->sendNotificationToAdmins(
                         $vehicle->company_id,
                         '⚠️ Alt Yağlama Uyarısı',
@@ -73,51 +70,6 @@ class CheckMaintenanceHealth extends Command
                     );
                     $setting->lube_last_notified_km = $currentKm;
                     $setting->save();
-                }
-            }
-            
-            // Muayene Kontrolü (15 Gün)
-            $docTypes = ['Muayene', 'Egzoz', 'Sigorta', 'Kasko', 'İMM Poliçesi', 'İMM POLİÇESİ'];
-            $latestDocs = $vehicle->documents()
-                ->whereIn('document_type', $docTypes)
-                ->whereNotNull('end_date')
-                ->whereNull('archived_at')
-                ->get()
-                ->groupBy('document_type')
-                ->map(fn($g) => $g->sortByDesc('end_date')->first());
-
-            $inspectionDate = $vehicle->alertDate('inspection');
-            
-            if ($inspectionDate) {
-                $inspectionDays = round(now()->diffInDays($inspectionDate, false));
-                if ($inspectionDays <= 15) {
-                    $cacheKey = 'inspection_notified_' . $vehicle->id . '_' . now()->format('Y-m-d');
-                    if (!Cache::has($cacheKey)) {
-                        $this->sendNotificationToAdmins(
-                            $vehicle->company_id,
-                            '⚠️ Muayene Yaklaşıyor',
-                            "{$vehicle->plate} plakalı aracın muayenesine " . ($inspectionDays < 0 ? abs($inspectionDays) . " gün geçti!" : $inspectionDays . " gün kaldı!")
-                        );
-                        Cache::put($cacheKey, true, now()->endOfDay());
-                    }
-                }
-            }
-
-            // Sigorta Kontrolü (10 Gün)
-            $insuranceDate = $vehicle->alertDate('insurance');
-
-            if ($insuranceDate) {
-                $insuranceDays = round(now()->diffInDays($insuranceDate, false));
-                if ($insuranceDays <= 10) {
-                    $cacheKey = 'insurance_notified_' . $vehicle->id . '_' . now()->format('Y-m-d');
-                    if (!Cache::has($cacheKey)) {
-                        $this->sendNotificationToAdmins(
-                            $vehicle->company_id,
-                            '⚠️ Sigorta Yaklaşıyor',
-                            "{$vehicle->plate} plakalı aracın sigorta bitişine " . ($insuranceDays < 0 ? abs($insuranceDays) . " gün geçti!" : $insuranceDays . " gün kaldı!")
-                        );
-                        Cache::put($cacheKey, true, now()->endOfDay());
-                    }
                 }
             }
         }

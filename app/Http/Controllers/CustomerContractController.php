@@ -45,10 +45,6 @@ class CustomerContractController extends Controller
 
         $contractModel = $customer->contracts()->findOrFail($contract);
 
-        if ($contractModel->file_path && Storage::disk('public')->exists($contractModel->file_path)) {
-            Storage::disk('public')->delete($contractModel->file_path);
-        }
-
         $contractModel->delete();
 
         return redirect()

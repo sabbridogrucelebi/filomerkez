@@ -285,6 +285,7 @@
                 amount: '',
                 description: ''
             },
+            init() { if (new URLSearchParams(location.search).has('yeni')) this.openCreateModal(); },
             openCreateModal() {
                 this.isEdit = false;
                 this.formAction = '{{ route('expenses.store') }}';

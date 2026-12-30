@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class VehicleController extends Controller
 {
@@ -94,7 +93,7 @@ class VehicleController extends Controller
         }
 
         $validated = $request->validate([
-            'plate' => ['required', 'string', 'max:20', Rule::unique('vehicles', 'plate')->whereNull('deleted_at')],
+            'plate' => Vehicle::plateRules(),
             'device_imei' => 'nullable|string|max:20',
             'brand' => 'nullable|string|max:100',
             'model' => 'nullable|string|max:100',
@@ -170,7 +169,7 @@ class VehicleController extends Controller
         }
 
         $validated = $request->validate([
-            'plate' => ['required', 'string', 'max:20', Rule::unique('vehicles', 'plate')->ignore($vehicle->id)->whereNull('deleted_at')],
+            'plate' => Vehicle::plateRules($vehicle->id),
             'brand' => 'nullable|string|max:100',
             'model' => 'nullable|string|max:100',
             'vehicle_type' => 'nullable|string|max:100',
@@ -196,12 +195,8 @@ class VehicleController extends Controller
         }
 
         DB::transaction(function () use ($vehicle) {
-            $vehicle->fuels()->delete();
-            $vehicle->documents()->delete();
-            $vehicle->trafficPenalties()->delete();
-            $vehicle->maintenances()->delete();
-            \App\Models\Trip::where('vehicle_id', $vehicle->id)->update(['vehicle_id' => null]);
-            Driver::where('vehicle_id', $vehicle->id)->update(['vehicle_id' => null]);
+            // Yakıt, bakım, ceza, belge ve sefer geçmişi korunur (web ile aynı)
+            $vehicle->drivers()->get()->each->moveToVehicle(null);
             $vehicle->delete();
         });
 
@@ -606,7 +601,6 @@ class VehicleController extends Controller
             return response()->json(['message' => 'Yetkisiz erişim.'], 403);
         }
 
-        \Illuminate\Support\Facades\Storage::disk('public')->delete($image->file_path);
         $image->delete();
 
         return response()->json(['message' => 'Resim silindi.']);

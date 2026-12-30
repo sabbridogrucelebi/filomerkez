@@ -24,6 +24,11 @@ class DashboardApiController extends BaseApiController
         $companyId = $this->getCompanyId();
         $statistics = $this->dashboardService->getStatistics($companyId, $request->query('view') === 'home');
 
+        // Mobil ana ekran, web ana sayfasıyla aynı iş panelini gösterir
+        if ($request->query('view') === 'home') {
+            $statistics['panel'] = app(\App\Services\WorkPanelService::class)->build($request->user());
+        }
+
         return $this->successResponse($statistics, 'Dashboard istatistikleri başarıyla getirildi.');
     }
 }

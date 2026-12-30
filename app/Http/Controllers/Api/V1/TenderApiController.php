@@ -111,11 +111,6 @@ class TenderApiController extends Controller
 
         $tender = Tender::findOrFail($id);
 
-        foreach($tender->records as $record) {
-            if ($record->document_path && Storage::disk('public')->exists($record->document_path)) {
-                Storage::disk('public')->delete($record->document_path);
-            }
-        }
         $tender->delete();
 
         return response()->json(['success' => true, 'message' => 'İhale dosyası silindi.']);
@@ -214,10 +209,6 @@ class TenderApiController extends Controller
 
         $tender = Tender::findOrFail($tenderId);
         $record = $tender->records()->findOrFail($recordId);
-
-        if ($record->document_path && Storage::disk('public')->exists($record->document_path)) {
-            Storage::disk('public')->delete($record->document_path);
-        }
 
         $record->delete();
 

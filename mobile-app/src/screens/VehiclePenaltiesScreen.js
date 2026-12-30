@@ -538,7 +538,7 @@ export default function VehiclePenaltiesScreen({ route, navigation }) {
 }
 
 const st = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
     loader: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     
     // Header

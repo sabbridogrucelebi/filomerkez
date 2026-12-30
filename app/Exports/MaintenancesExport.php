@@ -63,7 +63,7 @@ class MaintenancesExport implements FromCollection, WithHeadings, WithMapping, S
                     ->orWhere('maintenance_type', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%")
                     ->orWhereHas('vehicle', function ($vehicleQuery) use ($search) {
-                        $vehicleQuery->where('plate', 'like', "%{$search}%")
+                        $vehicleQuery->plateContains($search)
                             ->orWhere('brand', 'like', "%{$search}%")
                             ->orWhere('model', 'like', "%{$search}%");
                     });

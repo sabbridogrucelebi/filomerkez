@@ -5,3 +5,6 @@ deployment:
     - /bin/cp -R * $DEPLOYPATH
     - cd $DEPLOYPATH
     - php artisan optimize:clear
+    - php artisan migrate --force --path=database/migrations/2026_12_30_090000_format_vehicle_plates.php
+    - php artisan migrate --force --path=database/migrations/2026_12_30_100000_create_trash_items_table.php
+    - php artisan migrate --force --path=database/migrations/2026_12_30_110000_create_vehicle_tires_and_accidents.php

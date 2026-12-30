@@ -46,7 +46,7 @@ class MaintenancesImport implements ToCollection, WithHeadingRow
 
             // Araç bul
             $vehicle = Vehicle::where('company_id', $companyId)
-                              ->where('plate', $plate)
+                              ->wherePlateIs($plate)
                               ->first();
 
             if (!$vehicle) {

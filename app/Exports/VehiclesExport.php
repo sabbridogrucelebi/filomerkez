@@ -14,7 +14,7 @@ class VehiclesExport implements FromCollection, WithHeadings, WithMapping, Shoul
 {
     public function collection()
     {
-        return Vehicle::with('documents')->latest()->get();
+        return Vehicle::with('documents')->fleet()->orderByCPlateNumber()->get();
     }
 
     public function headings(): array

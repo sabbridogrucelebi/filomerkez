@@ -167,7 +167,7 @@ class ArventoService
     {
         $vehicles = $this->getVehicleStatus();
         $targetVehicle = collect($vehicles)->filter(function($v) use ($licensePlate) {
-            return ($v['LicensePlate'] == $licensePlate) || ($v['Node'] == $licensePlate);
+            return (\App\Models\Fleet\Vehicle::compactPlate((string) $v['LicensePlate']) === \App\Models\Fleet\Vehicle::compactPlate((string) $licensePlate)) || ($v['Node'] == $licensePlate);
         })->first();
         
         if (!$targetVehicle) return null;

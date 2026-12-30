@@ -237,6 +237,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\CheckCompa
 
     // Vehicles (Read-Only)
     Route::get('/vehicles', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'index']);
+    Route::get('/vehicles/export-{format}', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'export'])->whereIn('format', ['excel', 'pdf']);
     Route::get('/vehicles/{id}', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'show']);
     Route::get('/vehicles/{id}/documents', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'documents']);
     Route::get('/vehicles/{id}/fuels', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'fuels']);
@@ -248,6 +249,24 @@ Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\CheckCompa
     Route::post('/vehicles/{id}/gallery/{imageId}/featured', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'setFeaturedGallery']);
     
     Route::get('/vehicles/{id}/reports', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'reports']);
+
+    Route::controller(\App\Http\Controllers\VehicleRecordController::class)->prefix('/vehicles/{vehicle}/records/{type}')->whereNumber(['vehicle', 'record'])->whereIn('type', ['tires', 'accidents'])->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::put('/{record}', 'update');
+        Route::delete('/{record}', 'destroy');
+    });
+    Route::get('/vehicles/{id}/economy', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'economy']);
+
+    // Bütün bölümlerde arama
+    Route::get('/search', \App\Http\Controllers\GlobalSearchController::class)->middleware('throttle:120,1');
+
+    // Geri dönüşüm kutusu
+    Route::controller(\App\Http\Controllers\TrashController::class)->prefix('/trash')->group(function () {
+        Route::get('/', 'index');
+        Route::get('/{item}', 'show')->whereNumber('item');
+        Route::post('/{item}/restore', 'restore')->whereNumber('item');
+    });
 
     // Vehicle Tracking
     Route::get('/vehicle-tracking/live', [\App\Http\Controllers\Api\V1\VehicleTrackingApiController::class, 'live']);

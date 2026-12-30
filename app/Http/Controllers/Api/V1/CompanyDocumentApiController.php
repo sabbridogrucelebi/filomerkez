@@ -105,10 +105,6 @@ class CompanyDocumentApiController extends Controller
             ->where('company_id', auth()->user()->company_id)
             ->findOrFail($id);
 
-        if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
-            Storage::disk('public')->delete($document->file_path);
-        }
-
         $name = $document->document_name;
         $document->delete();
 
@@ -144,9 +140,6 @@ class CompanyDocumentApiController extends Controller
 
         $count = 0;
         foreach ($documents as $document) {
-            if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
-                Storage::disk('public')->delete($document->file_path);
-            }
             $document->delete();
             $count++;
         }

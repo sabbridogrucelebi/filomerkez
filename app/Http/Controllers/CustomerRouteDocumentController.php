@@ -132,10 +132,6 @@ class CustomerRouteDocumentController extends Controller
             abort(404);
         }
 
-        if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
-            Storage::disk('public')->delete($document->file_path);
-        }
-
         $document->delete();
 
         return redirect()->back()->with('success', 'Evrak başarıyla silindi.');

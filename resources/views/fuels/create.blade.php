@@ -45,7 +45,7 @@
                     <select name="vehicle_id" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-800 shadow-sm outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100">
                         <option value="">Araç seçiniz</option>
                         @foreach($vehicles as $vehicle)
-                            <option value="{{ $vehicle->id }}" {{ old('vehicle_id') == $vehicle->id ? 'selected' : '' }}>
+                            <option value="{{ $vehicle->id }}" {{ old('vehicle_id', request('vehicle_id')) == $vehicle->id ? 'selected' : '' }}>
                                 {{ $vehicle->plate }} - {{ $vehicle->brand }} {{ $vehicle->model }}
                             </option>
                         @endforeach

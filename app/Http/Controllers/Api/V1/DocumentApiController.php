@@ -149,10 +149,6 @@ class DocumentApiController extends BaseApiController
             return $this->errorResponse('Kayıt bulunamadı.', 404);
         }
 
-        if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
-            Storage::disk('public')->delete($document->file_path);
-        }
-
         $document->delete();
 
         return $this->successResponse(null, 'Belge kaydı başarıyla silindi.');

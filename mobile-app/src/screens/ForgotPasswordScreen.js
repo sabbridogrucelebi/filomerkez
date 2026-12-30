@@ -85,7 +85,7 @@ export default function ForgotPasswordScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
     safeArea: { flex: 1, justifyContent: 'center', paddingHorizontal: 20 },
     contentWrap: { flex: 1, justifyContent: 'center' },
     

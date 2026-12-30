@@ -27,7 +27,7 @@ class VehiclePlateOrderTest extends TestCase
             DB::table('vehicles')->insert(['company_id' => 1, 'plate' => $plate, 'is_active' => 1]);
         }
         DB::table('vehicles')->insert(['company_id' => 1, 'plate' => '42C2', 'is_active' => 0]);
-        $expected = ['42C8', '42C0015', '42c51', '42 C 0461', '42 C 0681', '42AH354', '42CA1'];
+        $expected = ['42C8', '42 C 0015', '42 C 51', '42 C 0461', '42 C 0681', '42 AH 354', '42CA1'];
         $request = Request::create('/vehicles', 'GET', ['status' => 'active']);
         $web = app(VehicleController::class)->index($request)->getData()['vehicles'];
         $this->assertSame($expected, $web->pluck('plate')->all());

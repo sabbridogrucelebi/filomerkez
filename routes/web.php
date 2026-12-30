@@ -107,103 +107,8 @@ Route::get('/vehicle-photo-upload/{vehicle}/{token}', [VehicleController::class,
 Route::post('/vehicle-photo-upload/{vehicle}/{token}', [VehicleController::class, 'publicImageUploadStore'])
     ->name('vehicles.public-images.store');
 
-Route::get('/dashboard', function () {
-
-    $vehicleCount = Vehicle::count();
-    $driverCount = Driver::count();
-    $customerCount = Customer::count();
-
-    $todayTrips = Trip::whereDate('trip_date', now()->toDateString())->count();
-
-    $monthlyIncome = Trip::whereMonth('trip_date', now()->month)
-        ->whereYear('trip_date', now()->year)
-        ->sum('trip_price');
-
-    $activeMaintenances = VehicleMaintenance::where('status', 'in_progress')->count();
-    $waitingMaintenances = VehicleMaintenance::where('status', 'waiting')->count();
-
-    $recentActivity = ActivityLog::with('user')
-        ->orderBy('created_at', 'desc')
-        ->take(6)
-        ->get();
-
-    // Son Yedekleme Bilgisi
-    $companyId = auth()->user()->company_id;
-    $baseDir = storage_path("app/YEDEKLEMELER");
-    $dirs = glob($baseDir . "/firma_{$companyId}_*");
-    $backupDir = !empty($dirs) ? $dirs[0] : null;
-
-    $lastBackupDate = null;
-    $lastBackupSize = null;
-
-    if ($backupDir && \Illuminate\Support\Facades\File::exists($backupDir)) {
-        $files = \Illuminate\Support\Facades\File::files($backupDir);
-        $latestFile = null;
-        $latestTime = 0;
-        foreach ($files as $file) {
-            if ($file->getExtension() === 'zip' && $file->getMTime() > $latestTime) {
-                $latestTime = $file->getMTime();
-                $latestFile = $file;
-            }
-        }
-        if ($latestFile) {
-            $lastBackupDate = \Carbon\Carbon::createFromTimestamp($latestFile->getMTime())->format('d.m.Y H:i');
-            $lastBackupSize = round($latestFile->getSize() / 1024, 2) . ' KB';
-        }
-    }
-
-    $fuelAnomalies = collect();
-    $vehiclesWithBounds = Vehicle::where(fn ($q) => $q->whereNotNull('min_km_per_liter')->orWhereNotNull('max_km_per_liter'))
-        ->with(['fuels' => fn ($q) => $q->orderByDesc('id')->limit(2)])
-        ->get();
-    foreach ($vehiclesWithBounds as $v) {
-        $recentFuels = $v->fuels;
-        $v->unsetRelation('fuels');
-            
-        if ($recentFuels->count() === 2) {
-            $f = $recentFuels[0];
-            $prevFuel = $recentFuels[1];
-            
-            if (!is_null($f->km) && !is_null($prevFuel->km) && $f->km > $prevFuel->km && $f->liters > 0) {
-                $kmDiff = $f->km - $prevFuel->km;
-                $kpl = round($kmDiff / $f->liters, 2);
-                
-                $isAnomaly = false;
-                $type = '';
-                if ($v->min_km_per_liter && $kpl < $v->min_km_per_liter) {
-                    $isAnomaly = true;
-                    $type = 'low';
-                } elseif ($v->max_km_per_liter && $kpl > $v->max_km_per_liter) {
-                    $isAnomaly = true;
-                    $type = 'high';
-                }
-                
-                if ($isAnomaly) {
-                    $f->kpl = $kpl;
-                    $f->anomaly_type = $type;
-                    $f->vehicle = $v;
-                    $fuelAnomalies->push($f);
-                }
-            }
-        }
-    }
-    $fuelAnomalies = $fuelAnomalies->sortByDesc('date')->take(10)->values();
-
-    return view('dashboard', compact(
-        'vehicleCount',
-        'driverCount',
-        'customerCount',
-        'todayTrips',
-        'monthlyIncome',
-        'activeMaintenances',
-        'waitingMaintenances',
-        'recentActivity',
-        'lastBackupDate',
-        'lastBackupSize',
-        'fuelAnomalies'
-    ));
-
-})->middleware(['auth', 'verified', 'permission:dashboard.view'])->name('dashboard');
+Route::get('/dashboard', \App\Http\Controllers\HomeController::class)
+    ->middleware(['auth', 'verified', 'permission:dashboard.view'])->name('dashboard');
 
 Route::get('/vehicle-tracking', [\App\Http\Controllers\LiveTrackingController::class, 'index'])
     ->middleware(['auth', 'permission:vehicle_tracking.view'])
@@ -396,6 +301,20 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:vehicles.view')
         ->name('vehicles.export.excel');
 
+    Route::get('/vehicles/export/pdf', [VehicleController::class, 'exportPdf'])
+        ->middleware('permission:vehicles.view')
+        ->name('vehicles.export.pdf');
+
+    // Bakım planları: araç başına yağ bakımı ve alt yağlama km aralığı
+    Route::get('/vehicles/bakim-planlari', [MaintenanceController::class, 'plans'])
+        ->middleware('permission:vehicles.view')
+        ->name('vehicles.plans');
+    Route::post('/vehicles/bakim-planlari', [MaintenanceController::class, 'savePlans'])
+        ->middleware('permission:vehicles.view')
+        ->name('vehicles.plans.store');
+
+    Route::get('/ara', \App\Http\Controllers\GlobalSearchController::class)->middleware('throttle:120,1')->name('search');
+
     Route::get('/vehicles/import/template', [VehicleController::class, 'downloadTemplate'])
         ->middleware('permission:vehicles.create')
         ->name('vehicles.import.template');
@@ -477,10 +396,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/maintenances/settings', [MaintenanceController::class, 'settings'])
         ->middleware('permission:vehicles.view')
         ->name('maintenances.settings');
-
-    Route::post('/maintenances/settings', [MaintenanceController::class, 'saveSettings'])
-        ->middleware('permission:vehicles.view')
-        ->name('maintenances.settings.store');
 
     Route::post('/maintenances/settings/mechanics', [MaintenanceController::class, 'storeMechanic'])
         ->middleware('permission:vehicles.view')
@@ -614,9 +529,20 @@ Route::middleware('auth')->group(function () {
     | RESOURCES
     |--------------------------------------------------------------------------
     */
-    Route::post('/vehicles/ai-assistant', [VehicleController::class, 'aiAssistant'])
-        ->middleware('permission:vehicles.view')
-        ->name('vehicles.ai.assistant');
+    Route::get('/vehicles/costs', [VehicleController::class, 'costs'])->middleware('permission:financials.view')->name('vehicles.costs');
+    Route::controller(\App\Http\Controllers\VehicleRecordController::class)->prefix('/vehicles/{vehicle}/records/{type}')->whereNumber(['vehicle', 'record'])->whereIn('type', ['tires', 'accidents'])->name('vehicles.records.')->group(function () {
+        Route::post('/', 'store')->name('store');
+        Route::put('/{record}', 'update')->name('update');
+        Route::delete('/{record}', 'destroy')->name('destroy');
+    });
+    Route::controller(\App\Http\Controllers\TrashController::class)->prefix('/geri-donusum')->name('trash.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{item}', 'show')->whereNumber('item')->name('show');
+        Route::post('/{item}/geri-getir', 'restore')->whereNumber('item')->name('restore');
+    });
+    Route::post('/vehicles/{vehicle}/assign-driver', [VehicleController::class, 'assignDriver'])
+        ->middleware('permission:vehicles.edit')
+        ->name('vehicles.assign-driver');
 
     Route::post('/vehicles/bulk-delete', [VehicleController::class, 'bulkDelete'])
         ->middleware('permission:vehicles.delete')
@@ -774,8 +700,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/payrolls/settings/remove-logo', [PayrollController::class, 'removeLogo'])->name('payrolls.settings.remove-logo');
 
     Route::get('/vehicles/admin/fast-photo-upload', [VehicleController::class, 'adminFastPhotoUpload'])->name('vehicles.admin.fast-photo-upload');
-    Route::get('/vehicles/export/excel', [VehicleController::class, 'exportExcel'])->name('vehicles.export.excel');
-    Route::post('/vehicles/ai-assistant', [VehicleController::class, 'aiAssistant'])->name('vehicles.ai.assistant');
 
     // Destek Masası (Tenant)
     Route::get('/support-tickets', [\App\Http\Controllers\SupportTicketController::class, 'index'])->name('support-tickets.index');

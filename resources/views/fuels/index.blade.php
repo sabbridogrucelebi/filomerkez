@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('width', '1504px')
 
 @section('title', 'Yakıt Kayıtları')
 @section('subtitle', 'Yakıt operasyon ve istasyon yönetimi')

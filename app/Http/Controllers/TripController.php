@@ -16,28 +16,6 @@ class TripController extends Controller
 {
     public function index(Request $request)
     {
-        if ($request->has('run_migrate')) {
-            try {
-                // cPanel Git deploy kalıntılarını temizle (eski isimli migration dosyaları)
-                $badFiles = [
-                    database_path('migrations/2026_03_15_000000_create_companies_table.php'),
-                    database_path('migrations/2026_05_01_122424_create_support_ticket_messages_table.php')
-                ];
-                foreach ($badFiles as $file) {
-                    if (file_exists($file)) {
-                        @unlink($file);
-                    }
-                }
-
-                \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-                echo "Veritabanı başarıyla güncellendi! Çıktı:<br><pre>" . \Illuminate\Support\Facades\Artisan::output() . "</pre>";
-                exit;
-            } catch (\Exception $e) {
-                echo "Hata oluştu: " . $e->getMessage();
-                exit;
-            }
-        }
-
         abort_unless(auth()->user()->hasPermission('trips.view'), 403);
 
         $now = now();
@@ -397,7 +375,7 @@ class TripController extends Controller
         if ($tripPrice === 0 || $tripPrice === '0' || $tripPrice === null || $tripPrice === '') {
             Trip::where('service_route_id', $serviceRoute->id)
                 ->where('trip_date', $tripDate->toDateString())
-                ->delete();
+                ->get()->each->delete();
 
             return response()->json([
                 'success' => true,
@@ -607,7 +585,7 @@ class TripController extends Controller
         };
     }
 
-    private function getHolidayMap(int $year): array
+    public static function getHolidayMap(int $year): array
     {
         $holidays = [];
 

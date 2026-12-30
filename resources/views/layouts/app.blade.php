@@ -50,7 +50,13 @@
         }
     }
 
-    $alertCount = $expiredVehicleDocuments->count() + $driverDocumentAlerts->count() + ($criticalMaintenances ?? collect())->count();
+    $canSeeVehicles = $company && $user->hasPermission('vehicles.view');
+    // Süresi dolanlar yukarıdaki belge listesinde; burada bitmesine 30 gün ve daha az kalanlar
+    $soonDeadlines = $canSeeVehicles ? \App\Services\VehicleAlerts::deadlines($company->id)->filter(fn ($row) => $row['days'] >= 0) : collect();
+    $fuelAlerts = $canSeeVehicles && $user->hasPermission('fuels.view') ? \App\Services\VehicleAlerts::fuel($company->id) : collect();
+    $fuelPlates = $fuelAlerts->isEmpty() ? collect() : \App\Models\Fleet\Vehicle::whereIn('id', $fuelAlerts->keys())->pluck('plate', 'id');
+
+    $alertCount = $expiredVehicleDocuments->count() + $driverDocumentAlerts->count() + ($criticalMaintenances ?? collect())->count() + $soonDeadlines->count() + $fuelAlerts->count();
 
     $nameParts = preg_split('/\s+/u', trim($user->name ?? 'K')) ?: ['K'];
     $initials = mb_substr($nameParts[0], 0, 1).(count($nameParts) > 1 ? mb_substr(end($nameParts), 0, 1) : '');
@@ -82,65 +88,88 @@
         default => $menu->firstWhere('active', true)['label'] ?? 'Yönetim Paneli',
     };
     $isTopLevel = $menu->contains(fn ($i) => ($i['route'] ?? null) && request()->routeIs($i['route']));
+    // Mesajlar menüde değil, sağ alttaki düğmede açılır; pencere aynı sayfayı ?pencere=1 ile çerçevesiz yükler
+    $canChat = $menu->contains(fn ($i) => ($i['route'] ?? null) === 'chat.index');
+    $onChat = request()->routeIs('chat.index');
+    $chatWindow = $onChat && request()->boolean('pencere');
+    $sideMenu = $menu->reject(fn ($i) => ($i['route'] ?? null) === 'chat.index');
 @endphp
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="tr" data-theme="dark" @class(['is-window' => $chatWindow])>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#071530">
+    <meta name="theme-color" content="#000000">
     <title>{{ trim($__env->yieldContent('title')) ?: ($title ?? $pageName) }} • Mehmet Çelebi Turizm</title>
-    <script>try { if (localStorage.getItem('mct_theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.querySelector('meta[name="theme-color"]').content = '#f2f4f8'; } } catch (e) {}</script>
+    <script>try { if (localStorage.getItem('mct_theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.querySelector('meta[name="theme-color"]').content = '#f2f4f8'; } if (localStorage.getItem('mct_nav') === 'mini') document.documentElement.classList.add('nav-mini'); if (!sessionStorage.getItem('mct_logo')) { sessionStorage.setItem('mct_logo', '1'); document.documentElement.classList.add('logo-in'); } } catch (e) {}</script>
     @include('layouts.partials.app-icons')
-    <link rel="stylesheet" href="{{ asset('assets/ui-fonts.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/ui-fonts.css') }}?v=2">
     @vite(['resources/css/app.css', 'resources/css/shell.css', 'resources/js/app.js'])
     @stack('page-styles')
     @stack('styles')
 </head>
 <body class="app-body">
 
-
+@unless($chatWindow)
 <aside class="sb" aria-label="Ana menü">
-    <a href="{{ $menu->first()['href'] ?? '#' }}" class="sb-brand">
-        <img class="only-dark" src="{{ asset('assets/images/celebi-logo-white.png') }}" alt="Mehmet Çelebi Turizm">
-        <img class="only-light" src="{{ asset('assets/images/celebi-logo-color.png') }}" alt="Mehmet Çelebi Turizm">
-    </a>
-    <div class="sb-search"><input id="menuSearch" type="search" placeholder="Menüde ara" aria-label="Menüde ara" autocomplete="off"></div>
+    <div class="sb-brand">
+        <a class="sb-mark" href="{{ $menu->first()['href'] ?? '#' }}" style="--logo: url('{{ asset('assets/images/celebi-logo-white.png') }}')">
+            <img class="sb-logo only-dark" src="{{ asset('assets/images/celebi-logo-white.png') }}" alt="Mehmet Çelebi Turizm" width="1600" height="373">
+            <img class="sb-logo only-light" src="{{ asset('assets/images/celebi-logo-color.png') }}" alt="Mehmet Çelebi Turizm" width="1600" height="373">
+        </a>
+        <button type="button" class="sb-fold" data-nav-fold aria-label="Menüyü daralt" title="Menüyü daralt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="14" rx="3.500"/><path d="M9.500 5v14"/></svg></button>
+    </div>
+    <div class="sb-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4 4"/></svg>
+        <input id="menuSearch" type="search" placeholder="Menüde ara" aria-label="Menüde ara" autocomplete="off">
+    </div>
     <nav class="sb-nav">
-        @foreach($menu->groupBy(fn ($i) => $i['group'] ?? 'Yönetim') as $group => $items)
-            <div class="sb-group">{{ $group }}</div>
-            @foreach($items as $item)
-                <a href="{{ $item['href'] }}" class="sb-link {{ $item['active'] ? 'is-active' : '' }}" @if($item['active']) aria-current="page" @endif @isset($item['target']) target="{{ $item['target'] }}" rel="noopener" @endisset>
-                    <img src="{{ asset($item['image']) }}" alt="" width="26" height="26">
-                    <span>{{ $item['label'] }}</span>
-                    @if(($item['route'] ?? '') === 'chat.index')
-                        <span id="sidebar-chat-badge" class="sb-badge" style="display:none"></span>
-                    @endif
-                </a>
-            @endforeach
+        @foreach($sideMenu->groupBy(fn ($i) => $i['group'] ?? 'Yönetim') as $group => $items)
+            <div class="sb-sec">
+                <div class="sb-group"><span>{{ $group }}</span></div>
+                @foreach($items as $item)
+                    <a href="{{ $item['href'] }}" class="sb-link {{ $item['active'] ? 'is-active' : '' }}" @if($item['active']) aria-current="page" @endif @isset($item['target']) target="{{ $item['target'] }}" rel="noopener" @endisset>
+                        @include('layouts.partials.menu-icon', ['name' => $item['route'] ?? 'tracking'])
+                        <span class="sb-label">{{ $item['label'] }}</span>
+                        @isset($item['target'])
+                            <svg class="sb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9.500 8H16v6.500"/></svg>
+                        @endisset
+                    </a>
+                @endforeach
+            </div>
         @endforeach
+        <p class="sb-none" role="status" hidden>Menüde bulunamadı</p>
     </nav>
     <div class="sb-foot">
-        <span class="avatar" aria-hidden="true">{{ mb_strtoupper($initials) }}</span>
-        <a href="{{ route('profile.edit') }}"><strong>{{ $user?->name }}</strong><small>{{ $user?->email }}</small></a>
+        <a href="{{ route('profile.edit') }}" title="Profil ayarları">
+            <span class="avatar" aria-hidden="true">{{ mb_strtoupper($initials) }}</span>
+            <span class="sb-who"><strong>{{ $user?->name }}</strong><small>Profil ayarları</small></span>
+        </a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="ibtn" aria-label="Çıkış yap" title="Çıkış yap"><svg viewBox="0 0 24 24"><path d="M15 17l5-5-5-5M20 12H9M9 4H6a2 2 0 00-2 2v12a2 2 0 002 2h3"/></svg></button>
+            <button type="submit" class="sb-fold" aria-label="Çıkış yap" title="Çıkış yap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 16.500 19.500 12 15 7.500M19.500 12H9.500M10 4.500H7A2.500 2.500 0 0 0 4.500 7v10A2.500 2.500 0 0 0 7 19.500h3"/></svg></button>
         </form>
     </div>
+    <p class="sb-sign">Geliştirici <b>Sabri Doğru</b></p>
 </aside>
 <div class="sb-scrim"></div>
+@endunless
 
-<div class="app-shell">
+<div class="app-shell"@hasSection('width') style="--content: @yield('width')"@endif>
+    @unless($chatWindow)
     <header class="top">
         @unless($isTopLevel)
             <a class="ibtn" data-back href="{{ $menu->firstWhere('active', true)['href'] ?? url('/') }}" aria-label="Geri" title="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
         @endunless
-        <div class="top-title">
+        <div @class(['top-title', 'is-lead' => View::hasSection('eyebrow')])>
+            @hasSection('eyebrow')<span class="top-eyebrow">@yield('eyebrow')</span>@endif
             <h1>@yield('title', $pageName)</h1>
             <p>@yield('subtitle', 'Mehmet Çelebi Turizm')</p>
         </div>
+        @hasSection('actions')<div class="top-actions">@yield('actions')</div>@endif
+        <div class="top-tools">
+        @if($user && !$user->isSuperAdmin())<button type="button" class="ibtn" data-find-open aria-label="Her yerde ara" title="Ara (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/></svg></button>@endif
         @if($alertCount)
             <button type="button" class="ibtn" data-sheet-open aria-label="{{ $alertCount }} uyarı" title="Uyarılar"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></svg><span class="dot">{{ $alertCount > 99 ? '99+' : $alertCount }}</span></button>
         @endif
@@ -152,10 +181,13 @@
             <button type="button" class="avatar" style="border:0;cursor:pointer;width:40px;height:40px" @click="open = !open" :aria-expanded="open" aria-label="Hesap menüsü">{{ mb_strtoupper($initials) }}</button>
             <div class="menu-pop" x-show="open" x-transition.opacity.duration.150ms @click.away="open = false" x-cloak>
                 <a href="{{ route('profile.edit') }}">Profil ayarları</a>
+                <button type="button" class="is-theme" data-theme-toggle><span class="only-dark">Açık temaya geç</span><span class="only-light">Koyu temaya geç</span></button>
                 <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="danger">Çıkış yap</button></form>
             </div>
         </div>
+        </div>
     </header>
+    @endunless
 
     <main class="app-main">
         @yield('content')
@@ -163,6 +195,8 @@
     </main>
 </div>
 
+@unless($chatWindow)
+@if($user && !$user->isSuperAdmin())@include('layouts.partials.search')@endif
 <nav class="tabs" aria-label="Hızlı menü">
     @foreach($tabItems as $item)
         <a href="{{ $item['href'] }}" class="{{ $item['active'] ? 'is-active' : '' }}"><img src="{{ asset($item['image']) }}" alt="" width="26" height="26">{{ $item['label'] }}</a>
@@ -184,6 +218,24 @@
                         <a class="alert-row" href="{{ route('vehicles.show', ['vehicle' => $document->documentable_id, 'tab' => 'documents']) }}">
                             <span><strong>{{ $document->documentable->plate ?? 'Araç' }}</strong><small>{{ $document->document_type }} · bitiş {{ $document->end_date->format('d.m.Y') }}</small></span>
                             <span class="pill is-red">{{ (int) $document->end_date->copy()->startOfDay()->diffInDays(now()->startOfDay(), true) }} gün geçti</span>
+                        </a>
+                    @endforeach
+                @endif
+                @if($soonDeadlines->count())
+                    <h3>Muayene, sigorta ve kaskosu yaklaşanlar</h3>
+                    @foreach($soonDeadlines as $row)
+                        <a class="alert-row" href="{{ route('vehicles.show', ['vehicle' => $row['vehicle']->id]) }}">
+                            <span><strong>{{ $row['vehicle']->plate }}</strong><small>{{ $row['label'] }} · bitiş {{ $row['date']->format('d.m.Y') }}</small></span>
+                            <span class="pill {{ $row['days'] <= 3 ? 'is-red' : '' }}">{{ $row['days'] ? $row['days'].' gün kaldı' : 'Bugün bitiyor' }}</span>
+                        </a>
+                    @endforeach
+                @endif
+                @if($fuelAlerts->count())
+                    <h3>Normalden fazla yakanlar</h3>
+                    @foreach($fuelAlerts as $id => $row)
+                        <a class="alert-row" href="{{ route('vehicles.show', ['vehicle' => $id, 'tab' => 'fuels']) }}">
+                            <span><strong>{{ $fuelPlates[$id] ?? 'Araç' }}</strong><small>Litreyle {{ number_format($row['rate'], 1, ',', '.') }} km, normali {{ number_format($row['normal'], 1, ',', '.') }} km</small></span>
+                            <span class="pill is-red">%{{ $row['percent'] }} fazla</span>
                         </a>
                     @endforeach
                 @endif
@@ -210,82 +262,21 @@
     </div>
 @endif
 
-{{-- Global Chat Notification --}}
-@auth
-<audio id="global-chat-notification-sound" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAAAAAAD//w==" preload="auto"></audio>
-
-<div id="global-chat-toast" class="fixed bottom-24 lg:bottom-6 right-4 lg:right-6 z-50 transform transition-all duration-300 translate-y-20 opacity-0 bg-white rounded-2xl shadow-2xl border border-slate-100 p-4 w-80" style="display: none;">
-    <div class="flex items-start gap-3 cursor-pointer" onclick="window.location.href='{{ route('chat.index') }}'">
-        <div class="w-10 h-10 rounded-full bg-[#00a884] text-white flex items-center justify-center font-bold shadow-lg">
-            💬
+@if($canChat && !$onChat)
+    <section id="chatWindow" class="msg-win" role="dialog" aria-label="Mesajlar" data-src="{{ route('chat.index', ['pencere' => 1]) }}" hidden>
+        <div class="msg-head">
+            <h2>Mesajlar</h2>
+            <a class="ibtn" href="{{ route('chat.index') }}" aria-label="Tam ekran aç" title="Tam ekran aç"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg></a>
+            <button type="button" class="ibtn" data-chat-toggle aria-label="Mesajları kapat" title="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
-        <div class="flex-1">
-            <h4 class="text-sm font-bold text-slate-800" id="global-chat-sender">Mesaj</h4>
-            <p class="text-xs text-slate-500 mt-0.5 line-clamp-2" id="global-chat-body">Mesaj içeriği...</p>
-        </div>
-        <button onclick="event.stopPropagation(); document.getElementById('global-chat-toast').classList.replace('translate-y-0', 'translate-y-20'); document.getElementById('global-chat-toast').classList.replace('opacity-100', 'opacity-0'); setTimeout(() => document.getElementById('global-chat-toast').style.display = 'none', 300); " class="text-slate-400 hover:text-slate-600">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-    </div>
-</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        let lastUnreadCount = 0;
-        
-        // Sadece chat sayfasında değilsek polling yap (chat sayfası kendi içinde güncelleniyor)
-        if (window.location.pathname.indexOf('/chat') === -1) {
-            setInterval(() => {
-                if (document.hidden) return;
-                fetch('{{ route("chat.unread") }}')
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.count > lastUnreadCount && data.latest) {
-                            // Sesi Çal
-                            const audio = document.getElementById('global-chat-notification-sound');
-                            if (audio) {
-                                audio.currentTime = 0;
-                                audio.play().catch(e => console.log('Audio blocked:', e));
-                            }
-                            
-                            // Toast Göster
-                            document.getElementById('global-chat-sender').textContent = data.latest.sender;
-                            document.getElementById('global-chat-body').textContent = data.latest.body;
-                            
-                            const toast = document.getElementById('global-chat-toast');
-                            toast.style.display = 'block';
-                            setTimeout(() => {
-                                toast.classList.remove('translate-y-20', 'opacity-0');
-                                toast.classList.add('translate-y-0', 'opacity-100');
-                            }, 50);
-                            
-                            // 5 saniye sonra gizle
-                            setTimeout(() => {
-                                toast.classList.remove('translate-y-0', 'opacity-100');
-                                toast.classList.add('translate-y-20', 'opacity-0');
-                                setTimeout(() => toast.style.display = 'none', 300);
-                            }, 5000);
-                        }
-                        
-                        lastUnreadCount = data.count;
-                        
-                        // Sidebar badge güncellemesi
-                        const badge = document.getElementById('sidebar-chat-badge');
-                        if (badge) {
-                            if (data.count > 0) {
-                                badge.textContent = data.count;
-                                badge.style.display = 'flex';
-                            } else {
-                                badge.style.display = 'none';
-                            }
-                        }
-                    })
-                    .catch(e => console.log(e));
-            }, 20000);
-        }
-    });
-</script>
-@endauth
+    </section>
+    <button type="button" id="chatButton" class="msg-btn" data-chat-toggle data-unread-url="{{ route('chat.unread') }}" aria-expanded="false" aria-controls="chatWindow" aria-label="Mesajlar" title="Mesajlar">
+        <span class="sb-3d is-talk" aria-hidden="true"><img src="{{ asset('assets/menu3d/sohbet.webp') }}" alt="" width="36" height="36" draggable="false"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 9.500 12 15l5.500-5.500"/></svg>
+        <b class="msg-count" hidden></b>
+    </button>
+@endif
+@endunless
 @stack('scripts')
 </body>
 </html>

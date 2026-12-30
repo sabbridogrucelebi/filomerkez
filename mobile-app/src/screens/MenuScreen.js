@@ -22,6 +22,7 @@ const menuItems = [
     { id: 11, emoji: 'Objects/Chart%20Increasing', label: 'Raporlar', sub: 'ANALİZ MERKEZİ', route: 'Reports', permission: 'reports.view' },
     { id: 13, emoji: 'Objects/Magnifying%20Glass%20Tilted%20Left', label: 'Loglar', sub: 'AKTİVİTE KAYITLARI', route: 'Activity', adminOnly: true },
     { id: 14, emoji: 'Objects/Shield', label: 'Kullanıcılar', sub: 'ERİŞİM KONTROLÜ', route: 'CompanyUsers', adminOnly: true },
+    { id: 20, emoji: 'Objects/Wastebasket', label: 'Geri Dönüşüm', sub: 'SİLİNEN KAYITLAR', route: 'Trash', permission: 'trash.view' },
     { id: 15, emoji: 'Objects/Gear', label: 'Ayarlar', sub: 'SİSTEM YAPILANDIRMASI', route: 'Settings' },
     { id: 16, emoji: 'Travel%20and%20places/Minibus', label: 'PilotCell', sub: 'ŞOFÖR PANELİ', route: 'PilotCellDriver', permission: 'pilotcell.drive' },
     { id: 19, emoji: 'Travel%20and%20places/Airplane', label: 'Telegram', sub: 'UYARI MERKEZİ', route: 'TelegramKaskoSettings', permission: 'telegram.manage' },
@@ -100,7 +101,7 @@ export default function MenuScreen({ navigation }) {
         <View style={s.container}>
             {/* Parallax Arka Plan */}
             <Animated.View style={[StyleSheet.absoluteFill, bgTransform]}>
-                <LinearGradient colors={['#020617', '#0F172A', '#1E1B4B']} style={StyleSheet.absoluteFillObject} />
+                <LinearGradient colors={['#000000', '#000000', '#000000']} style={StyleSheet.absoluteFillObject} />
                 <View style={s.bgBlob1} />
                 <View style={s.bgBlob2} />
             </Animated.View>
@@ -198,7 +199,7 @@ export default function MenuScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#020617' },
+    container: { flex: 1, backgroundColor: '#000000' },
     
     // Arka plan ışıkları
     bgBlob1: { position: 'absolute', top: -50, right: -50, width: 300, height: 300, borderRadius: 150, backgroundColor: 'rgba(59, 130, 246, 0.1)', transform: [{ scale: 1.5 }] },

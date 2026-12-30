@@ -80,7 +80,7 @@ class FuelsExport implements FromCollection, WithHeadings, WithMapping, ShouldAu
                     ->orWhere('fuel_type', 'like', "%{$search}%")
                     ->orWhere('km', 'like', "%{$search}%")
                     ->orWhereHas('vehicle', function ($vehicleQuery) use ($search) {
-                        $vehicleQuery->where('plate', 'like', "%{$search}%")
+                        $vehicleQuery->plateContains($search)
                             ->orWhere('brand', 'like', "%{$search}%")
                             ->orWhere('model', 'like', "%{$search}%");
                     })

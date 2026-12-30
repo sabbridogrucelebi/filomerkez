@@ -55,7 +55,7 @@ class DriverController extends Controller
                     ->orWhere('drivers.email', 'like', '%' . $search . '%')
                     ->orWhere('drivers.license_class', 'like', '%' . $search . '%')
                     ->orWhere('drivers.src_type', 'like', '%' . $search . '%')
-                    ->orWhere('vehicles.plate', 'like', '%' . $search . '%');
+                    ->orWhereRaw("REPLACE(vehicles.plate, ' ', '') LIKE ?", ['%' . str_replace(' ', '', $search) . '%']);
             });
         }
 
@@ -531,10 +531,6 @@ class DriverController extends Controller
             (int) $document->documentable_id !== (int) $driver->id
         ) {
             abort(404);
-        }
-
-        if (!empty($document->file_path) && Storage::disk('public')->exists($document->file_path)) {
-            Storage::disk('public')->delete($document->file_path);
         }
 
         $document->delete();

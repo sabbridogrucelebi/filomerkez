@@ -89,10 +89,6 @@ class TenderRecordController extends Controller
             abort(403, 'İhale kaydı silme yetkiniz yok.');
         }
 
-        if ($record->document_path && Storage::disk('public')->exists($record->document_path)) {
-            Storage::disk('public')->delete($record->document_path);
-        }
-
         $record->delete();
 
         return redirect()->route('tenders.show', $tender)->with('success', 'İhale geçmiş kaydı silindi.');

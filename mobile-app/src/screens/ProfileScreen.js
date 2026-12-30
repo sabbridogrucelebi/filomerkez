@@ -120,7 +120,7 @@ const s = StyleSheet.create({
     headerTitle: { fontSize: 26, fontWeight: '900', color: '#0F172A', letterSpacing: -1 },
     headerSub: { fontSize: 13, color: '#64748B', fontWeight: '500', marginTop: 2 },
 
-    profileCardWrapper: { marginHorizontal: -20, marginBottom: 20, overflow: 'hidden', backgroundColor: '#020617' },
+    profileCardWrapper: { marginHorizontal: -20, marginBottom: 20, overflow: 'hidden', backgroundColor: '#000000' },
     profileCardContent: { flexDirection: 'row', padding: 20, alignItems: 'center', backgroundColor: 'transparent' },
     avatarWrap: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(59,130,246,0.2)', alignItems: 'center', justifyContent: 'center', marginRight: 16, borderWidth: 2, borderColor: 'rgba(59,130,246,0.5)' },
     avatarText: { fontSize: 20, fontWeight: '900', color: '#FFF' },

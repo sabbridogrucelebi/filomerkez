@@ -1,271 +1,113 @@
-<div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
-    <div class="xl:col-span-8 space-y-8">
-        {{-- Identity Card --}}
-        <div class="group relative overflow-hidden rounded-[40px] bg-white shadow-2xl transition-all duration-500 hover:shadow-indigo-500/10">
-            <div class="absolute inset-0 bg-gradient-to-br from-indigo-50/50 via-white to-blue-50/50 opacity-100"></div>
-            
-            <div class="relative z-10 border-b border-slate-100/50 px-8 py-6 bg-white/50 backdrop-blur-sm flex items-center justify-between">
-                <div>
-                    <h3 class="text-xl font-black text-slate-900 tracking-tight">Genel Araç Kimliği</h3>
-                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Temel Sınıflandırma ve Model Detayları</p>
-                </div>
-                <div class="h-12 w-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl shadow-xl shadow-indigo-200">🆔</div>
-            </div>
-
-            <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 p-8">
-                <div class="rounded-3xl bg-indigo-600 p-6 text-white shadow-xl shadow-indigo-200 transition-transform group-hover:scale-[1.02]">
-                    <div class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-200">Plaka</div>
-                    <div class="mt-2 text-2xl font-black">{{ $vehicle->plate ?: '-' }}</div>
-                </div>
-
-                <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm hover:shadow-md transition-all">
-                    <div class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Marka</div>
-                    <div class="mt-2 text-xl font-black text-slate-800">{{ $vehicle->brand ?: '-' }}</div>
-                </div>
-
-                <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm hover:shadow-md transition-all">
-                    <div class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Model</div>
-                    <div class="mt-2 text-xl font-black text-slate-800">{{ $vehicle->model ?: '-' }}</div>
-                </div>
-
-                <div class="rounded-3xl border border-slate-100 bg-slate-50/50 p-6">
-                    <div class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Araç Tipi</div>
-                    <div class="mt-2 text-lg font-bold text-slate-700">{{ $vehicle->vehicle_type ?: '-' }}</div>
-                </div>
-
-                <div class="rounded-3xl border border-slate-100 bg-slate-50/50 p-6">
-                    <div class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Model Yılı</div>
-                    <div class="mt-2 text-lg font-bold text-slate-700">{{ $vehicle->model_year ?: '-' }}</div>
-                </div>
-
-                <div class="rounded-3xl bg-blue-50 p-6 border border-blue-100">
-                    <div class="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400">Koltuk Kapasitesi</div>
-                    <div class="mt-2 text-xl font-black text-blue-600">{{ $vehicle->seat_count ?: '-' }} Kişi</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {{-- License Info --}}
-            <div class="group relative overflow-hidden rounded-[40px] bg-white shadow-2xl transition-all duration-500 hover:shadow-purple-500/10">
-                <div class="absolute inset-0 bg-gradient-to-br from-purple-50/50 via-white to-violet-50/50 opacity-100"></div>
-                
-                <div class="relative z-10 border-b border-slate-100/50 px-8 py-6 bg-white/50 backdrop-blur-sm flex items-center justify-between">
-                    <div>
-                        <h3 class="text-lg font-black text-slate-900 tracking-tight">Ruhsat & Sahiplik</h3>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Yasal Kayıt Detayları</p>
-                    </div>
-                    <div class="h-10 w-10 rounded-xl bg-purple-500 text-white flex items-center justify-center text-xl shadow-lg shadow-purple-100">📄</div>
-                </div>
-
-                <div class="relative z-10 space-y-4 p-8">
-                    <div class="rounded-2xl bg-purple-50 p-5 border border-purple-100">
-                        <div class="text-[10px] font-black uppercase tracking-[0.2em] text-purple-400">Seri Numarası</div>
-                        <div class="mt-1 text-base font-black text-purple-700">{{ $vehicle->license_serial_no ?: '-' }}</div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-100 bg-white p-5">
-                        <div class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Ruhsat Sahibi</div>
-                        <div class="mt-1 text-base font-bold text-slate-800">{{ $vehicle->license_owner ?: '-' }}</div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-100 bg-white p-5">
-                        <div class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Vergi / T.C. No</div>
-                        <div class="mt-1 text-base font-bold text-slate-800">{{ $vehicle->owner_tax_or_tc_no ?: '-' }}</div>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Technical Info --}}
-            <div class="group relative overflow-hidden rounded-[40px] bg-white shadow-2xl transition-all duration-500 hover:shadow-cyan-500/10">
-                <div class="absolute inset-0 bg-gradient-to-br from-cyan-50/50 via-white to-sky-50/50 opacity-100"></div>
-                
-                <div class="relative z-10 border-b border-slate-100/50 px-8 py-6 bg-white/50 backdrop-blur-sm flex items-center justify-between">
-                    <div>
-                        <h3 class="text-lg font-black text-slate-900 tracking-tight">Teknik Donanım</h3>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Motor ve Mekanik Veriler</p>
-                    </div>
-                    <div class="h-10 w-10 rounded-xl bg-cyan-500 text-white flex items-center justify-center text-xl shadow-lg shadow-cyan-100">⚙️</div>
-                </div>
-
-                <div class="relative z-10 space-y-4 p-8">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="rounded-2xl bg-cyan-50 p-5 border border-cyan-100">
-                            <div class="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-400">Vites</div>
-                            <div class="mt-1 text-base font-black text-cyan-700">{{ $vehicle->gear_type ?: '-' }}</div>
-                        </div>
-                        <div class="rounded-2xl bg-sky-50 p-5 border border-sky-100">
-                            <div class="text-[10px] font-black uppercase tracking-[0.2em] text-sky-400">Yakıt</div>
-                            <div class="mt-1 text-base font-black text-sky-700">{{ $vehicle->fuel_type ?: '-' }}</div>
-                        </div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-100 bg-white p-5">
-                        <div class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Motor Numarası</div>
-                        <div class="mt-1 text-xs font-bold text-slate-800 break-all">{{ $vehicle->engine_no ?: '-' }}</div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-100 bg-white p-5">
-                        <div class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Şasi Numarası</div>
-                        <div class="mt-1 text-xs font-bold text-slate-800 break-all">{{ $vehicle->chassis_no ?: '-' }}</div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-100 bg-white p-5">
-                        <div class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Dış Renk</div>
-                        <div class="mt-1 text-base font-bold text-slate-800">{{ $displayColor }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="rounded-[40px] overflow-hidden bg-white shadow-2xl border border-slate-100 group transition-all duration-500 hover:shadow-slate-200">
-            <div class="border-b border-slate-100 px-8 py-6 bg-slate-50 flex items-center justify-between">
-                <h3 class="text-lg font-black text-slate-800 uppercase tracking-widest">Özel Notlar</h3>
-                <span class="text-xl">📝</span>
-            </div>
-
-            <div class="p-8">
-                @if($vehicle->notes)
-                    <div class="rounded-[30px] bg-slate-50 border border-slate-100 p-6 text-sm font-medium leading-loose text-slate-600 italic">
-                        "{{ $vehicle->notes }}"
-                    </div>
-                @else
-                    <div class="rounded-[30px] border-2 border-dashed border-slate-200 p-10 text-center">
-                        <div class="text-4xl mb-4 opacity-30">🏜️</div>
-                        <p class="text-sm font-bold text-slate-400">Bu araç için henüz bir not girilmemiş.</p>
-                    </div>
-                @endif
-            </div>
-        </div>
-
-        {{-- Driver History (Puantaj Geçmişi) --}}
-        @if(isset($driverHistory) && $driverHistory->count() > 0)
-            <div class="rounded-[40px] overflow-hidden bg-white shadow-2xl border border-slate-100 group transition-all duration-500 hover:shadow-slate-200 mt-8">
-                <div class="border-b border-slate-100 px-8 py-6 bg-slate-50 flex items-center justify-between">
-                    <div>
-                        <h3 class="text-lg font-black text-slate-800 tracking-tight">Şoför Kullanım Geçmişi</h3>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Puantajlara Göre Aracı Kullanan Personeller</p>
-                    </div>
-                    <span class="text-2xl">🧑‍✈️</span>
-                </div>
-                <div class="p-8">
-                    <div class="grid gap-4 md:grid-cols-2">
-                        @foreach($driverHistory as $history)
-                            <div class="group flex items-center gap-4 rounded-3xl border border-slate-100 bg-white p-5 shadow-sm hover:shadow-md hover:border-indigo-100 transition-all duration-300">
-                                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 font-black text-lg group-hover:scale-110 transition-transform">
-                                    {{ mb_substr(optional($history['driver'])->full_name ?? 'B', 0, 1) }}
-                                </div>
-                                <div class="flex-1">
-                                    <div class="font-black text-slate-800 text-sm">
-                                        @if($history['driver'])
-                                            <a href="{{ route('drivers.show', $history['driver']->id) }}" class="hover:text-indigo-600 transition-colors">
-                                                {{ $history['driver']->full_name }}
-                                            </a>
-                                        @else
-                                            Bilinmeyen Personel
-                                        @endif
-                                    </div>
-                                    <div class="mt-1 text-xs font-semibold text-slate-500">
-                                        {{ \Carbon\Carbon::parse($history['start'])->format('d.m.Y') }} - {{ \Carbon\Carbon::parse($history['end'])->format('d.m.Y') }}
-                                    </div>
-                                </div>
-                                <div class="text-right">
-                                    <div class="inline-flex flex-col items-end">
-                                        <span class="text-lg font-black text-indigo-600">{{ $history['count'] }}</span>
-                                        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Sefer</span>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        @endif
-    </div>
-
-    <div class="xl:col-span-4 space-y-8">
-        {{-- Dates Status Card --}}
-        <div class="rounded-[40px] bg-white shadow-2xl overflow-hidden border border-slate-100">
-            <div class="bg-slate-900 p-8 text-white">
-                <h3 class="text-xl font-black tracking-tight">Kritik Takvim</h3>
-                <p class="text-[10px] font-black text-white/50 uppercase tracking-[0.3em] mt-2">Yasal Geçerlilik Süreleri</p>
-            </div>
-
-            <div class="p-8 space-y-4">
-                @php
-                    $dates = [
-                        ['label' => 'TÜVTÜRK Muayene', 'info' => $inspectionInfo, 'icon' => '🔍'],
-                        ['label' => 'Egzoz Emisyon', 'info' => $exhaustInfo, 'icon' => '💨'],
-                        ['label' => 'Trafik Sigortası', 'info' => $insuranceInfo, 'icon' => '📄'],
-                        ['label' => 'Kasko Poliçesi', 'info' => $kaskoInfo, 'icon' => '🛡️'],
-                        ['label' => 'İMM Poliçesi', 'info' => $immInfo, 'icon' => '💼'],
-                    ];
-                @endphp
-
-                @foreach($dates as $date)
-                    <div class="group flex items-center justify-between p-5 rounded-3xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:shadow-xl transition-all duration-500">
-                        <div class="flex items-center gap-4">
-                            <div class="h-10 w-10 rounded-xl bg-white flex items-center justify-center shadow-sm text-lg group-hover:scale-110 transition-transform">{{ $date['icon'] }}</div>
-                            <div>
-                                <div class="text-sm font-black text-slate-800">{{ $date['label'] }}</div>
-                                <div class="text-[10px] font-bold text-slate-400 mt-0.5">{{ $date['info']['text'] }}</div>
-                            </div>
-                        </div>
-                        <span class="rounded-full px-4 py-1.5 text-[10px] font-black uppercase tracking-widest {{ $date['info']['class'] }} shadow-sm">
-                            {{ $date['info']['status'] }}
-                        </span>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-
-        {{-- Maintenance Health --}}
-        <div class="rounded-[40px] bg-white shadow-2xl overflow-hidden border border-slate-100">
-             <div class="bg-indigo-600 p-8 text-white relative overflow-hidden">
-                <div class="absolute -right-4 -top-4 text-8xl opacity-10 rotate-12">🛠️</div>
-                <h3 class="text-xl font-black tracking-tight relative z-10">Bakım Sağlığı</h3>
-                <p class="text-[10px] font-black text-white/70 uppercase tracking-[0.3em] mt-2 relative z-10">KM Bazlı Tahminleme</p>
-            </div>
-
-            <div class="p-8 space-y-8">
-                @php $mStatus = $vehicle->maintenance_status; @endphp
-
-                @if($mStatus['has_setting'])
-                    @if($mStatus['has_oil_setting'])
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-black text-slate-500 uppercase tracking-widest">Yağ Değişimi</span>
-                                <span class="text-sm font-black {{ $mStatus['oil_remaining'] < 1000 ? 'text-rose-600' : 'text-indigo-600' }} {{ $mStatus['oil_remaining'] !== null && $mStatus['oil_remaining'] < 0 ? 'animate-pulse' : '' }}">
-                                    {{ $mStatus['oil_remaining'] !== null ? ($mStatus['oil_remaining'] < 0 ? number_format(abs($mStatus['oil_remaining']), 0, ',', '.') . ' KM GEÇTİ' : number_format($mStatus['oil_remaining'], 0, ',', '.') . ' KM KALDI') : 'KAYIT BEKLENİYOR' }}
-                                </span>
-                            </div>
-                            <div class="h-4 w-full rounded-full bg-slate-100 shadow-inner overflow-hidden p-1">
-                                <div class="h-full rounded-full transition-all duration-1000 {{ $mStatus['oil_remaining'] < 1000 ? 'bg-gradient-to-r from-rose-500 to-pink-500' : 'bg-gradient-to-r from-indigo-500 to-blue-500' }}" 
-                                     style="width: {{ $mStatus['oil_percent'] }}%"></div>
-                            </div>
-                        </div>
-                    @endif
-
-                    @if($mStatus['has_lube_setting'])
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-black text-slate-500 uppercase tracking-widest">Alt Yağlama</span>
-                                <span class="text-sm font-black {{ $mStatus['lube_remaining'] < 500 ? 'text-rose-600' : 'text-emerald-600' }} {{ $mStatus['lube_remaining'] !== null && $mStatus['lube_remaining'] < 0 ? 'animate-pulse' : '' }}">
-                                    {{ $mStatus['lube_remaining'] !== null ? ($mStatus['lube_remaining'] < 0 ? number_format(abs($mStatus['lube_remaining']), 0, ',', '.') . ' KM GEÇTİ' : number_format($mStatus['lube_remaining'], 0, ',', '.') . ' KM KALDI') : 'KAYIT BEKLENİYOR' }}
-                                </span>
-                            </div>
-                            <div class="h-4 w-full rounded-full bg-slate-100 shadow-inner overflow-hidden p-1">
-                                <div class="h-full rounded-full transition-all duration-1000 {{ $mStatus['lube_remaining'] < 500 ? 'bg-gradient-to-r from-orange-500 to-rose-500' : 'bg-gradient-to-r from-emerald-500 to-teal-500' }}" 
-                                     style="width: {{ $mStatus['lube_percent'] }}%"></div>
-                            </div>
-                        </div>
-                    @endif
-                @else
-                    <div class="py-10 text-center">
-                        <div class="text-5xl mb-6">⚙️</div>
-                        <h4 class="text-sm font-black text-slate-800 uppercase tracking-widest">Takip Aktif Değil</h4>
-                        <p class="mt-2 text-xs font-medium text-slate-400">Bu araç için bakım periyotları henüz tanımlanmamış.</p>
-                        <a href="{{ route('vehicles.show', $vehicle) }}?tab=maintenances" class="mt-8 inline-flex rounded-2xl bg-slate-900 px-8 py-4 text-[10px] font-black text-white hover:bg-indigo-600 transition-all uppercase tracking-widest">
-                            YAPILANDIR →
-                        </a>
-                    </div>
-                @endif
-            </div>
-        </div>
-    </div>
+@php
+    $care = $vehicle->maintenance_status;
+    $tabUrl = fn (string $key) => route('vehicles.show', ['vehicle' => $vehicle, 'tab' => $key]);
+    $seesDocuments = in_array('documents', $tabs);
+    $inspection = $left($deadlines[0][2])[1];
+@endphp
+{{-- 1. Süreler: kaç gün kaldı ya da geçti --}}
+<div class="v-stats is-kpi is-two" aria-label="Belge süreleri">
+    @foreach($deadlines as [$label, $image, $date, $tone])
+        @php [$text, $state] = $left($date); $parts = explode(' ', $text); @endphp
+        <x-kpi :label="$label" icon="emoji/{{ $image }}" :tone="$tone" :empty="!$date" :class="$state === 'is-bad' ? 'is-late' : ''" :href="$seesDocuments ? $tabUrl('documents') : null"
+            :value="!$date ? 'Girilmemiş' : (count($parts) === 3 ? $parts[0] . ' gün' : 'Bugün')"
+            :note="!$date ? 'Tarih yok' : ($state === 'is-bad' ? 'geçti' : (count($parts) === 3 && $parts[1] === 'gün' ? 'kaldı' : 'bitiyor')) . ' · ' . $date->format('d.m.Y')" />
+    @endforeach
 </div>
+@if(in_array($inspection, ['is-warn', 'is-bad']))
+    <p class="v-flash is-soft">Muayene {{ $inspection === 'is-bad' ? 'süresi geçti' : 'zamanı yaklaşıyor' }}. <a class="v-link" href="https://www.tuvturk.com.tr/hizmetlerimiz/hizli-islemler/arac-muayene-randevusu-alma" target="_blank" rel="noopener">TÜVTÜRK'ten randevu al</a></p>
+@endif
+
+{{-- 2. Şoför, km ve bakım, kazanç --}}
+<div class="v-trio">
+    <section class="v-card">
+        <div class="v-head"><h3>Şoför</h3>@if($canEdit)<button type="button" class="v-btn is-small" @click="assign = @js(['id' => $vehicle->id, 'plate' => $vehicle->plate])"><x-ico name="swap" />{{ $driver ? 'Değiştir' : 'Ata' }}</button>@endif</div>
+        @forelse($assignedDrivers as $person)
+            <div class="v-person">
+                <img src="{{ asset('assets/emoji/man-pilot.webp') }}" alt="">
+                <span class="v-grow"><strong>{{ $person->full_name }}</strong><small>{{ $person->phone ?: 'Telefon yok' }}</small></span>
+                @if($person->phone)<a class="v-btn is-icon" href="tel:{{ preg_replace('/[^\d+]/', '', $person->phone) }}" aria-label="{{ $person->full_name }} ara"><x-ico name="phone" /></a>@endif
+            </div>
+            @if($user->hasPermission('drivers.view'))
+                @foreach(['T.C. no' => $person->tc_no, 'Yaş' => $person->birth_date?->age, 'Adres' => $person->address] as $label => $value)
+                    @if(filled($value))
+                        <button type="button" class="v-copy" x-data="{ done: false }" @click="navigator.clipboard.writeText(@js((string) $value)).then(() => { done = true; setTimeout(() => done = false, 1600) })" aria-label="{{ $label }} kopyala">
+                            <span :class="done && 'is-done'" x-text="done ? 'Kopyalandı' : @js($label)" role="status">{{ $label }}</span><b>{{ $value }}</b>
+                            <i :class="done && 'is-done'"><x-ico name="copy" x-show="!done" /><x-ico name="check" x-show="done" x-cloak /></i>
+                        </button>
+                    @else
+                        <div class="v-copy is-none"><span>{{ $label }}</span><b>Girilmemiş</b></div>
+                    @endif
+                @endforeach
+            @endif
+        @empty
+            <div class="v-person is-none"><img src="{{ asset('assets/emoji/man-pilot.webp') }}" alt=""><span class="v-grow"><strong>Atanmamış</strong><small>Bu aracın aktif şoförü yok</small></span></div>
+        @endforelse
+    </section>
+
+    <section class="v-card">
+        <div class="v-head"><h3>Km ve bakım</h3>@if($user->hasPermission('maintenances.view'))<a class="v-link" href="{{ route('vehicles.plans') }}">Bakım planı</a>@endif</div>
+        <div class="v-person"><img src="{{ asset('assets/emoji/kadran.webp') }}" alt=""><span class="v-grow"><strong>{{ $currentKm ? $number($currentKm) . ' km' : 'Girilmemiş' }}</strong><small>Güncel km</small></span></div>
+        @foreach(['oil' => 'Yağ değişimi', 'lube' => 'Alt yağlama'] as $kind => $label)
+            @php
+                $rest = $care["{$kind}_remaining"];
+                $tone = $rest === null ? '' : ($rest < 0 ? 'is-bad' : ($rest < \App\Models\Fleet\Vehicle::MAINTENANCE_ALERT_KM[$kind] ? 'is-warn' : 'is-ok'));
+            @endphp
+            <div class="v-care">
+                <span>{{ $label }}</span><b class="{{ $tone }}">{{ $rest === null ? 'Aralık girilmemiş' : $number(abs($rest)) . ($rest < 0 ? ' km geçti' : ' km kaldı') }}</b>
+                @if($rest !== null)<span class="v-meter {{ $tone }}"><i style="width:{{ min(100, max(3, (float) $care["{$kind}_percent"])) }}%"></i></span>@endif
+            </div>
+        @endforeach
+    </section>
+
+    @if($canSeeMoney)
+        <section class="v-card">
+            <div class="v-head"><h3>Son 12 ay</h3><a class="v-link" href="{{ $tabUrl('economy') }}">Ay ay gör</a></div>
+            <div class="v-person"><img src="{{ asset('assets/emoji/money-bag.webp') }}" alt=""><span class="v-grow"><strong class="{{ $economy['total']['net'] < 0 ? 'is-bad' : '' }}">{{ $number($economy['total']['net']) }} ₺</strong><small>{{ $economy['total']['net'] < 0 ? 'Zarar' : 'Kâr' }}</small></span></div>
+            <div class="v-care"><span>Sefer geliri</span><b>{{ $number($economy['total']['income']) }} ₺</b></div>
+            <div class="v-care"><span>Toplam gider</span><b>{{ $number($economy['total']['cost']) }} ₺</b></div>
+            <div class="v-care"><span>Km başına gider</span><b>{{ $economy['total']['per_km'] ? $number($economy['total']['per_km'], 2) . ' ₺' : '–' }}</b></div>
+        </section>
+    @endif
+</div>
+
+{{-- 3. Araç bilgileri ve fotoğraf --}}
+<section class="v-card v-about">
+    <div class="v-head"><h3>Araç bilgileri</h3><a class="v-link" href="{{ $tabUrl('images') }}">{{ $vehicleImages->isEmpty() ? 'Fotoğraf ekle' : 'Fotoğraflar (' . $vehicleImages->count() . ')' }}</a></div>
+    <a class="v-cover" href="{{ $tabUrl('images') }}" aria-label="Fotoğraflar">
+        <img @class(['is-icon' => !$photo]) src="{{ $photo ? $file($photo->file_path) : $icon }}" alt="{{ $photo ? $vehicle->plate : '' }}" onerror="this.onerror = null; this.className = 'is-icon'; this.src = '{{ $icon }}'">
+    </a>
+    <dl class="v-facts">
+        @foreach([
+            'Marka' => $vehicle->brand, 'Model' => $vehicle->model, 'Model yılı' => $vehicle->model_year,
+            'Araç tipi' => $vehicle->vehicle_type, 'Koltuk' => $vehicle->seat_count, 'Kullanım şekli' => $vehicle->vehicle_package,
+            'Yakıt' => $vehicle->fuel_type, 'Vites' => $vehicle->gear_type, 'Renk' => $vehicle->color === 'Diğer' ? ($vehicle->other_color ?: 'Diğer') : $vehicle->color,
+            'Tescil tarihi' => $vehicle->registration_date?->format('d.m.Y'), 'Ruhsat seri no' => $vehicle->license_serial_no, 'Ruhsat sahibi' => $vehicle->license_owner,
+            'Vergi / T.C. no' => $vehicle->owner_tax_or_tc_no, 'Motor no' => $vehicle->engine_no, 'Şasi no' => $vehicle->chassis_no,
+        ] as $label => $value)
+            @if($value && in_array($label, ['Ruhsat seri no', 'Ruhsat sahibi', 'Vergi / T.C. no', 'Motor no', 'Şasi no'], true))
+                <div class="is-copy" x-data="{ done: false }">
+                    <dt :class="done && 'is-done'" x-text="done ? 'Kopyalandı' : @js($label)" role="status">{{ $label }}</dt>
+                    <dd><button type="button" @click="navigator.clipboard.writeText(@js((string) $value)).then(() => { done = true; setTimeout(() => done = false, 1600) })" aria-label="{{ $label }} kopyala: {{ $value }}"><span>{{ $value }}</span><x-ico name="copy" x-show="!done" /><x-ico name="check" class="is-done" x-show="done" x-cloak /></button></dd>
+                </div>
+            @else
+                <div @class(['is-none' => !$value])><dt>{{ $label }}</dt><dd>{{ $value ?: 'Girilmemiş' }}</dd></div>
+            @endif
+        @endforeach
+    </dl>
+    @if($vehicle->notes)<p class="v-note" style="white-space:pre-line">{{ $vehicle->notes }}</p>@endif
+</section>
+
+@if($driverHistory->isNotEmpty())
+    <section class="v-card is-flush">
+        <div class="v-head"><div><h3>Aracı kullananlar</h3><p class="v-sub">Puantaj kayıtlarına göre</p></div></div>
+        <div class="v-rows">
+            @foreach($driverHistory as $row)
+                <{!! $row['driver'] ? 'a href="' . e(route('drivers.show', $row['driver']->id)) . '"' : 'div' !!}>
+                    <img src="{{ asset('assets/emoji/man-pilot.webp') }}" alt="">
+                    <span class="v-grow"><strong>{{ $row['driver']?->full_name ?? 'Silinmiş personel' }}</strong><small>{{ \Carbon\Carbon::parse($row['start'])->format('d.m.Y') }} – {{ \Carbon\Carbon::parse($row['end'])->format('d.m.Y') }}</small></span>
+                    <span class="v-tag">{{ $row['count'] }} gün</span>
+                </{{ $row['driver'] ? 'a' : 'div' }}>
+            @endforeach
+        </div>
+    </section>
+@endif
