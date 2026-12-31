@@ -32,6 +32,23 @@ const MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', pn
 const extOf = (url) => (url || '').split('.').pop().toLowerCase();
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
+// Taranan sayfalar → tek PDF. Birleşikse ön ve arka yüz tek A4'e alt alta gelir (web ile aynı)
+const MAX_PAGES = 10;
+const MAX_ON_ONE_SHEET = 4;
+const buildPdf = async (pages, single) => {
+    const images = [];
+    for (const page of pages) images.push(await FileSystem.readAsStringAsync(page.uri, { encoding: 'base64' }));
+    const sheets = single ? [images] : images.map(image => [image]);
+    const html = `<html><head><meta charset="utf-8"><style>
+        @page { size: A4; margin: 0 } * { box-sizing: border-box } body { margin: 0 }
+        section { height: 141vw; padding: 5.7vw; text-align: center; overflow: hidden; page-break-inside: avoid }
+        section + section { page-break-before: always }
+        img { display: block; margin: 0 auto 3vw; max-width: 88.6vw }
+    </style></head><body>${sheets.map(sheet => `<section>${sheet.map(image => `<img style="max-height:${(129 / sheet.length - 3).toFixed(1)}vw" src="data:image/jpeg;base64,${image}">`).join('')}</section>`).join('')}</body></html>`;
+    const { uri } = await Print.printToFileAsync({ html, width: 595, height: 842, margins: { top: 0, right: 0, bottom: 0, left: 0 } });
+    return { uri, name: 'tarama.pdf', mimeType: 'application/pdf' };
+};
+
 export default function VehicleDocumentsScreen({ route, navigation }) {
     const { hasPermission } = useContext(AuthContext);
     const { vehicleId, vehicle } = route.params || {};
@@ -48,6 +65,14 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
     const [renewing, setRenewing] = useState(null);
     const [year, setYear] = useState(0);
     const [formData, setFormData] = useState({ document_type: '', document_name: '', start_date: '', end_date: '', notes: '' });
+
+    // Tarama ve mail
+    const [pages, setPages] = useState([]);
+    const [single, setSingle] = useState(true);
+    const [mail, setMail] = useState(null);
+    const [sending, setSending] = useState(false);
+    const canMail = hasPermission('documents.view') && (hasPermission('vehicles.create') || hasPermission('vehicles.edit'));
+    const merged = single && pages.length > 1 && pages.length <= MAX_ON_ONE_SHEET;
 
     const fetchDocuments = async (isRefreshing = false) => {
         if (!vehicleId) return;
@@ -68,17 +93,42 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
     const years = [...new Set(archivedDocs.map(d => d.archive_year))];
     const displayDocs = showArchive ? archivedDocs.filter(d => !year || d.archive_year === year) : documents.filter(d => !d.is_archived);
 
-    const pickImage = async () => {
-        let result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
-            allowsEditing: true, quality: 0.8,
-        });
-        if (!result.canceled) setFile(result.assets[0]);
+    // iOS'un hazır kesme ekranı yalnız kare keser; belge bozulmasın diye orada kesmeden alınır
+    const addPage = async (fromCamera) => {
+        if (pages.length >= MAX_PAGES) { Alert.alert('Bilgi', `En fazla ${MAX_PAGES} sayfa eklenebilir.`); return; }
+        const options = { mediaTypes: ['images'], allowsEditing: Platform.OS === 'android', quality: 0.7 };
+        try {
+            if (fromCamera && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
+                Alert.alert('İzin gerekli', 'Belge taramak için kamera izni verin.'); return;
+            }
+            const result = await (fromCamera ? ImagePicker.launchCameraAsync(options) : ImagePicker.launchImageLibraryAsync(options));
+            if (result.canceled) return;
+            setFile(null);
+            setPages(list => [...list, result.assets[0]]);
+        } catch (e) { Alert.alert('Hata', 'Fotoğraf alınamadı.'); }
+    };
+    const movePage = (i) => setPages(list => { const next = [...list]; [next[i - 1], next[i]] = [next[i], next[i - 1]]; return next; });
+
+    const openMail = (item) => setMail({ ids: [item.id], to: '', subject: `${vehicle?.plate || ''} PLAKALI ARAÇ BELGELERİ`.trim(), message: `Merhaba,\n\n${vehicle?.plate || ''} plakalı aracımıza ait belgeler ektedir.` });
+    const toggleMailDoc = (id) => setMail(m => ({ ...m, ids: m.ids.includes(id) ? m.ids.filter(x => x !== id) : [...m.ids, id] }));
+    const sendMail = async () => {
+        if (!mail.to.trim()) { Alert.alert('Eksik Bilgi', 'En az bir alıcı adresi girin.'); return; }
+        if (!mail.subject.trim()) { Alert.alert('Eksik Bilgi', 'Konu zorunludur.'); return; }
+        if (!mail.ids.length) { Alert.alert('Eksik Bilgi', 'En az bir belge seçin.'); return; }
+        setSending(true);
+        try {
+            const r = await api.post(`/v1/vehicles/${vehicleId}/documents/mail`, mail, { timeout: 90000 });
+            setMail(null);
+            Alert.alert('Gönderildi', r.data.message);
+        } catch (e) {
+            const errors = e.response?.data?.errors;
+            Alert.alert('Gönderilemedi', (errors && Object.values(errors)[0]?.[0]) || e.response?.data?.message || 'Bağlantı kurulamadı.');
+        } finally { setSending(false); }
     };
 
     const pickFile = async () => {
         const result = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*'], copyToCacheDirectory: true });
-        if (!result.canceled) setFile(result.assets[0]);
+        if (!result.canceled) { setPages([]); setFile(result.assets[0]); }
     };
 
     const pickType = (type) => setFormData(p => ({
@@ -91,7 +141,7 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
         setEditingId(null);
         setRenewing(item);
         setFormData({ document_type: item.type || '', document_name: item.title || '', start_date: today(), end_date: '', notes: '' });
-        setFile(null);
+        setFile(null); setPages([]);
         setModalVisible(true);
     };
 
@@ -122,7 +172,7 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
             end_date: item.end_date ? item.end_date.split('T')[0] : '',
             notes: item.notes || ''
         });
-        setFile(null);
+        setFile(null); setPages([]);
         setModalVisible(true);
     };
 
@@ -148,10 +198,11 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
             if (formData.notes) data.append('notes', formData.notes);
             if (renewing) data.append('replaces_id', renewing.id);
             
-            if (file) {
-                const fName = file.name || file.uri.split('/').pop();
-                const type = file.mimeType || MIME[extOf(fName)] || 'image/jpeg';
-                data.append('file', { uri: file.uri, name: fName, type });
+            const upload = pages.length ? await buildPdf(pages, merged) : file;
+            if (upload) {
+                const fName = upload.name || upload.uri.split('/').pop();
+                const type = upload.mimeType || MIME[extOf(fName)] || 'image/jpeg';
+                data.append('file', { uri: upload.uri, name: fName, type });
             }
 
             if (editingId) {
@@ -162,7 +213,7 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
             
             setModalVisible(false);
             setFormData({ document_type: '', document_name: '', start_date: '', end_date: '', notes: '' });
-            setFile(null);
+            setFile(null); setPages([]);
             fetchDocuments();
             Alert.alert('Başarılı', editingId ? 'Belge güncellendi.' : 'Belge eklendi.');
         } catch (e) {
@@ -309,6 +360,10 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                             <Icon name="share-variant-outline" size={16} color="#FBBF24" />
                             <Text style={[st.actionText, { color: '#FBBF24' }]}>Paylaş</Text>
                         </TouchableOpacity>
+                        {canMail && <TouchableOpacity style={[st.actionBtn, { backgroundColor: 'rgba(96, 165, 250, 0.15)' }]} onPress={() => openMail(item)}>
+                            <Icon name="email-outline" size={16} color="#60A5FA" />
+                            <Text style={[st.actionText, { color: '#60A5FA' }]}>Mail</Text>
+                        </TouchableOpacity>}
                     </View> : <Text style={[st.dateLabel, { marginTop: 10 }]}>Dosya eklenmedi</Text>}
                 </BlurView>
             </Animated.View>
@@ -335,7 +390,7 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                             setEditingId(null);
                             setRenewing(null);
                             setFormData({ document_type: '', document_name: '', start_date: '', end_date: '', notes: '' });
-                            setFile(null);
+                            setFile(null); setPages([]);
                             setModalVisible(true);
                         }}
                     >
@@ -415,10 +470,40 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                             </View>
 
                             <Text style={st.inputLabel}>BELGE DOSYASI</Text>
-                            <TouchableOpacity style={st.fileBtn} onPress={pickImage}>
-                                <Icon name="camera-plus" size={24} color="#3B82F6" />
-                                <Text style={st.fileBtnText}>Fotoğraf Seç</Text>
-                            </TouchableOpacity>
+                            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
+                                <TouchableOpacity style={[st.fileBtn, { flex: 1 }]} onPress={() => addPage(true)}>
+                                    <Icon name="camera-plus" size={22} color="#2272C8" />
+                                    <Text style={st.fileBtnText}>{pages.length ? 'Sayfa daha' : 'Belge Tara'}</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity style={[st.fileBtn, { flex: 1 }]} onPress={() => addPage(false)}>
+                                    <Icon name="image-plus" size={22} color="#2272C8" />
+                                    <Text style={st.fileBtnText}>Galeriden</Text>
+                                </TouchableOpacity>
+                            </View>
+                            {pages.length > 0 && (
+                                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 10 }}>
+                                    {pages.map((page, i) => (
+                                        <View key={`${page.uri}-${i}`} style={st.page}>
+                                            <Image source={{ uri: page.uri }} style={st.pageImage} resizeMode="contain" />
+                                            <Text style={st.pageText}>{['Ön yüz / 1', 'Arka yüz / 2'][i] || `${i + 1}. sayfa`}</Text>
+                                            <View style={{ flexDirection: 'row' }}>
+                                                {i > 0 && <TouchableOpacity style={st.pageBtn} onPress={() => movePage(i)} accessibilityLabel="Öne al"><Icon name="chevron-left" size={22} color="#334155" /></TouchableOpacity>}
+                                                <TouchableOpacity style={st.pageBtn} onPress={() => setPages(list => list.filter((_, n) => n !== i))} accessibilityLabel="Sayfayı kaldır"><Icon name="trash-can-outline" size={20} color="#DC2626" /></TouchableOpacity>
+                                            </View>
+                                        </View>
+                                    ))}
+                                </ScrollView>
+                            )}
+                            {pages.length > 1 && pages.length <= MAX_ON_ONE_SHEET && (
+                                <View style={st.segment}>
+                                    {[[true, 'Tek sayfada birleştir'], [false, 'Ayrı sayfalar']].map(([value, label]) => (
+                                        <TouchableOpacity key={label} style={[st.segmentBtn, single === value && st.segmentOn]} onPress={() => setSingle(value)} accessibilityState={{ selected: single === value }}>
+                                            <Text style={[st.pageText, { color: single === value ? '#fff' : '#334155' }]}>{label}</Text>
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
+                            )}
+                            {pages.length > 0 && <Text style={[st.inputLabel, { marginTop: 0 }]}>{merged || pages.length === 1 ? '1 sayfalık PDF olarak kaydedilir' : `${pages.length} sayfalık PDF olarak kaydedilir`}</Text>}
                             <TouchableOpacity style={st.fileBtn} onPress={pickFile}>
                                 <Icon name="file-upload-outline" size={24} color="#3B82F6" />
                                 <Text style={st.fileBtnText}>PDF veya Dosya Seç</Text>
@@ -437,7 +522,35 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                 </KeyboardAvoidingView>
             </Modal>
 
-
+            <Modal visible={!!mail} animationType="slide" transparent onRequestClose={() => setMail(null)}>
+                <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={st.modalOverlay}>
+                    <View style={st.modalContent}>
+                        <View style={st.modalHeader}>
+                            <Text style={st.modalTitle}>Belgeleri Mail Gönder</Text>
+                            <TouchableOpacity onPress={() => setMail(null)} style={st.modalClose} accessibilityLabel="Kapat"><Icon name="close" size={24} color="#64748B" /></TouchableOpacity>
+                        </View>
+                        {mail && <ScrollView style={{ padding: 20 }} keyboardShouldPersistTaps="handled">
+                            <Text style={st.inputLabel}>KİME</Text>
+                            <FormField value={mail.to} onChangeText={to => setMail(m => ({ ...m, to }))} placeholder="Birden fazlaysa virgülle ayırın" keyboardType="email-address" />
+                            <Text style={st.inputLabel}>KONU</Text>
+                            <FormField value={mail.subject} onChangeText={subject => setMail(m => ({ ...m, subject }))} />
+                            <Text style={st.inputLabel}>MESAJ</Text>
+                            <FormField value={mail.message} onChangeText={message => setMail(m => ({ ...m, message }))} multiline />
+                            <Text style={st.inputLabel}>EKLENECEK BELGELER ({mail.ids.length})</Text>
+                            {documents.filter(d => d.file_url && (!d.is_archived || mail.ids.includes(d.id))).map(d => (
+                                <TouchableOpacity key={d.id} style={st.mailDoc} onPress={() => toggleMailDoc(d.id)} accessibilityRole="checkbox" accessibilityState={{ checked: mail.ids.includes(d.id) }}>
+                                    <Icon name={mail.ids.includes(d.id) ? 'checkbox-marked' : 'checkbox-blank-outline'} size={24} color="#2272C8" />
+                                    <Text style={[st.pageText, { flex: 1, fontSize: 14 }]}>{d.title || d.type}</Text>
+                                </TouchableOpacity>
+                            ))}
+                            <TouchableOpacity style={[st.saveBtn, sending && { opacity: 0.7 }]} onPress={sendMail} disabled={sending}>
+                                {sending ? <ActivityIndicator color="#fff" /> : <Text style={st.saveBtnText}>Gönder</Text>}
+                            </TouchableOpacity>
+                            <View style={{ height: 40 }} />
+                        </ScrollView>}
+                    </View>
+                </KeyboardAvoidingView>
+            </Modal>
         </View>
     );
 }
@@ -470,8 +583,8 @@ const st = StyleSheet.create({
     dateValue: { fontSize: 13, fontWeight: '800', color: '#E2E8F0' },
     statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
     statusText: { fontSize: 11, fontWeight: '800' },
-    actionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', paddingTop: 16, gap: 8 },
-    actionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flex: 1, gap: 6, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
+    actionRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', paddingTop: 16, gap: 8 },
+    actionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexGrow: 1, flexBasis: '45%', gap: 6, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
     actionText: { fontSize: 12, fontWeight: '800' },
 
     // Modal
@@ -483,6 +596,14 @@ const st = StyleSheet.create({
     inputLabel: { fontSize: 11, fontWeight: '800', color: '#64748B', marginTop: 16, marginBottom: 8, marginLeft: 4, letterSpacing: 0.5 },
     fileBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 16, backgroundColor: '#EFF6FF', borderRadius: 12, borderWidth: 1, borderColor: '#BFDBFE', borderStyle: 'dashed', gap: 10 },
     fileBtnText: { fontSize: 14, fontWeight: '700', color: '#3B82F6' },
+    page: { width: 140, padding: 8, borderRadius: 14, backgroundColor: '#F1F5F9', alignItems: 'center' },
+    pageImage: { width: 124, height: 96, borderRadius: 8, backgroundColor: '#fff', marginBottom: 6 },
+    pageText: { fontSize: 13, fontWeight: '700', color: '#334155' },
+    pageBtn: { width: 44, height: 40, alignItems: 'center', justifyContent: 'center' },
+    segment: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: '#F1F5F9', marginBottom: 10 },
+    segmentBtn: { flex: 1, minHeight: 42, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+    segmentOn: { backgroundColor: '#0E56A4' },
+    mailDoc: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46 },
     saveBtn: { backgroundColor: '#2563EB', borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 24 },
     saveBtnText: { color: '#fff', fontSize: 15, fontWeight: '800' },
 

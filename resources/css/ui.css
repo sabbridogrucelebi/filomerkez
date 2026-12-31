@@ -541,3 +541,57 @@ button.d-open:hover strong { color: rgb(var(--tx-royal-600)); }
   .d-table .d-acts { margin-left: auto; }
   .d-table .d-acts .v-actions { flex-wrap: nowrap; }
 }
+
+/* ---- Belge tarama ---- */
+.s-bar { display: grid; gap: 10px; margin-top: 10px; }
+.s-bar .v-tools { align-items: center; }
+.app-body .s-bar select { width: auto; max-width: 220px; min-height: 36px; padding: 4px 32px 4px 12px; border-radius: 11px; font-size: 13.5px; }
+.s-color { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; }
+.app-body .s-color input { width: 20px; min-height: 20px; height: 20px; padding: 0; border-radius: 6px; }
+.app-body .s-bar .s-color input:checked { background-color: #0E56A4 !important; border-color: #0E56A4; }
+.s-missing { padding: 12px 14px; border-radius: 14px; background: var(--fill); color: rgb(var(--tx-n-700)); font-size: 13.5px; line-height: 1.45; }
+.s-missing p { margin: 0 0 10px; }
+.s-missing .v-btn { background: rgb(var(--surface)); }
+.s-bar > small.is-bad { color: rgb(var(--tx-crimson-600)); font-size: 13.5px; font-weight: 600; }
+.s-add { position: relative; justify-self: start; overflow: hidden; }
+.app-body .s-add input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
+.sheet-card.is-scan { max-width: 1180px; max-height: 92dvh; }
+.is-scan .s-split { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.s-work { display: grid; gap: 12px; min-width: 0; }
+.s-box { min-width: 0; padding: 14px; border-radius: 18px; background: var(--fill); }
+.sheet-body .s-box h3 { margin: 0 0 10px; color: rgb(var(--tx-n-900)); font-size: 15px; font-weight: 700; }
+.s-box > .v-sub { margin: 10px 0 0; }
+.s-stage { position: relative; max-width: 100%; margin: 0 auto; overflow: hidden; border-radius: 8px; background: #fff; touch-action: none; user-select: none; }
+.s-stage canvas { display: block; width: 100%; height: 100%; }
+.s-frame { position: absolute; border: 2px solid #2272c8; box-shadow: 0 0 0 9999px rgb(4 15 36 / .5); cursor: move; touch-action: none; }
+.s-frame output { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 3px 9px; border-radius: 8px; background: rgb(4 15 36 / .6); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.s-frame i { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; touch-action: none; }
+.s-frame i::after { content: ''; position: absolute; inset: 7px; border: 2px solid #2272c8; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(4 15 36 / .4); }
+.s-frame :is(.is-nw, .is-w, .is-sw) { left: 0; } .s-frame :is(.is-n, .is-s) { left: 50%; } .s-frame :is(.is-ne, .is-e, .is-se) { left: 100%; }
+.s-frame :is(.is-nw, .is-n, .is-ne) { top: 0; } .s-frame :is(.is-w, .is-e) { top: 50%; } .s-frame :is(.is-sw, .is-s, .is-se) { top: 100%; }
+.s-frame :is(.is-nw, .is-se) { cursor: nwse-resize; } .s-frame :is(.is-ne, .is-sw) { cursor: nesw-resize; } .s-frame :is(.is-n, .is-s) { cursor: ns-resize; } .s-frame :is(.is-w, .is-e) { cursor: ew-resize; }
+.s-tilt { display: flex; align-items: center; gap: 12px; margin: 10px 0 12px; font-size: 14px; font-weight: 600; }
+.app-body .s-tilt input { flex: 1; min-width: 0; padding: 0; accent-color: #2272c8; }
+.s-tilt output { width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.s-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.s-pages figure { min-width: 0; margin: 0; overflow: hidden; border-radius: 14px; background: rgb(var(--surface)); }
+.s-pages img { display: block; width: 100%; height: 130px; object-fit: contain; background: #fff; }
+.s-pages figcaption { padding: 8px 12px 0; font-size: 13px; font-weight: 600; }
+.s-pages figure > div { display: flex; padding: 2px 4px 4px; }
+.s-pages button { display: grid; place-items: center; width: 40px; height: 36px; border: 0; border-radius: 10px; background: none; color: rgb(var(--tx-n-700)); cursor: pointer; }
+.s-pages button:hover { background: var(--fill); }
+.s-pages .ico { width: 18px; height: 18px; }
+.s-seg { background: rgb(var(--surface)); }
+.s-seg button { flex: 1; min-height: 38px; padding: 0 10px; border: 0; border-radius: 11px; background: none; color: rgb(var(--tx-n-600)); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.s-seg button[aria-pressed='true'] { background: #0e56a4; color: #fff; }
+.s-seg button:disabled { opacity: .45; cursor: default; }
+.s-sheets { display: flex; gap: 14px; overflow-x: auto; padding: 4px 4px 10px; }
+.s-sheet { position: relative; flex: 0 0 min(240px, 70%); margin: 0 auto; aspect-ratio: 210 / 297; border-radius: 4px; background: #fff; box-shadow: 0 8px 22px -10px rgb(4 15 36 / .5); }
+.app-main .s-sheet img, .s-sheet img { position: absolute; max-width: none; height: auto; }
+@media (max-width: 960px) { .is-scan .s-split { grid-template-columns: minmax(0, 1fr); } .is-scan .s-work { order: -1; } }
+
+/* ---- Kurumsal mail ayarı ---- */
+.m-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.m-view { display: block; width: 100%; height: 640px; border: 0; background: #eef2f8; }
+.v-form > .v-btn.is-full { grid-column: 1 / -1; }
+@media (max-width: 1100px) { .m-cols { grid-template-columns: minmax(0, 1fr); } }

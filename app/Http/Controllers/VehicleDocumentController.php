@@ -5,10 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Document;
 use App\Models\Fleet\Vehicle;
+use App\Services\CorporateMailer;
 use App\Services\VehicleDocuments;
 use Illuminate\Http\Request;
-use Illuminate\Mail\Message;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -51,6 +50,21 @@ class VehicleDocumentController extends Controller
 
     public function mail(Request $request, Vehicle $vehicle)
     {
+        return $this->done($request, $vehicle, $this->deliver($request, $vehicle).' belge mail ile gönderildi.');
+    }
+
+    /** Mobil uygulama */
+    public function mailApi(Request $request, int $id)
+    {
+        $user = $request->user();
+        $vehicle = Vehicle::where('company_id', $user->company_id)->findOrFail($id);
+        abort_unless($user->hasPermission('vehicles.view') && ($user->hasPermission('vehicles.create') || $user->hasPermission('vehicles.edit')), 403, 'Bu işlem için yetkiniz yok.');
+
+        return response()->json(['success' => true, 'message' => $this->deliver($request, $vehicle).' belge mail ile gönderildi.']);
+    }
+
+    private function deliver(Request $request, Vehicle $vehicle): int
+    {
         abort_unless($request->user()->hasPermission('documents.view'), 403);
         $split = fn ($text) => array_values(array_unique(preg_split('/[,;\s]+/', mb_strtolower((string) $text), -1, PREG_SPLIT_NO_EMPTY)));
         $request->merge(['to' => $split($request->input('to')), 'cc' => $split($request->input('cc'))]);
@@ -59,48 +73,35 @@ class VehicleDocumentController extends Controller
             'cc' => ['nullable', 'array', 'max:10'], 'cc.*' => ['email:rfc', 'max:180'],
             'subject' => ['required', 'string', 'max:160'],
             'message' => ['nullable', 'string', 'max:3000'],
-            'ids' => ['required', 'array', 'max:12'], 'ids.*' => ['integer'],
+            'ids' => ['required', 'array', 'max:12'], 'ids.*' => ['integer', 'distinct'],
         ], [
-            'to.required' => 'En az bir alıcı e-posta adresi girin.', 'to.max' => 'En fazla 10 alıcı eklenebilir.',
+            'to.required' => 'En az bir alıcı adresi girin.', 'to.max' => 'En fazla 10 alıcı eklenebilir.',
             'to.*.email' => 'Geçerli bir alıcı adresi girin.', 'cc.*.email' => 'Bilgi (CC) alanında geçersiz adres var.',
             'subject.required' => 'Konu zorunludur.', 'ids.required' => 'En az bir belge seçin.', 'ids.max' => 'Tek seferde en fazla 12 belge gönderilebilir.',
         ]);
-        if (!self::mailReady()) {
-            throw ValidationException::withMessages(['ids' => 'Gönderen e-posta hesabı henüz tanımlanmamış.']);
-        }
 
-        $documents = $vehicle->documents()->whereKey($data['ids'])->get()->filter(fn ($doc) => VehicleDocuments::hasFile($doc));
-        if ($documents->count() !== count(array_unique($data['ids']))) {
+        $documents = $vehicle->documents()->whereKey($data['ids'])->get()->filter(fn ($doc) => VehicleDocuments::hasFile($doc))->values();
+        if ($documents->count() !== count($data['ids'])) {
             throw ValidationException::withMessages(['ids' => 'Seçilen belgelerden bazılarının dosyası bulunamadı.']);
         }
         if ($documents->sum(fn ($doc) => Storage::disk('public')->size($doc->file_path)) > self::MAIL_LIMIT_BYTES) {
             throw ValidationException::withMessages(['ids' => 'Seçilen dosyaların toplamı 20 MB sınırını aşıyor, daha az belge seçin.']);
         }
 
-        try {
-            Mail::mailer('smtp')->send(['html' => 'emails.vehicle-documents', 'text' => 'emails.vehicle-documents-text'], ['text' => $data['message'] ?? '', 'plate' => $vehicle->plate], function (Message $mail) use ($data, $documents, $vehicle) {
-                $mail->to($data['to'])->subject($data['subject']);
-                if (!empty($data['cc'])) {
-                    $mail->cc($data['cc']);
-                }
-                foreach ($documents->values() as $i => $doc) {
-                    $name = VehicleDocuments::fileName($vehicle, $doc);
-                    $same = $documents->values()->take($i)->filter(fn ($other) => VehicleDocuments::fileName($vehicle, $other) === $name)->count();
-                    $mail->attach(Storage::disk('public')->path($doc->file_path), ['as' => $same ? preg_replace('/(\.\w+)$/', ' ('.($same + 1).')$1', $name) : $name]);
-                }
-            });
-        } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $e) {
-            report($e);
-            throw ValidationException::withMessages(['ids' => 'E-posta gönderilemedi. Gönderen hesabın ayarlarını kontrol edin.']);
-        }
+        $used = [];
+        $files = $documents->map(function ($doc) use ($vehicle, &$used) {
+            $name = VehicleDocuments::fileName($vehicle, $doc);
+            $used[$name] = ($used[$name] ?? 0) + 1;
+
+            return ['disk' => 'public', 'path' => $doc->file_path, 'name' => $used[$name] > 1 ? preg_replace('/(\.\w+)$/', " ({$used[$name]})$1", $name) : $name];
+        })->all();
+        CorporateMailer::send(
+            $data['to'], $data['subject'], "{$vehicle->plate} · Araç Belgeleri", $data['message'] ?? "{$vehicle->plate} plakalı aracımıza ait belgeler ektedir.",
+            $data['cc'] ?? [], array_filter(['Plaka' => $vehicle->plate, 'Araç' => trim("{$vehicle->brand} {$vehicle->model}")]), $files,
+        );
         $this->log($vehicle, 'document_mailed', 'Araç Belgesi E-postalandı', "{$vehicle->plate} plakalı aracın {$documents->count()} belgesi ".implode(', ', [...$data['to'], ...($data['cc'] ?? [])]).' adresine gönderildi.');
 
-        return $this->done($request, $vehicle, $documents->count().' belge e-postayla gönderildi.');
-    }
-
-    public static function mailReady(): bool
-    {
-        return filled(config('mail.mailers.smtp.host')) && filled(config('mail.mailers.smtp.username'));
+        return $documents->count();
     }
 
     private function check(Vehicle $vehicle, Document $document): void

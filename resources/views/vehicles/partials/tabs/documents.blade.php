@@ -20,7 +20,7 @@
     $years = $archive->countBy('year')->sortKeysDesc();
     $all = $active->concat($archive);
     $hasFiles = $all->whereNotNull('url')->isNotEmpty();
-    $mailReady = \App\Http\Controllers\VehicleDocumentController::mailReady();
+    $mailReady = \App\Services\CorporateMailer::ready();
 @endphp
 <div class="v" x-data="vehicleDocs" @keydown.escape.window="close()">
     <section class="v-card is-flush">
@@ -89,13 +89,14 @@
     @if($canUpload)
         {{-- Yükleme, düzenleme ve yenileme --}}
         <div class="sheet" x-show="form" x-cloak x-transition.opacity @click.self="close()" role="dialog" aria-modal="true" aria-label="Belge formu">
-            <div class="sheet-card">
+            <div class="sheet-card" :class="pages.length && 'is-scan'">
                 <div class="sheet-head">
                     <div class="v-grow"><h2 x-text="form?.heading"></h2><p class="v-sub">PDF, fotoğraf, Word veya Excel · en fazla 20 MB</p></div>
                     <button type="button" class="ibtn" @click="close()" aria-label="Kapat"><x-ico name="close" /></button>
                 </div>
                 <div class="sheet-body">
                     <p class="d-note" x-show="form?.replaces"><x-ico name="archive" /><span><strong x-text="form?.old"></strong> silinmez, arşivde saklanır.</span></p>
+                    <div class="s-split">
                     <form class="v-form is-pair" @submit.prevent="save($el)" novalidate x-ref="form">
                         <label class="v-field"><span>Belge türü *</span><select name="document_type" x-model="f.type" @change="pick()"><option value="">Seçin</option>
                             @foreach(Docs::TYPES as $type => $unused)<option value="{{ $type }}">{{ $type }}</option>@endforeach
@@ -106,16 +107,31 @@
                         <label class="v-field"><span x-text="types[f.type]?.[2] ? 'Bitiş tarihi *' : 'Bitiş tarihi'">Bitiş tarihi</span><input type="date" name="end_date" x-model="f.end"><small class="is-bad" x-show="errors.end_date" x-text="errors.end_date"></small></label>
                         <label class="v-field is-full"><span>Not</span><textarea name="notes" rows="2" maxlength="1000" x-model="f.notes" placeholder="İsteğe bağlı açıklama"></textarea></label>
                         <div class="v-field is-full"><span x-text="form?.has ? 'Yeni dosya (değiştirmek istemiyorsanız boş bırakın)' : 'Dosya'"></span>
-                            <label class="d-drop" :class="over && 'is-over'" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="over = false; take($event.dataTransfer.files[0])">
+                            <label class="d-drop" x-show="!pages.length" :class="over && 'is-over'" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="over = false; take($event.dataTransfer.files[0])">
                                 <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" x-ref="file" @change="take($el.files[0])">
                                 <img :src="thumb || @js(asset('assets/emoji/open-file-folder.webp'))" :class="thumb && 'is-thumb'" alt="">
                                 <strong x-text="file ? file.name : 'Dosya seçin veya buraya sürükleyin'"></strong>
                                 <small x-text="file ? (file.size / 1048576).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' MB' : 'Telefonda fotoğrafını da çekebilirsiniz'"></small>
                             </label>
-                            <small class="is-bad" x-show="errors.file" x-text="errors.file"></small></div>
+                            <small class="is-bad" x-show="errors.file" x-text="errors.file"></small>
+                            <div class="s-bar">
+                                <template x-if="!touch && bridge.startsWith('http')"><div class="v-tools">
+                                    <button type="button" class="v-btn is-small is-main" :disabled="scanBusy || !scanners.length" @click="scan()"><x-ico name="scan" /><span x-text="scanBusy ? 'Taranıyor…' : pages.length ? 'Sayfa daha tara' : 'Tara'"></span></button>
+                                    <select x-show="scanners.length > 1" x-model="device" aria-label="Tarayıcı"><template x-for="s in scanners" :key="s.id"><option :value="s.id" x-text="s.name"></option></template></select>
+                                    <label class="s-color"><input type="checkbox" class="v-check" x-model="color">Renkli</label>
+                                    <span class="v-sub" x-show="scanners.length < 2" x-text="scanners[0]?.name ?? 'Tarayıcı bulunamadı, açık olduğunu kontrol edin'"></span>
+                                </div></template>
+                                <span class="v-sub" x-show="bridge === 'wait'">Tarayıcı aranıyor…</span>
+                                <div x-show="bridge === 'none'" class="s-missing"><p><strong>Tarayıcıdan taramak için</strong> bu bilgisayara bir kez küçük bir program kurulur. Tarayıcınız yerel ağ izni sorarsa “İzin ver” deyin.</p>
+                                    <div class="v-tools"><a class="v-btn is-small" href="{{ route('scanner.setup') }}"><x-ico name="down" />Kurulumu indir</a><button type="button" class="v-btn is-small" @click="findScanner()"><x-ico name="refresh" />Kurdum, tekrar dene</button></div></div>
+                                <label class="v-btn is-small s-add"><x-ico name="camera" /><span x-text="(touch ? 'Fotoğrafla tara' : 'Fotoğraf ekle') + (pages.length ? ' (sayfa daha)' : ', kes ve birleştir')"></span><input type="file" accept="image/*" multiple :disabled="scanBusy" @change="addImages($el)"></label>
+                                <small class="is-bad" x-show="scanError" x-text="scanError" role="alert"></small>
+                            </div></div>
                         <p class="v-flash is-bad is-full" x-show="errors._" x-text="errors._" role="alert"></p>
                         <div class="v-end is-full"><button type="button" class="v-btn" @click="close()">Vazgeç</button><button class="v-btn is-main" :disabled="busy" x-text="busy ? 'Yükleniyor… ' + (percent ? '%' + percent : '') : (form?.id ? 'Güncelle' : 'Kaydet')"></button></div>
                     </form>
+                    @include('vehicles.partials.scan')
+                    </div>
                 </div>
             </div>
         </div>
@@ -125,14 +141,14 @@
             <div class="sheet-card">
                 <div class="sheet-head"><div class="v-grow"><h2>Belgeleri mail gönder</h2><p class="v-sub" x-text="picked.length + ' belge ek olarak gönderilecek'"></p></div><button type="button" class="ibtn" @click="close()" aria-label="Kapat"><x-ico name="close" /></button></div>
                 <div class="sheet-body">
-                    @unless($mailReady)<p class="v-flash is-soft" style="margin-bottom:12px">Gönderen e-posta hesabı henüz tanımlanmamış. Tanımlanınca buradan gönderebilirsiniz.</p>@endunless
+                    @unless($mailReady)<p class="v-flash is-soft" style="margin-bottom:12px">Kurumsal mail hesabı henüz tanımlanmamış. @if($user->isCompanyAdmin() || $user->isSuperAdmin())<a href="{{ route('company-settings.mail') }}" style="text-decoration:underline">Ayarlardan tanımlayın</a>.@else Yöneticiniz Ayarlar’dan tanımlayabilir.@endif</p>@endunless
                     <div class="v-tags" style="margin-bottom:14px"><template x-for="id in picked" :key="id"><span class="v-tag" x-text="docs[id].title + ' · ' + docs[id].size"></span></template></div>
                     <form class="v-form is-pair" @submit.prevent="send($el)" novalidate>
                         <label class="v-field"><span>Alıcı *</span><input type="text" inputmode="email" name="to" autocapitalize="none" placeholder="alici@firma.com"><small>Birden fazlaysa virgülle ayırın</small><small class="is-bad" x-show="errors.to" x-text="errors.to"></small></label>
                         <label class="v-field"><span>Bilgi (CC)</span><input type="text" inputmode="email" name="cc" autocapitalize="none"><small>İsteğe bağlı</small><small class="is-bad" x-show="errors.cc" x-text="errors.cc"></small></label>
                         <label class="v-field is-full"><span>Konu *</span><input type="text" name="subject" maxlength="160" value="{{ $vehicle->plate }} PLAKALI ARAÇ BELGELERİ"><small class="is-bad" x-show="errors.subject" x-text="errors.subject"></small></label>
                         <label class="v-field is-full"><span>Mesaj</span><textarea name="message" rows="6" maxlength="3000" x-model="letter"></textarea></label>
-                        <p class="v-flash is-bad is-full" x-show="errors.ids || errors._" x-text="errors.ids || errors._" role="alert"></p>
+                        <p class="v-flash is-bad is-full" x-show="errors.mail || errors.ids || errors._" x-text="errors.mail || errors.ids || errors._" role="alert"></p>
                         <div class="v-end is-full"><button type="button" class="v-btn" @click="close()">Vazgeç</button><button class="v-btn is-main" :disabled="busy || {{ $mailReady ? 'false' : 'true' }}" x-text="busy ? 'Gönderiliyor…' : 'Gönder'"></button></div>
                     </form>
                 </div>
@@ -142,14 +158,15 @@
 </div>
 <script>
     document.addEventListener('alpine:init', () => Alpine.data('vehicleDocs', () => ({
+        ...window.docScan(),
         docs: @js($all->keyBy('id')), types: @js(Docs::TYPES), base: @js(route('vehicles.documents.store', $vehicle)), token: @js(csrf_token()),
         archive: false, year: 0, picked: [], view: null, zoom: false, form: null, f: {}, file: null, thumb: null, over: false, mail: false, letter: '', errors: {}, busy: false, percent: 0,
         touch: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)),
-        close() { if (this.busy) return; this.view = this.form = null; this.mail = this.zoom = false; this.errors = {}; this.take(null); },
+        close() { if (this.busy) return; this.view = this.form = null; this.mail = this.zoom = false; this.errors = {}; this.take(null); this.clearPages(); },
         toggleAll(ids) { const all = ids.every(id => this.picked.includes(id)); this.picked = all ? this.picked.filter(id => !ids.includes(id)) : [...new Set([...this.picked, ...ids])]; },
         openForm(id = null, renew = false) {
             const d = id ? this.docs[id] : null, now = new Date(), today = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-            this.errors = {}; this.take(null);
+            this.errors = {}; this.take(null); this.clearPages(); this.findScanner();
             this.f = { type: d?.type || '', title: d?.title || '', start: renew ? today : d?.start || '', end: renew ? '' : d?.end || '', notes: renew ? '' : d?.notes || '' };
             this.form = { id: renew ? null : id, replaces: renew ? id : null, has: !renew && !!d?.url, old: d ? d.title + ' (bitiş ' + d.until + ')' : '', heading: renew ? 'Süresi dolan belgeyi yenile' : d ? (d.url ? 'Belgeyi düzenle' : 'Belge dosyası ekle') : 'Yeni belge yükle' };
         },
@@ -159,7 +176,7 @@
             this.file = file || null; this.thumb = file && file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
             if (!file && this.$refs.file) this.$refs.file.value = '';
         },
-        save(el) {
+        async save(el) {
             const e = {}, f = this.f;
             if (!f.type) e.document_type = 'Belge türünü seçin.';
             if (!f.title.trim()) e.document_name = 'Belge adı zorunludur.';
@@ -168,6 +185,11 @@
             if (this.file && this.file.size > 20 * 1048576) e.file = 'Dosya 20 MB’tan büyük olamaz.';
             this.errors = e; if (Object.keys(e).length) return;
             const data = new FormData(el);
+            if (this.pages.length) {
+                this.busy = true;
+                try { this.file = await this.scanFile(); } catch (x) { this.busy = false; this.errors = { file: x.message }; return; }
+                if (this.file.size > 20 * 1048576) { this.busy = false; this.file = null; this.errors = { file: 'Taranan sayfalar 20 MB’ı aşıyor, sayfa azaltın.' }; return; }
+            }
             if (this.file) data.append('file', this.file);
             if (this.form.id) data.append('_method', 'PUT'); else data.append('issuer_name', this.types[f.type]?.[1] || '');
             if (this.form.replaces) data.append('replaces_id', this.form.replaces);

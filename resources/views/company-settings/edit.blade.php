@@ -5,6 +5,7 @@
 
 @section('content')
 <div class="max-w-5xl mx-auto space-y-8">
+    @include('company-settings.tabs')
 
     @if(session('success'))
         <div class="animate-in fade-in slide-in-from-top duration-500 rounded-3xl border border-emerald-200 bg-emerald-50/80 backdrop-blur-sm px-6 py-4 text-sm font-bold text-emerald-700 shadow-xl flex items-center gap-4">

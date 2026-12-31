@@ -796,6 +796,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/company-settings', [CompanySettingsController::class, 'update'])
         ->name('company-settings.update');
 
+    Route::middleware('company_admin')->controller(\App\Http\Controllers\MailSettingsController::class)->group(function () {
+        Route::get('/company-settings/mail', 'edit')->name('company-settings.mail');
+        Route::put('/company-settings/mail', 'update')->name('company-settings.mail.update');
+        Route::post('/company-settings/mail/test', 'test')->middleware('throttle:10,1')->name('company-settings.mail.test');
+        Route::get('/company-settings/mail/preview', 'preview')->name('company-settings.mail.preview');
+    });
+    Route::get('/scanner/setup', \App\Http\Controllers\ScannerSetupController::class)->name('scanner.setup');
+
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
     Route::resource('payrolls', PayrollController::class)

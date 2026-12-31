@@ -240,6 +240,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\CheckCompa
     Route::get('/vehicles/export-{format}', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'export'])->whereIn('format', ['excel', 'pdf']);
     Route::get('/vehicles/{id}', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'show']);
     Route::get('/vehicles/{id}/documents', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'documents']);
+    Route::post('/vehicles/{id}/documents/mail', [\App\Http\Controllers\VehicleDocumentController::class, 'mailApi'])->middleware('throttle:20,1');
     Route::get('/vehicles/{id}/fuels', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'fuels']);
     Route::get('/vehicles/{id}/maintenances', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'maintenances']);
     Route::get('/vehicles/{id}/penalties', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'penalties']);
