@@ -7,14 +7,70 @@ import api from '../api/axios';
 import { AuthContext } from '../context/AuthContext';
 import { EmptyState, FormField } from '../components';
 import DatePickerInput from '../components/DatePickerInput';
+import { downloadVehicleCare } from '../api/downloadVehicleList';
 
 const fmtMoney = (v) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2 }).format(v || 0);
 const fmtKm = (v) => new Intl.NumberFormat('tr-TR').format(v || 0);
+
+// Zamanı geçen bakım kırmızı yanıp söner (web'deki Bakım sekmesiyle aynı)
+function LateBadge({ text }) {
+    const blink = useRef(new Animated.Value(1)).current;
+    useEffect(() => {
+        const loop = Animated.loop(Animated.sequence([
+            Animated.timing(blink, { toValue: 0.25, duration: 500, delay: 200, useNativeDriver: true }),
+            Animated.timing(blink, { toValue: 1, duration: 500, useNativeDriver: true }),
+        ]));
+        loop.start();
+        return () => loop.stop();
+    }, []);
+    return (
+        <Animated.View style={{ opacity: blink, backgroundColor: '#D92D2A', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 3 }}>
+            <Text style={{ fontSize: 14, fontWeight: '800', color: '#fff' }}>{text}</Text>
+        </Animated.View>
+    );
+}
+
+// Sıradaki bakımlar: solda son yapılan, sağda sıradaki, otobüs şu anki km
+function NextCare({ status }) {
+    const list = Object.values(status || {});
+    if (!list.length) return null;
+    return (
+        <View style={{ backgroundColor: 'rgba(30, 41, 59, 0.7)', borderRadius: 20, padding: 16, marginBottom: 16, gap: 20 }}>
+            {list.map((care) => {
+                const known = care.remaining !== null;
+                const color = care.tone === 'is-bad' ? '#F87171' : care.tone === 'is-warn' ? '#FBBF24' : '#60A5FA';
+                const used = Math.max(0, Math.min(100, 100 - care.percent));
+                const text = known ? `${fmtKm(Math.abs(care.remaining))} km ${care.remaining < 0 ? 'geçti' : 'kaldı'}` : '';
+                return (
+                    <View key={care.type}>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                            <Text style={{ fontSize: 15, fontWeight: '700', color: '#F8FAFC' }}>{care.label}</Text>
+                            {known ? (care.remaining < 0 ? <LateBadge text={text} /> : <Text style={{ fontSize: 17, fontWeight: '800', color }}>{text}</Text>) : null}
+                        </View>
+                        {known ? (
+                            <>
+                                <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(148, 163, 184, 0.3)', marginTop: 28, marginRight: 24 }}>
+                                    <View style={{ width: `${used}%`, height: 6, borderRadius: 3, backgroundColor: color }} />
+                                    <View style={{ position: 'absolute', left: `${used}%`, bottom: 4 }}><Icon name="bus-side" size={24} color={color} /></View>
+                                </View>
+                                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+                                    <Text style={{ fontSize: 13, color: '#CBD5E1' }}>Son: {fmtKm(care.last_km)} km</Text>
+                                    <Text style={{ fontSize: 13, color: '#CBD5E1' }}>Sıradaki: {fmtKm(care.next_km)} km</Text>
+                                </View>
+                            </>
+                        ) : <Text style={{ fontSize: 13, color: '#CBD5E1', marginTop: 4 }}>{care.planned ? 'Bakım kilometresiyle kaydedilince kalan yol burada görünür.' : 'Aralık girilmemiş. Bakım ayarlarından belirleyin.'}</Text>}
+                    </View>
+                );
+            })}
+        </View>
+    );
+}
 
 export default function VehicleMaintenancesScreen({ route, navigation }) {
     const { hasPermission } = useContext(AuthContext);
     const { vehicleId, vehicle } = route.params || {};
     const [maintenances, setMaintenances] = useState([]);
+    const [careStatus, setCareStatus] = useState(null);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
 
@@ -41,6 +97,7 @@ export default function VehicleMaintenancesScreen({ route, navigation }) {
             const r = await api.get(`/vehicles/${vehicleId}/maintenances`);
             if (r.data) {
                 setMaintenances(r.data.maintenances || []);
+                setCareStatus(r.data.status || null);
             }
         } catch (e) {
             console.error(e);
@@ -242,6 +299,11 @@ export default function VehicleMaintenancesScreen({ route, navigation }) {
                         <Text style={st.headerTitle}>Araç Bakımları</Text>
                         <Text style={st.headerSubtitle}>{vehicle?.plate || 'Servis Geçmişi'}</Text>
                     </View>
+                    {maintenances.length > 0 && (
+                        <TouchableOpacity style={[st.backBtn, { marginRight: 8 }]} accessibilityLabel="Bakım raporunu indir" onPress={() => Alert.alert('Bakım raporu', 'Hangi biçimde indirilsin?', [{ text: 'Vazgeç', style: 'cancel' }, { text: 'PDF', onPress: () => downloadVehicleCare(vehicleId, vehicle?.plate, 'pdf') }, { text: 'Excel', onPress: () => downloadVehicleCare(vehicleId, vehicle?.plate, 'excel') }])}>
+                            <Icon name="download-outline" size={22} color="#F8FAFC" />
+                        </TouchableOpacity>
+                    )}
                     <TouchableOpacity style={st.addHeaderBtn} onPress={openAdd}>
                         <Icon name="plus" size={24} color="#fff" style={{ textShadowColor: 'rgba(255,255,255,0.5)', textShadowRadius: 8 }} />
                     </TouchableOpacity>
@@ -258,6 +320,7 @@ export default function VehicleMaintenancesScreen({ route, navigation }) {
                     contentContainerStyle={st.listContent}
                     showsVerticalScrollIndicator={false}
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchMaintenances(true)} tintColor="#3B82F6" />}
+                    ListHeaderComponent={<NextCare status={careStatus} />}
                     ListEmptyComponent={<EmptyState title="Bakım Kaydı Yok" message="Bu araç için servis geçmişi bulunmuyor." icon="wrench-outline" />}
                 />
             )}

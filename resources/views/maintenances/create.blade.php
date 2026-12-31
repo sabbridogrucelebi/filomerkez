@@ -4,6 +4,11 @@
 @section('subtitle', 'Araç bakım ve tamir kaydı oluşturun')
 
 @section('content')
+@php
+    // Araç sayfasından gelindiyse kayıttan sonra oraya dönülür
+    $fromVehicle = old('back', request('back')) === 'vehicle' && old('vehicle_id', request('vehicle_id'));
+    $backUrl = $fromVehicle ? route('vehicles.show', ['vehicle' => old('vehicle_id', request('vehicle_id')), 'tab' => 'maintenances']) : route('maintenances.index');
+@endphp
 
 <div class="max-w-7xl mx-auto">
 
@@ -20,6 +25,7 @@
 
     <form action="{{ route('maintenances.store') }}" method="POST">
         @csrf
+        @if($fromVehicle)<input type="hidden" name="back" value="vehicle">@endif
 
         <div class="overflow-hidden rounded-[30px] border border-slate-200/70 bg-white/95 backdrop-blur shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
             <div class="border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-slate-50 px-6 py-5">
@@ -33,7 +39,7 @@
                         </p>
                     </div>
 
-                    <a href="{{ route('maintenances.index') }}"
+                    <a href="{{ $backUrl }}"
                        class="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                         Listeye Dön
                     </a>
@@ -243,7 +249,7 @@
 
                     <div class="flex items-center justify-end gap-3">
                         <a
-                            href="{{ route('maintenances.index') }}"
+                            href="{{ $backUrl }}"
                             class="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
                         >
                             Vazgeç

@@ -342,8 +342,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/vehicles/{vehicle}/documents/{document}/file', 'file')->name('vehicles.documents.file');
     });
 
-    Route::get('/vehicles/{id}/fuels/{format}', \App\Http\Controllers\VehicleFuelExportController::class)->whereNumber('id')->whereIn('format', ['excel', 'pdf'])
-        ->middleware('permission:fuels.view')->name('vehicles.fuels.export');
+    Route::get('/vehicles/{id}/{section}/{format}', \App\Http\Controllers\VehicleReportController::class)->whereNumber('id')->whereIn('section', ['fuels', 'maintenances'])->whereIn('format', ['excel', 'pdf'])
+        ->middleware('permission:vehicles.view')->name('vehicles.report');
 
     Route::delete('/vehicles/{vehicle}/documents/{document}', [VehicleController::class, 'deleteDocument'])
         ->middleware('permission:vehicles.view')

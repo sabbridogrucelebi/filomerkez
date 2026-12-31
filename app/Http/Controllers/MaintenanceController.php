@@ -325,9 +325,7 @@ class MaintenanceController extends Controller
             'next_service_km' => $nextServiceKm,
         ]);
 
-        return redirect()
-            ->route('maintenances.index')
-            ->with('success', 'Bakım kaydı başarıyla eklendi.');
+        return $this->after($request, (int) $data['vehicle_id'])->with('success', 'Bakım kaydı başarıyla eklendi.');
     }
 
     public function show(VehicleMaintenance $maintenance)
@@ -449,9 +447,15 @@ class MaintenanceController extends Controller
             'next_service_km' => $nextServiceKm,
         ]);
 
-        return redirect()
-            ->route('maintenances.index')
-            ->with('success', 'Bakım kaydı başarıyla güncellendi.');
+        return $this->after($request, (int) $data['vehicle_id'])->with('success', 'Bakım kaydı başarıyla güncellendi.');
+    }
+
+    /** Araç sayfasındaki Bakım sekmesinden gelindiyse aynı araca dönülür */
+    private function after(Request $request, int $vehicleId)
+    {
+        return $request->input('back') === 'vehicle' && $request->user()->hasPermission('vehicles.view')
+            ? redirect()->route('vehicles.show', ['vehicle' => $vehicleId, 'tab' => 'maintenances'])
+            : redirect()->route('maintenances.index');
     }
 
     public function destroy(VehicleMaintenance $maintenance)

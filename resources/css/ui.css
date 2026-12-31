@@ -618,6 +618,64 @@ a.f-bar:focus-visible { outline: 2px solid #2272c8; outline-offset: -2px; }
   .f-table td[data-th='Litreyle gidilen']::before { margin: 0; }
 }
 
+/* ---- Araç bakımları ---- */
+/* Her bakım bir yol: solda son yapılan, sağda sıradaki, otobüs aracın şu anki km'si */
+.c-next { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
+.c-road { --road: #2272c8; position: relative; min-width: 0; }
+.c-road + .c-road::before { content: ''; position: absolute; left: -28px; top: 0; bottom: 0; border-left: .5px solid var(--hair); }
+[data-theme='dark'] .c-road { --road: #60a5fa; }
+.c-road.is-warn { --road: #e08a0b; }
+.c-road.is-bad { --road: #d92d2a; }
+.c-top { display: flex; align-items: center; gap: 14px; }
+.c-top img { flex: none; width: 46px; height: 46px; }
+.app-body .c-top h3 { margin: 0; color: rgb(var(--tx-n-600)); font-size: 14.5px; font-weight: 600; }
+.c-top strong { display: block; color: rgb(var(--tx-n-900)); font-size: 27px; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; }
+.c-top strong.f-low { display: inline-block; margin-top: 3px; padding: 2px 12px; color: #fff; font-size: 22px; }
+.c-top strong.is-none { color: rgb(var(--tx-n-500)); font-size: 19px; letter-spacing: -.01em; }
+.c-road > .v-sub { margin: 12px 0 0; }
+.c-line { position: relative; height: 6px; margin: 40px 0 12px; border-radius: 3px; background: var(--fill-2, var(--hair)); }
+.c-line::after { content: ''; position: absolute; right: 0; top: 50%; width: 14px; height: 14px; margin-top: -7px; border: 3px solid var(--road); border-radius: 50%; background: rgb(var(--surface)); }
+.c-line i { display: block; width: var(--at); height: 100%; border-radius: inherit; background: var(--road); }
+.c-line img { position: absolute; z-index: 1; bottom: 4px; transform: scaleX(-1); left: clamp(0px, calc(var(--at) - 17px), calc(100% - 34px)); width: 34px; height: 34px; }
+.c-line i, .c-line img { animation: c-go .9s cubic-bezier(.22, 1, .36, 1); }
+@keyframes c-go { from { width: 0; } }
+.c-line img { animation-name: c-drive; }
+@keyframes c-drive { from { left: 0; } }
+.c-ends { display: flex; justify-content: space-between; gap: 12px; color: rgb(var(--tx-n-500)); font-size: 13px; line-height: 1.45; }
+.c-ends span:last-child { text-align: right; }
+.c-ends b { display: block; color: rgb(var(--tx-n-900)); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.c-next + .f-facts dd small { display: inline-block; }
+.c-next + .f-facts { margin-top: 18px; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
+.c-chips { padding: 0 20px 14px; }
+.c-table .d-name { width: 33%; padding-left: 20px; }
+.c-table .d-open > span { min-width: 0; }
+.c-table .f-low { font-size: 13px; }
+.c-table .f-cost { color: rgb(var(--tx-n-900)); font-size: 15.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.c-table td[data-th='Tarih'] { grid-area: date; white-space: nowrap; }
+.c-table td[data-th='Km'] { grid-area: km; }
+.c-table td[data-th='Servis'] { grid-area: shop; overflow-wrap: anywhere; }
+.c-table td[data-th='Sonraki bakım'] { grid-area: next; }
+.c-table td[data-th='Tutar'] { grid-area: cost; }
+@media (max-width: 700px) {
+  .c-next { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .c-road + .c-road { padding-top: 20px; border-top: .5px solid var(--hair); }
+  .c-road + .c-road::before { display: none; }
+}
+@media (max-width: 600px) { .c-next + .f-facts { grid-auto-flow: row; } .c-chips { padding-inline: 16px; } }
+@media (prefers-reduced-motion: reduce) { .c-line :is(i, img) { animation: none; } }
+@container (max-width: 940px) {
+  .c-table tr { display: grid; grid-template: 'name name name name acts' 'cost date km shop next' / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px 10px; }
+  .c-table .d-name { grid-area: name; width: auto; }
+  .c-table .d-acts { grid-area: acts; }
+  .c-table .is-num { text-align: left; }
+  :is(.c-table, .f-table) tr td[data-th] { padding: 0; }
+}
+@container (max-width: 640px) {
+  .c-table tr { grid-template: 'name name acts' 'cost date date' 'km shop shop' 'next next next' / minmax(0, 1fr) minmax(0, 1fr) auto; padding: 14px 16px; }
+  .c-table td[data-th='Sonraki bakım'] { display: flex; align-items: center; gap: 8px; }
+  .c-table td[data-th='Sonraki bakım']::before { margin: 0; }
+}
+
 /* ---- Belge tarama ---- */
 .s-bar { display: grid; gap: 10px; margin-top: 10px; }
 .s-bar .v-tools { align-items: center; }

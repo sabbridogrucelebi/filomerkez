@@ -6,6 +6,7 @@ use ZipArchive;
 use App\Models\VehicleAccident;
 use App\Models\VehicleTire;
 use App\Services\VehicleAlerts;
+use App\Services\VehicleCare;
 use App\Services\VehicleEconomy;
 use App\Services\VehicleFuels;
 use App\Services\VehicleListPdf;
@@ -17,7 +18,6 @@ use App\Models\TrafficPenalty;
 use Illuminate\Http\Request;
 use App\Exports\VehiclesExport;
 use App\Models\Fleet\Vehicle;
-use App\Models\VehicleMaintenance;
 use App\Models\Fleet\VehicleImage;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -286,17 +286,12 @@ class VehicleController extends Controller
         $accidents = $tab === 'accidents' ? VehicleAccident::with('driver:id,full_name')->where('vehicle_id', $vehicle->id)->orderByDesc('happened_at')->get() : null;
         $accidentDrivers = $tab === 'accidents' ? Driver::orderBy('full_name')->get(['id', 'full_name']) : null;
 
+        $careData = $tab === 'maintenances' ? VehicleCare::report($vehicle, request()->query()) : null;
         $fuelData = $tab === 'fuels' ? VehicleFuels::report($vehicle, request()->query()) : null;
 
         [$activeVehicleDocuments, $archivedVehicleDocuments] = VehicleDocuments::split($vehicle->documents()->get());
 
         $assignedDrivers = $vehicle->drivers()->where('is_active', true)->latest('id')->get();
-
-        $vehicleMaintenances = VehicleMaintenance::query()
-            ->where('vehicle_id', $vehicle->id)
-            ->latest('service_date')
-            ->latest('id')
-            ->get();
 
         $vehiclePenalties = TrafficPenalty::query()
             ->where('vehicle_id', $vehicle->id)
@@ -481,12 +476,12 @@ class VehicleController extends Controller
             'tab',
             'tabs',
             'fuelData',
+            'careData',
             'availableDrivers',
             'activeVehicleDocuments',
             'archivedVehicleDocuments',
             'assignedDrivers',
             'currentKm',
-            'vehicleMaintenances',
             'vehiclePenalties',
             'vehicleImages',
             'publicImageUploadUrl',

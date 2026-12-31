@@ -423,7 +423,12 @@ class VehicleController extends Controller
             ];
         });
 
-        return response()->json(['maintenances' => $maintenances]);
+        // Yağ değişimi ve alt yağlama durumu (web'deki Bakım sekmesiyle aynı)
+        $status = collect(\App\Services\VehicleCare::status($vehicle))->map(fn ($care) => [
+            'last_date' => $care['last']?->service_date?->toDateString(), 'last_km' => $care['last']?->km,
+        ] + \Illuminate\Support\Arr::except($care, ['last']));
+
+        return response()->json(['maintenances' => $maintenances, 'status' => $status]);
     }
 
     public function exportMaintenancesPdf(Request $request, Vehicle $vehicle)

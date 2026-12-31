@@ -22,3 +22,5 @@ async function downloadReport(path, name, format) {
 export const downloadVehicleList = (format) => downloadReport(`/v1/vehicles/export-${format}`, 'Araclar', format);
 // Web'deki kurumsal yakıt raporunun aynısı, bütün aylar
 export const downloadVehicleFuels = (id, plate, format) => downloadReport(`/v1/vehicles/${id}/fuels/${format}?fuel_month=all`, `${(plate || 'Arac').replace(/\s+/g, '_')}_Yakit_Raporu`, format);
+// Web'deki kurumsal bakım raporunun aynısı
+export const downloadVehicleCare = (id, plate, format) => downloadReport(`/v1/vehicles/${id}/maintenances/${format}`, `${(plate || 'Arac').replace(/\s+/g, '_')}_Bakim_Raporu`, format);

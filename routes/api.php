@@ -242,7 +242,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\CheckCompa
     Route::get('/vehicles/{id}/documents', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'documents']);
     Route::post('/vehicles/{id}/documents/mail', [\App\Http\Controllers\VehicleDocumentController::class, 'mailApi'])->middleware('throttle:20,1');
     Route::get('/vehicles/{id}/fuels', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'fuels']);
-    Route::get('/vehicles/{id}/fuels/{format}', \App\Http\Controllers\VehicleFuelExportController::class)->whereNumber('id')->whereIn('format', ['excel', 'pdf']);
+    Route::get('/vehicles/{id}/{section}/{format}', \App\Http\Controllers\VehicleReportController::class)->whereNumber('id')->whereIn('section', ['fuels', 'maintenances'])->whereIn('format', ['excel', 'pdf']);
     Route::get('/vehicles/{id}/maintenances', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'maintenances']);
     Route::get('/vehicles/{id}/penalties', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'penalties']);
     Route::get('/vehicles/{id}/gallery', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'gallery']);

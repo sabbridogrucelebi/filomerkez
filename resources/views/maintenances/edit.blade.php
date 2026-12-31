@@ -4,6 +4,11 @@
 @section('subtitle', 'Kayıtlı bakım ve tamir kaydını güncelleyin')
 
 @section('content')
+@php
+    // Araç sayfasından gelindiyse kayıttan sonra oraya dönülür
+    $fromVehicle = old('back', request('back')) === 'vehicle' && $maintenance->vehicle_id;
+    $backUrl = $fromVehicle ? route('vehicles.show', ['vehicle' => $maintenance->vehicle_id, 'tab' => 'maintenances']) : route('maintenances.index');
+@endphp
 
 <div class="max-w-7xl mx-auto">
 
@@ -20,6 +25,7 @@
 
     <form action="{{ route('maintenances.update', $maintenance) }}" method="POST">
         @csrf
+        @if($fromVehicle)<input type="hidden" name="back" value="vehicle">@endif
         @method('PUT')
 
         <div class="overflow-hidden rounded-[30px] border border-slate-200/70 bg-white/95 backdrop-blur shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
@@ -34,7 +40,7 @@
                         </p>
                     </div>
 
-                    <a href="{{ route('maintenances.index') }}"
+                    <a href="{{ $backUrl }}"
                        class="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                         Listeye Dön
                     </a>
@@ -213,7 +219,7 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-3">
-                        <a href="{{ route('maintenances.index') }}"
+                        <a href="{{ $backUrl }}"
                            class="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                             Vazgeç
                         </a>

@@ -64,7 +64,7 @@
                 @if($months->isNotEmpty())<button type="button" class="v-btn is-small" @click="find = !find" :aria-expanded="find" aria-controls="fuel-find"><x-ico name="filter" />Ara</button>@endif
                 @if($months->count() > 1 && !$filtered)<a class="v-btn is-small" href="{{ $here($f['month'] ? ['fuel_month' => 'all'] : []) }}">{{ $f['month'] ? 'Tüm aylar' : 'Son ay' }}</a>@endif
                 @if($user->hasPermission('reports.view'))
-                    @foreach(['excel' => 'Excel', 'pdf' => 'PDF'] as $format => $label)<a class="v-btn is-small" href="{{ route('vehicles.fuels.export', ['id' => $vehicle->id, 'format' => $format] + $fuelData['export']) }}" title="Ekranda görünen kayıtları {{ $label }} olarak indir"><x-ico name="down" />{{ $label }}</a>@endforeach
+                    @foreach(['excel' => 'Excel', 'pdf' => 'PDF'] as $format => $label)<a class="v-btn is-small" href="{{ route('vehicles.report', ['id' => $vehicle->id, 'section' => 'fuels', 'format' => $format] + $fuelData['export']) }}" title="Ekranda görünen kayıtları {{ $label }} olarak indir"><x-ico name="down" />{{ $label }}</a>@endforeach
                 @endif
                 @if($user->hasPermission('fuels.create'))<a class="v-btn is-small is-main" href="{{ route('fuels.create', ['vehicle_id' => $vehicle->id, 'back' => 'vehicle']) }}"><x-ico name="plus" />Yakıt ekle</a>@endif
             </div>
