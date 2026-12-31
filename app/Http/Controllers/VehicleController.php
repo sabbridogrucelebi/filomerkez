@@ -7,8 +7,8 @@ use App\Models\VehicleAccident;
 use App\Models\VehicleTire;
 use App\Services\VehicleAlerts;
 use App\Services\VehicleEconomy;
+use App\Services\VehicleFuels;
 use App\Services\VehicleListPdf;
-use App\Models\Fuel;
 use App\Models\Trip;
 use App\Models\Document;
 use App\Services\VehicleDocuments;
@@ -286,7 +286,7 @@ class VehicleController extends Controller
         $accidents = $tab === 'accidents' ? VehicleAccident::with('driver:id,full_name')->where('vehicle_id', $vehicle->id)->orderByDesc('happened_at')->get() : null;
         $accidentDrivers = $tab === 'accidents' ? Driver::orderBy('full_name')->get(['id', 'full_name']) : null;
 
-        $fuelData = $tab === 'fuels' ? $this->fuelTab($vehicle) : null;
+        $fuelData = $tab === 'fuels' ? VehicleFuels::report($vehicle, request()->query()) : null;
 
         [$activeVehicleDocuments, $archivedVehicleDocuments] = VehicleDocuments::split($vehicle->documents()->get());
 
@@ -883,70 +883,6 @@ class VehicleController extends Controller
     {
         return Driver::where('is_active', true)->with('vehicle:id,plate')->orderBy('full_name')
             ->get(['id', 'full_name', 'phone', 'vehicle_id']);
-    }
-
-    /** Yakıt sekmesi: km farkı tüm kayıtlardan hesaplanır, süzgeç sonra uygulanır. */
-    private function fuelTab(Vehicle $vehicle): array
-    {
-        $date = fn (string $key) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) request($key)) ? request($key) : null;
-        $filters = [
-            'month' => preg_match('/^\d{4}-\d{2}$/', (string) request('fuel_month')) ? request('fuel_month') : null,
-            'from' => $date('fuel_start_date'),
-            'to' => $date('fuel_end_date'),
-            'station' => trim((string) request('fuel_station')),
-            'search' => trim((string) request('fuel_search')),
-        ];
-
-        $rows = Fuel::with('station')->where('vehicle_id', $vehicle->id)->orderBy('date')->orderBy('km')->orderBy('id')->get();
-        $lastKm = null;
-        foreach ($rows as $row) {
-            $row->place = $row->station?->name ?? $row->station_name;
-            $row->km_difference = $row->km && $lastKm && $row->km > $lastKm ? $row->km - $lastKm : null;
-            $row->km_per_liter = $row->km_difference && $row->liters > 0 ? $row->km_difference / $row->liters : null;
-            $lastKm = $row->km ?: $lastKm;
-        }
-
-        $sum = function ($part) {
-            $measured = $part->whereNotNull('km_per_liter');
-
-            return [
-                'count' => $part->count(),
-                'cost' => (float) $part->sum('total_cost'),
-                'liters' => (float) $part->sum('liters'),
-                'distance' => (float) $part->sum('km_difference'),
-                'average' => $measured->sum('liters') > 0 ? $measured->sum('km_difference') / $measured->sum('liters') : null,
-            ];
-        };
-        $months = $rows->filter(fn ($r) => $r->date)->groupBy(fn ($r) => $r->date->format('Y-m'))->map($sum)->sortKeysDesc();
-        if ($filters['from'] || $filters['to']) {
-            $filters['month'] = null;
-        } elseif (!$months->has((string) $filters['month'])) {
-            $filters['month'] = $months->keys()->first();
-        }
-
-        $lower = fn ($text) => mb_strtolower(str_replace(['I', 'İ'], ['ı', 'i'], (string) $text));
-        $shown = $rows->filter(function ($r) use ($filters, $lower) {
-            $day = $r->date?->format('Y-m-d');
-
-            return (!$filters['month'] || ($day && str_starts_with($day, $filters['month'])))
-                && (!$filters['from'] || $day >= $filters['from'])
-                && (!$filters['to'] || ($day && $day <= $filters['to']))
-                && (!$filters['station'] || $r->place === $filters['station'])
-                && (!$filters['search'] || str_contains($lower("{$r->place} {$r->fuel_type} {$r->notes} {$r->km}"), $lower($filters['search'])));
-        })->reverse()->values();
-
-        return $sum($shown) + [
-            'filters' => $filters,
-            'months' => $months,
-            'stations' => $rows->pluck('place')->filter()->unique()->sort()->values(),
-            'rows' => $shown,
-            'all_time' => (float) $rows->sum('total_cost'),
-            'export' => [
-                'vehicle_id' => $vehicle->id,
-                'fuel_start_date' => $filters['month'] ? $filters['month'] . '-01' : $filters['from'],
-                'fuel_end_date' => $filters['month'] ? \Carbon\Carbon::parse($filters['month'] . '-01')->endOfMonth()->format('Y-m-d') : $filters['to'],
-            ],
-        ];
     }
 
     private function vehicleRules(?Vehicle $vehicle = null): array

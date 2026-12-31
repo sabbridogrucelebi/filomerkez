@@ -2,18 +2,18 @@
     $f = $fuelData['filters'];
     $months = $fuelData['months'];
     $here = fn (array $extra = []) => route('vehicles.show', ['vehicle' => $vehicle, 'tab' => 'fuels'] + $extra);
-    $monthName = fn ($month, $format = 'F Y') => \Illuminate\Support\Str::ucfirst(\Carbon\Carbon::parse($month . '-01')->locale('tr')->translatedFormat($format));
-    $filtered = $f['from'] || $f['to'] || $f['station'] || $f['search'];
+    $monthName = \App\Services\VehicleFuels::monthName(...);
+    $filtered = $fuelData['filtered'];
     $canEditFuel = $user->hasPermission('fuels.edit');
 
-    $before = $f['month'] && !$filtered ? $months->keys()->first(fn ($month) => $month < $f['month']) : null;
-    $period = $f['month'] ? $monthName($f['month']) : 'Seçili dönem';
+    $before = $f['month'] ? $months->keys()->first(fn ($month) => $month < $f['month']) : null;
+    $period = $fuelData['period'];
     // Grafik: ilk kayıttan son kayda her ay; alım olmayan ay boş görünür
     $chart = $months->isEmpty() ? [] : collect(\Carbon\CarbonPeriod::create($months->keys()->last() . '-01', '1 month', $months->keys()->first() . '-01'))->map->format('Y-m');
     $top = $months->max('cost');
     // Yakıt tüketim limitlerinde bu araca girilen en az km/L; altı kırmızı yanıp söner
-    $limit = (float) $vehicle->min_km_per_liter;
-    $low = fn ($rate) => $limit > 0 && $rate > 0 && $rate < $limit;
+    $limit = $fuelData['limit'];
+    $low = fn ($rate) => \App\Services\VehicleFuels::isLow($rate, $limit);
     $facts = [
         ['liters', 'Alınan yakıt', 'fuel-pump', 'L', 0],
         ['distance', 'Yapılan yol', 'kadran', 'km', 0],
@@ -24,7 +24,7 @@
     @if($months->isNotEmpty())
     <section class="v-card f-sum" aria-label="{{ $period }} yakıt özeti">
         <div class="f-hero">
-            <span><img src="{{ asset('assets/emoji/money-bag.webp') }}" alt="">{{ $period }} gideri</span>
+            <span><img src="{{ asset('assets/emoji/money-bag.webp') }}" alt="">{{ $filtered ? 'Bulunanların gideri' : $period . ' gideri' }}</span>
             <strong>{{ $number($fuelData['cost']) }} <small>₺</small></strong>
             @if($before)<p>{{ $monthName($before) }}<b>{{ $number($months[$before]['cost']) }} ₺</b></p>@endif
             <p>Aylık ortalama<b>{{ $number($months->avg('cost')) }} ₺</b></p>
@@ -62,19 +62,21 @@
             <div><h3>Yakıt alımları</h3><p class="v-sub">{{ $period }}, {{ $fuelData['count'] }} alım · bugüne kadar toplam {{ $number($fuelData['all_time']) }} ₺</p></div>
             <div class="v-tools">
                 @if($months->isNotEmpty())<button type="button" class="v-btn is-small" @click="find = !find" :aria-expanded="find" aria-controls="fuel-find"><x-ico name="filter" />Ara</button>@endif
-                @if($user->hasPermission('reports.view'))<a class="v-btn is-small" href="{{ route('reports.fuels.csv', array_filter($fuelData['export'])) }}"><x-ico name="down" />Excel</a>@endif
+                @if($months->count() > 1 && !$filtered)<a class="v-btn is-small" href="{{ $here($f['month'] ? ['fuel_month' => 'all'] : []) }}">{{ $f['month'] ? 'Tüm aylar' : 'Son ay' }}</a>@endif
+                @if($user->hasPermission('reports.view'))
+                    @foreach(['excel' => 'Excel', 'pdf' => 'PDF'] as $format => $label)<a class="v-btn is-small" href="{{ route('vehicles.fuels.export', ['id' => $vehicle->id, 'format' => $format] + $fuelData['export']) }}" title="Ekranda görünen kayıtları {{ $label }} olarak indir"><x-ico name="down" />{{ $label }}</a>@endforeach
+                @endif
                 @if($user->hasPermission('fuels.create'))<a class="v-btn is-small is-main" href="{{ route('fuels.create', ['vehicle_id' => $vehicle->id, 'back' => 'vehicle']) }}"><x-ico name="plus" />Yakıt ekle</a>@endif
             </div>
         </div>
 
         <form method="GET" action="{{ route('vehicles.show', $vehicle) }}" class="v-form f-find" id="fuel-find" x-show="find" @if(!$filtered) x-cloak @endif>
             <input type="hidden" name="tab" value="fuels">
-            @if($f['month'])<input type="hidden" name="fuel_month" value="{{ $f['month'] }}">@endif
             <label class="v-field"><span>Başlangıç</span><input type="date" name="fuel_start_date" value="{{ $f['from'] }}"></label>
             <label class="v-field"><span>Bitiş</span><input type="date" name="fuel_end_date" value="{{ $f['to'] }}"></label>
             <label class="v-field"><span>İstasyon</span><select name="fuel_station"><option value="">Tümü</option>@foreach($fuelData['stations'] as $station)<option @selected($f['station'] === $station)>{{ $station }}</option>@endforeach</select></label>
             <label class="v-field"><span>Kelime veya km</span><input type="search" name="fuel_search" value="{{ $f['search'] }}"></label>
-            <div class="v-end is-full"><a class="v-btn" href="{{ $here() }}">Temizle</a><button class="v-btn is-main">Göster</button></div>
+            <div class="v-end is-full"><span class="v-sub v-grow">Bütün aylarda arar</span><a class="v-btn" href="{{ $here() }}">Temizle</a><button class="v-btn is-main">Göster</button></div>
         </form>
 
         @if($fuelData['rows']->isEmpty())
@@ -89,7 +91,7 @@
                             <td class="is-num" data-th="Litre">{{ $number($row->liters, 2) }} L<small>{{ $number($row->price_per_liter, 2) }} ₺/L</small></td>
                             <td class="is-num" data-th="Km">{{ $row->km ? $number($row->km) . ' km' : 'Girilmemiş' }}</td>
                             <td class="is-num" data-th="Yapılan yol">{{ $row->km_difference ? $number($row->km_difference) . ' km' : '–' }}</td>
-                            <td class="is-num" data-th="Litreyle gidilen">@if($row->km_per_liter)<span class="{{ $low($row->km_per_liter) ? 'f-low' : 'v-tag' }}" @if($low($row->km_per_liter)) title="Sınırın altında, en az {{ $number($limit, 2) }} km olmalı" @endif>{{ $number($row->km_per_liter, 2) }} km</span>@else–@endif</td>
+                            <td class="is-num" data-th="Litreyle gidilen">@if($row->km_per_liter)<span class="{{ $row->is_low ? 'f-low' : 'v-tag' }}" @if($row->is_low) title="Sınırın altında, en az {{ $number($limit, 2) }} km olmalı" @endif>{{ $number($row->km_per_liter, 2) }} km</span>@else–@endif</td>
                             <td class="is-num f-cost" data-th="Tutar">{{ $number($row->total_cost, 2) }} ₺</td>
                             @if($canEditFuel)<td class="d-acts"><div class="v-actions"><a class="v-btn is-small is-icon" href="{{ route('fuels.edit', ['fuel' => $row->id, 'back' => 'vehicle']) }}" title="Düzenle" aria-label="{{ $row->date?->format('d.m.Y') }} alımını düzenle"><x-ico name="edit" /></a></div></td>@endif
                         </tr>

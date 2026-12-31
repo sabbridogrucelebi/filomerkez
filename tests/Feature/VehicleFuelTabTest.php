@@ -60,6 +60,12 @@ class VehicleFuelTabTest extends TestCase
         $data = $this->tab(['fuel_start_date' => '2026-10-01', 'fuel_station' => 'OPET'])->viewData('fuelData');
         $this->assertEquals([null, 2, 1500], [$data['filters']['month'], $data['count'], $data['cost']]);
 
+        // Ay seçiliyken arama bütün aylarda yapılır
+        $data = $this->tab(['fuel_month' => '2026-11', 'fuel_search' => 'opet'])->viewData('fuelData');
+        $this->assertSame([2, ['fuel_search' => 'opet']], [$data['count'], $data['export']]);
+        $this->assertSame([3, 'Tüm aylar'], [($all = $this->tab(['fuel_month' => 'all'])->viewData('fuelData'))['count'], $all['period']]);
+        $this->tab(['fuel_start_date' => '2026-13-45', 'fuel_search' => ['x']]);
+
         Fuel::where('vehicle_id', $this->vehicle->id)->delete();
         $this->tab()->assertSee('Bu araca henüz yakıt girilmemiş.');
     }
@@ -78,6 +84,32 @@ class VehicleFuelTabTest extends TestCase
         \Laravel\Sanctum\Sanctum::actingAs(auth()->user());
         $fuels = $this->getJson("/api/vehicles/{$this->vehicle->id}/fuels")->assertOk()->json('fuels');
         $this->assertSame([false, true, false], array_column($fuels, 'below_limit'));
+    }
+
+    public function test_branded_excel_and_pdf_contain_the_shown_records(): void
+    {
+        $this->vehicle->update(['min_km_per_liter' => 5.5]);
+        Fuel::where('vehicle_id', $this->vehicle->id)->where('km', 1000)->update(['station_name' => '=1+1']);
+        $url = "/vehicles/{$this->vehicle->id}/fuels";
+        $sheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($this->get("{$url}/excel?fuel_month=all")->assertOk()->assertDownload()->baseResponse->getFile()->getPathname())->getActiveSheet();
+        $this->assertSame(['42 TST 003', 'YAKIT RAPORU'], [$sheet->getCell('D2')->getValue(), $sheet->getCell('D1')->getValue()]);
+        $this->assertCount(1, $sheet->getDrawingCollection());
+        $this->assertDoesNotMatchRegularExpression('/&8\d/', $sheet->getHeaderFooter()->getOddFooter());
+        $this->assertSame('=1+1', $sheet->getCell('B12')->getCalculatedValue());
+        $this->assertEquals([200, 800, 2000], [$sheet->getCell('D13')->getCalculatedValue(), $sheet->getCell('G13')->getCalculatedValue(), $sheet->getCell('I13')->getCalculatedValue()]);
+        $this->assertSame('C62828', $sheet->getStyle('H11')->getFont()->getColor()->getRGB());
+
+        foreach (['fuel_month=all', 'fuel_month=2026-11', 'fuel_search=yok'] as $query) {
+            $this->assertStringStartsWith('%PDF', $this->get("{$url}/pdf?{$query}")->assertOk()->getContent());
+        }
+        \Laravel\Sanctum\Sanctum::actingAs(auth()->user());
+        $this->get("/api/v1/vehicles/{$this->vehicle->id}/fuels/excel?fuel_month=all")->assertOk()->assertDownload();
+        $other = Vehicle::withoutGlobalScopes()->where('company_id', '!=', 2)->first();
+        if ($other) {
+            $this->get("/vehicles/{$other->id}/fuels/pdf")->assertNotFound();
+        }
+        $this->actingAs(new User(['company_id' => 2, 'role' => 'staff', 'user_type' => 'staff', 'is_active' => true]));
+        $this->get("{$url}/pdf")->assertForbidden();
     }
 
     public function test_saving_returns_to_the_vehicle_only_when_opened_from_it(): void

@@ -342,6 +342,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/vehicles/{vehicle}/documents/{document}/file', 'file')->name('vehicles.documents.file');
     });
 
+    Route::get('/vehicles/{id}/fuels/{format}', \App\Http\Controllers\VehicleFuelExportController::class)->whereNumber('id')->whereIn('format', ['excel', 'pdf'])
+        ->middleware('permission:fuels.view')->name('vehicles.fuels.export');
+
     Route::delete('/vehicles/{vehicle}/documents/{document}', [VehicleController::class, 'deleteDocument'])
         ->middleware('permission:vehicles.view')
         ->name('vehicles.documents.destroy');

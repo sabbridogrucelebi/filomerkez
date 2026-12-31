@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import api from '../api/axios';
+import { downloadVehicleFuels } from '../api/downloadVehicleList';
 import { AuthContext } from '../context/AuthContext';
 import { EmptyState, FormField } from '../components';
 import DatePickerInput from '../components/DatePickerInput';
@@ -223,6 +224,11 @@ export default function VehicleFuelsScreen({ route, navigation }) {
                         <Text style={st.headerTitle}>Araç Yakıtları</Text>
                         <Text style={st.headerSubtitle}>{vehicle?.plate || 'Maliyet Takibi'}</Text>
                     </View>
+                    {hasPermission('reports.view') && (
+                        <TouchableOpacity style={[st.backBtn, { marginRight: 8 }]} accessibilityLabel="Yakıt raporunu indir" onPress={() => Alert.alert('Yakıt raporu', 'Hangi biçimde indirilsin?', [{ text: 'Vazgeç', style: 'cancel' }, { text: 'PDF', onPress: () => downloadVehicleFuels(vehicleId, vehicle?.plate, 'pdf') }, { text: 'Excel', onPress: () => downloadVehicleFuels(vehicleId, vehicle?.plate, 'excel') }])}>
+                            <Icon name="tray-arrow-down" size={20} color="#F8FAFC" />
+                        </TouchableOpacity>
+                    )}
                     <TouchableOpacity style={st.addHeaderBtn} onPress={openAdd}>
                         <Icon name="plus" size={24} color="#fff" style={{ textShadowColor: 'rgba(255,255,255,0.5)', textShadowRadius: 8 }} />
                     </TouchableOpacity>

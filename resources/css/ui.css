@@ -555,7 +555,7 @@ button.d-open:hover strong { color: rgb(var(--tx-royal-600)); }
 .f-chart { position: relative; min-width: 0; }
 .f-bars { display: flex; height: 172px; overflow-x: auto; scrollbar-width: none; }
 .f-bars::-webkit-scrollbar { display: none; }
-.f-bar { flex: 1 0 48px; max-width: 92px; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 7px; padding: 10px 0 3px; border-radius: 12px; color: rgb(var(--tx-n-500)); font-size: 13px; font-weight: 600; text-align: center; text-decoration: none; }
+.f-bar { flex: 1 0 48px; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 7px; padding: 10px 0 3px; border-radius: 12px; color: rgb(var(--tx-n-500)); font-size: 13px; font-weight: 600; text-align: center; text-decoration: none; }
 .f-bar > span { display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--hair); }
 .f-bar i { width: min(26px, 56%); height: var(--part); min-height: 3px; border-radius: 6px 6px 0 0; background: rgb(34 114 200 / .38); transition: background .2s; animation: f-rise .6s cubic-bezier(.22, 1, .36, 1); transform-origin: bottom; }
 @keyframes f-rise { from { transform: scaleY(0); } }
@@ -596,6 +596,7 @@ a.f-bar:focus-visible { outline: 2px solid #2272c8; outline-offset: -2px; }
 }
 @media (prefers-reduced-motion: reduce) { .f-bar i, .f-low { animation: none; } }
 .f-find { padding: 2px 20px 18px; }
+.f-find .v-end { align-items: center; }
 .f-table .d-name { width: 34%; padding-left: 20px; }
 .f-table .d-open > span { min-width: 0; }
 .f-table td[data-th='Litre'] { grid-area: litre; }
