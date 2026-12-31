@@ -335,9 +335,12 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:vehicles.view')
         ->name('vehicles.images.destroy');
 
-    Route::post('/vehicles/{vehicle}/documents', [VehicleController::class, 'uploadDocument'])
-        ->middleware('permission:vehicles.view')
-        ->name('vehicles.documents.store');
+    Route::middleware('permission:vehicles.view')->controller(\App\Http\Controllers\VehicleDocumentController::class)->group(function () {
+        Route::post('/vehicles/{vehicle}/documents', 'store')->name('vehicles.documents.store');
+        Route::post('/vehicles/{vehicle}/documents/mail', 'mail')->middleware('throttle:20,1')->name('vehicles.documents.mail');
+        Route::put('/vehicles/{vehicle}/documents/{document}', 'update')->name('vehicles.documents.update');
+        Route::get('/vehicles/{vehicle}/documents/{document}/file', 'file')->name('vehicles.documents.file');
+    });
 
     Route::delete('/vehicles/{vehicle}/documents/{document}', [VehicleController::class, 'deleteDocument'])
         ->middleware('permission:vehicles.view')

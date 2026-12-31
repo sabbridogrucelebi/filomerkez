@@ -166,7 +166,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\CheckCompa
     Route::get('/documents/options', [\App\Http\Controllers\Api\V1\DocumentApiController::class, 'options']);
     Route::post('/documents', [\App\Http\Controllers\Api\V1\DocumentApiController::class, 'store']);
     Route::get('/documents/{id}', [\App\Http\Controllers\Api\V1\DocumentApiController::class, 'show']);
-    Route::post('/documents/{id}', [\App\Http\Controllers\Api\V1\DocumentApiController::class, 'update']); // Since we might use FormData for files, POST is safer with _method=PUT
+    Route::match(['post', 'put'], '/documents/{id}', [\App\Http\Controllers\Api\V1\DocumentApiController::class, 'update']); // Since we might use FormData for files, POST is safer with _method=PUT
     Route::delete('/documents/{id}', [\App\Http\Controllers\Api\V1\DocumentApiController::class, 'destroy']);
     
     // Company Documents

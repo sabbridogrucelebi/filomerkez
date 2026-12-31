@@ -11,6 +11,7 @@ use App\Services\VehicleListPdf;
 use App\Models\Fuel;
 use App\Models\Trip;
 use App\Models\Document;
+use App\Services\VehicleDocuments;
 use App\Models\FuelStation;
 use App\Models\TrafficPenalty;
 use Illuminate\Http\Request;
@@ -287,34 +288,7 @@ class VehicleController extends Controller
 
         $fuelData = $tab === 'fuels' ? $this->fuelTab($vehicle) : null;
 
-        // Belge türü sıralama önceliği
-        $docTypeOrder = [
-            'Ruhsat' => 1,
-            'Muayene' => 2,
-            'Sigorta' => 3,
-            'Kasko' => 4,
-            'Egzoz' => 5,
-            'Koltuk Sigortası' => 6,
-            'İMM Poliçesi' => 7,
-            'Vergi / Harç' => 8,
-            'Diğer' => 9,
-        ];
-
-        $allVehicleDocuments = $vehicle->documents()->get();
-
-        $activeVehicleDocuments = $allVehicleDocuments->filter(function ($doc) {
-            return is_null($doc->archived_at)
-                && (is_null($doc->end_date) || $doc->end_date->startOfDay()->gte(now()->startOfDay()));
-        })->sortBy(function ($doc) use ($docTypeOrder) {
-            return $docTypeOrder[$doc->document_type] ?? 99;
-        })->values();
-
-        $archivedVehicleDocuments = $allVehicleDocuments->filter(function ($doc) {
-            return !is_null($doc->archived_at)
-                || (!is_null($doc->end_date) && $doc->end_date->startOfDay()->lt(now()->startOfDay()));
-        })->sortBy(function ($doc) use ($docTypeOrder) {
-            return $docTypeOrder[$doc->document_type] ?? 99;
-        })->values();
+        [$activeVehicleDocuments, $archivedVehicleDocuments] = VehicleDocuments::split($vehicle->documents()->get());
 
         $assignedDrivers = $vehicle->drivers()->where('is_active', true)->latest('id')->get();
 
@@ -785,59 +759,6 @@ class VehicleController extends Controller
             ->with('success', 'Araç resmi silindi.');
     }
 
-    public function uploadDocument(Request $request, Vehicle $vehicle)
-    {
-        $data = $request->validate([
-            'document_name' => 'required|string|max:255',
-            'document_type' => 'required|string|max:255',
-            'issuer_name' => 'nullable|string|max:255',
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
-            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx|max:20480',
-            'notes' => 'nullable|string',
-        ]);
-
-        $filePath = null;
-
-        if ($request->hasFile('file')) {
-            $filePath = $request->file('file')->store('vehicle-documents', 'public');
-        }
-
-        $vehicle->documents()
-            ->whereNull('archived_at')
-            ->where('document_type', $data['document_type'])
-            ->update(['archived_at' => now()]);
-
-        $vehicle->documents()->create([
-            'company_id' => auth()->user()->company_id,
-            'document_name' => $data['document_name'],
-            'document_type' => $data['document_type'],
-            'issuer_name' => $data['issuer_name'] ?? null,
-            'start_date' => $data['start_date'] ?? null,
-            'end_date' => $data['end_date'] ?? null,
-            'archived_at' => null,
-            'file_path' => $filePath,
-            'notes' => $data['notes'] ?? null,
-        ]);
-
-        \App\Models\ActivityLog::create([
-            'company_id'   => auth()->user()->company_id,
-            'user_id'      => auth()->id(),
-            'module'       => 'vehicles',
-            'action'       => 'document_uploaded',
-            'subject_type' => Vehicle::class,
-            'subject_id'   => $vehicle->id,
-            'title'        => 'Araç Belgesi Eklendi',
-            'description'  => "{$vehicle->plate} plakalı araca '{$data['document_name']}' belgesi eklendi.",
-            'ip_address'   => request()->ip(),
-            'user_agent'   => request()->userAgent(),
-        ]);
-
-        return redirect()
-            ->route('vehicles.show', ['vehicle' => $vehicle->id, 'tab' => 'documents'])
-            ->with('success', 'Belge başarıyla kaydedildi.');
-    }
-
     public function deleteDocument(Vehicle $vehicle, Document $document)
     {
         if ((int) $document->documentable_id !== (int) $vehicle->id || $document->documentable_type !== Vehicle::class) {
@@ -892,6 +813,7 @@ class VehicleController extends Controller
         }
 
         $filesAdded = 0;
+        $archivedIds = VehicleDocuments::split($vehicle->documents()->get())[1]->pluck('id');
         foreach ($validDocs as $document) {
             $absolutePath = Storage::disk('public')->path($document->file_path);
             
@@ -901,7 +823,7 @@ class VehicleController extends Controller
                     $extension = 'pdf'; // Fallback extension
                 }
 
-                $folder = (!is_null($document->archived_at) || (!is_null($document->end_date) && $document->end_date->isPast()))
+                $folder = $archivedIds->contains($document->id)
                     ? 'Arsiv_Belgeler'
                     : 'Aktif_Belgeler';
 

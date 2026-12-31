@@ -214,15 +214,18 @@ class VehicleReadService
         $vehicle = Vehicle::where('company_id', $companyId)->find($vehicleId);
         if (!$vehicle) return null;
 
-        $documents = $vehicle->documents()
-            ->latest()
-            ->get()
-            ->map(function ($doc) {
+        [$active, $archived] = VehicleDocuments::split($vehicle->documents()->get());
+        $archivedIds = $archived->pluck('id');
+        $documents = $active->concat($archived)
+            ->map(function ($doc) use ($archivedIds) {
                 return [
                     'id' => $doc->id,
                     'title' => $doc->document_name,
                     'type' => $doc->document_type,
-                    'file_url' => url(Storage::url($doc->file_path)),
+                    'file_url' => $doc->file_path ? url(Storage::url($doc->file_path)) : null,
+                    'notes' => $doc->notes,
+                    'is_archived' => $archivedIds->contains($doc->id),
+                    'archive_year' => VehicleDocuments::year($doc),
                     'start_date' => $doc->start_date ? $doc->start_date->toDateString() : null,
                     'end_date' => $doc->end_date ? $doc->end_date->toDateString() : null,
                     'is_expired' => $doc->isExpired(),

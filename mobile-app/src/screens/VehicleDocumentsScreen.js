@@ -10,27 +10,27 @@ import DatePickerInput from '../components/DatePickerInput';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
+import * as DocumentPicker from 'expo-document-picker';
+import * as Print from 'expo-print';
 
 const { width: W } = Dimensions.get('window');
 
-const PRIORITY_MAP = {
-    'ruhsat': 1,
-    'trafik': 2,
-    'sigorta': 2,
-    'muayene': 3,
-    'egzoz': 4,
-    'imm': 5,
-    'kasko': 6
+// Tür: [hazır belge adı, bitiş tarihi zorunlu mu] (web ile aynı, app/Services/VehicleDocuments.php)
+const TYPES = {
+    'Ruhsat': ['RUHSAT BELGESİ', false],
+    'Sigorta': ['SİGORTA POLİÇESİ', true],
+    'Muayene': ['MUAYENE RAPORU', true],
+    'Egzoz': ['EGZOZ MUAYENE RAPORU', true],
+    'Koltuk Sigortası': ['KOLTUK SİGORTASI', true],
+    'Güzergah Belgesi': ['GÜZERGAH BELGESİ', false],
+    'Kasko': ['KASKO POLİÇESİ', true],
+    'İMM Poliçesi': ['İMM POLİÇESİ', true],
+    'Vergi / Harç': ['', false],
+    'Diğer': ['', false],
 };
-
-const getDocumentPriority = (type, title) => {
-    const text = ((type || '') + ' ' + (title || '')).toLowerCase();
-    let priority = 99;
-    for (const [key, val] of Object.entries(PRIORITY_MAP)) {
-        if (text.includes(key)) { if (val < priority) priority = val; }
-    }
-    return priority;
-};
+const MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+const extOf = (url) => (url || '').split('.').pop().toLowerCase();
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 export default function VehicleDocumentsScreen({ route, navigation }) {
     const { hasPermission } = useContext(AuthContext);
@@ -45,6 +45,8 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
     const [saving, setSaving] = useState(false);
     const [file, setFile] = useState(null);
     const [editingId, setEditingId] = useState(null);
+    const [renewing, setRenewing] = useState(null);
+    const [year, setYear] = useState(0);
     const [formData, setFormData] = useState({ document_type: '', document_name: '', start_date: '', end_date: '', notes: '' });
 
     const fetchDocuments = async (isRefreshing = false) => {
@@ -53,14 +55,8 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
         try {
             const r = await api.get(`/v1/vehicles/${vehicleId}/documents`);
             if (r.data.success) {
-                let docs = r.data.data.documents || [];
-                docs.sort((a, b) => {
-                    const pA = getDocumentPriority(a.type, a.title);
-                    const pB = getDocumentPriority(b.type, b.title);
-                    if (pA !== pB) return pA - pB;
-                    return new Date(a.end_date || '2099-01-01') - new Date(b.end_date || '2099-01-01');
-                });
-                setDocuments(docs);
+                // Sıralama sunucudan gelir
+                setDocuments(r.data.data.documents || []);
             }
         } catch (e) { console.error(e); } 
         finally { setLoading(false); setRefreshing(false); }
@@ -68,10 +64,9 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
 
     useEffect(() => { fetchDocuments(); }, [vehicleId]);
 
-    const activeDocs = documents.filter(d => !d.is_expired);
-    let archivedDocs = documents.filter(d => d.is_expired);
-    archivedDocs.sort((a, b) => new Date(b.end_date || '1900-01-01') - new Date(a.end_date || '1900-01-01'));
-    const displayDocs = showArchive ? archivedDocs : activeDocs;
+    const archivedDocs = documents.filter(d => d.is_archived);
+    const years = [...new Set(archivedDocs.map(d => d.archive_year))];
+    const displayDocs = showArchive ? archivedDocs.filter(d => !year || d.archive_year === year) : documents.filter(d => !d.is_archived);
 
     const pickImage = async () => {
         let result = await ImagePicker.launchImageLibraryAsync({
@@ -81,9 +76,45 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
         if (!result.canceled) setFile(result.assets[0]);
     };
 
+    const pickFile = async () => {
+        const result = await DocumentPicker.getDocumentAsync({ type: ['application/pdf', 'image/*'], copyToCacheDirectory: true });
+        if (!result.canceled) setFile(result.assets[0]);
+    };
+
+    const pickType = (type) => setFormData(p => ({
+        ...p, document_type: type,
+        document_name: !p.document_name || Object.values(TYPES).some(t => t[0] === p.document_name) ? (TYPES[type]?.[0] || '') : p.document_name,
+    }));
+
+    const openRenew = (item) => {
+        if (!hasPermission('documents.create')) { Alert.alert('Yetki Yok', 'Yeni belge ekleme yetkiniz yok.'); return; }
+        setEditingId(null);
+        setRenewing(item);
+        setFormData({ document_type: item.type || '', document_name: item.title || '', start_date: today(), end_date: '', notes: '' });
+        setFile(null);
+        setModalVisible(true);
+    };
+
+    const handlePrint = async (item) => {
+        const ext = extOf(item.file_url);
+        if (!MIME[ext]) { Alert.alert('Bilgi', 'Bu dosya türü yazdırılamaz, paylaşarak açabilirsiniz.'); return; }
+        try {
+            if (ext === 'pdf') {
+                const { uri, status } = await FileSystem.downloadAsync(encodeURI(item.file_url), `${FileSystem.cacheDirectory}yazdir_${item.id}.pdf`);
+                if (status !== 200) throw new Error('Dosya indirilemedi');
+                await Print.printAsync({ uri });
+            } else {
+                await Print.printAsync({ html: `<img src="${encodeURI(item.file_url)}" style="max-width:100%">` });
+            }
+        } catch (e) {
+            if (!/cancel|did not complete/i.test(e.message || '')) Alert.alert('Hata', 'Yazdırma başlatılamadı.');
+        }
+    };
+
     const openEdit = (item) => {
         if (!hasPermission('documents.edit')) { Alert.alert('Yetki Yok', 'Belge düzenleme yetkiniz yok.'); return; }
         setEditingId(item.id);
+        setRenewing(null);
         setFormData({
             document_type: item.type || '',
             document_name: item.title || '',
@@ -99,6 +130,12 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
         if (!formData.document_type || !formData.document_name) {
             Alert.alert('Eksik Bilgi', 'Belge Türü ve Belge Adı zorunludur.'); return;
         }
+        if (TYPES[formData.document_type]?.[1] && !formData.end_date) {
+            Alert.alert('Eksik Bilgi', 'Bu belge türünde bitiş tarihi zorunludur.'); return;
+        }
+        if (formData.start_date && formData.end_date && formData.end_date < formData.start_date) {
+            Alert.alert('Tarih Hatası', 'Bitiş, başlangıçtan önce olamaz.'); return;
+        }
         setSaving(true);
         try {
             const data = new FormData();
@@ -109,16 +146,15 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
             if (formData.start_date) data.append('start_date', formData.start_date);
             if (formData.end_date) data.append('end_date', formData.end_date);
             if (formData.notes) data.append('notes', formData.notes);
+            if (renewing) data.append('replaces_id', renewing.id);
             
             if (file) {
-                const fName = file.uri.split('/').pop();
-                const match = /\.(\w+)$/.exec(fName);
-                const type = match ? `image/${match[1]}` : `image`;
+                const fName = file.name || file.uri.split('/').pop();
+                const type = file.mimeType || MIME[extOf(fName)] || 'image/jpeg';
                 data.append('file', { uri: file.uri, name: fName, type });
             }
 
             if (editingId) {
-                data.append('_method', 'PUT');
                 await api.post(`/v1/documents/${editingId}`, data, { headers: { 'Content-Type': 'multipart/form-data' }});
             } else {
                 await api.post('/v1/documents', data, { headers: { 'Content-Type': 'multipart/form-data' }});
@@ -128,7 +164,7 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
             setFormData({ document_type: '', document_name: '', start_date: '', end_date: '', notes: '' });
             setFile(null);
             fetchDocuments();
-            Alert.alert('Başarılı', 'Belge eklendi.');
+            Alert.alert('Başarılı', editingId ? 'Belge güncellendi.' : 'Belge eklendi.');
         } catch (e) {
             Alert.alert('Hata', 'Kaydedilemedi: ' + (e.response?.data?.message || e.message));
         } finally { setSaving(false); }
@@ -185,10 +221,10 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
         }
     };
 
-    const getStatusInfo = (endDate, isExpired) => {
-        if (isExpired) return { color: '#EF4444', bg: '#FEF2F2', text: 'ARŞİVDE / SÜRESİ DOLDU' };
-        if (!endDate) return { color: '#94A3B8', bg: '#F1F5F9', text: 'Tanımsız' };
-        const diff = Math.ceil((new Date(endDate) - new Date()) / 86400000);
+    const getStatusInfo = (item) => {
+        if (item.is_archived) return { color: '#64748B', bg: '#F1F5F9', text: `Arşiv · ${item.archive_year}` };
+        if (!item.end_date) return { color: '#64748B', bg: '#F1F5F9', text: 'Süresiz' };
+        const diff = Math.round((new Date(item.end_date) - new Date(today())) / 86400000);
         if (diff < 0) return { color: '#EF4444', bg: '#FEF2F2', text: `${Math.abs(diff)} gün geçti` };
         if (diff <= 30) return { color: '#F59E0B', bg: '#FFFBEB', text: `${diff} gün kaldı` };
         return { color: '#10B981', bg: '#ECFDF5', text: `${diff} gün kaldı` };
@@ -205,7 +241,7 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
             ]).start();
         }, []);
 
-        const status = getStatusInfo(item.end_date, item.is_expired);
+        const status = getStatusInfo(item);
         
         return (
             <Animated.View style={{ opacity: opacityAnim, transform: [{ translateY: slideAnim }], marginBottom: 16 }}>
@@ -219,9 +255,16 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                             <Text style={st.docName}>{item.title || 'İsimsiz Belge'}</Text>
                         </View>
                         <View style={{ flexDirection: 'row' }}>
-                            <TouchableOpacity onPress={() => openEdit(item)} style={{ padding: 6 }}>
-                                <Icon name="pencil-outline" size={20} color="#60A5FA" />
-                            </TouchableOpacity>
+                            {!item.is_archived && item.is_expired && (
+                                <TouchableOpacity onPress={() => openRenew(item)} style={{ padding: 6 }} accessibilityLabel="Belgeyi yenile">
+                                    <Icon name="refresh" size={20} color="#34D399" />
+                                </TouchableOpacity>
+                            )}
+                            {!item.is_archived && (
+                                <TouchableOpacity onPress={() => openEdit(item)} style={{ padding: 6 }} accessibilityLabel="Belgeyi düzenle">
+                                    <Icon name="pencil-outline" size={20} color="#60A5FA" />
+                                </TouchableOpacity>
+                            )}
                             <TouchableOpacity onPress={() => confirmDelete(item.id)} style={{ padding: 6 }}>
                                 <Icon name="trash-can-outline" size={20} color="#F87171" />
                             </TouchableOpacity>
@@ -252,20 +295,21 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                         </View>
                     </View>
 
-                    <View style={st.actionRow}>
+                    {!!item.notes && <Text style={[st.dateLabel, { marginTop: 10 }]}>{item.notes}</Text>}
+                    {item.file_url ? <View style={st.actionRow}>
                         <TouchableOpacity style={[st.actionBtn, { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]} onPress={() => handleView(item.file_url)}>
                             <Icon name="eye-outline" size={16} color="#60A5FA" />
                             <Text style={[st.actionText, { color: '#60A5FA' }]}>Görüntüle</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={[st.actionBtn, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]} onPress={() => handleView(item.file_url)}>
-                            <Icon name="cloud-download-outline" size={16} color="#34D399" />
-                            <Text style={[st.actionText, { color: '#34D399' }]}>İndir</Text>
+                        <TouchableOpacity style={[st.actionBtn, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]} onPress={() => handlePrint(item)}>
+                            <Icon name="printer-outline" size={16} color="#34D399" />
+                            <Text style={[st.actionText, { color: '#34D399' }]}>Yazdır</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={[st.actionBtn, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]} onPress={() => handleShare(item)}>
                             <Icon name="share-variant-outline" size={16} color="#FBBF24" />
                             <Text style={[st.actionText, { color: '#FBBF24' }]}>Paylaş</Text>
                         </TouchableOpacity>
-                    </View>
+                    </View> : <Text style={[st.dateLabel, { marginTop: 10 }]}>Dosya eklenmedi</Text>}
                 </BlurView>
             </Animated.View>
         );
@@ -289,6 +333,7 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                         onPress={() => {
                             if(!hasPermission('documents.create')) { Alert.alert('Yetki Yok', 'Yeni belge ekleme yetkiniz yok.'); return; }
                             setEditingId(null);
+                            setRenewing(null);
                             setFormData({ document_type: '', document_name: '', start_date: '', end_date: '', notes: '' });
                             setFile(null);
                             setModalVisible(true);
@@ -300,12 +345,21 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                 
                 <View style={st.tabsWrapper}>
                     <TouchableOpacity style={[st.tabBtn, !showArchive && st.tabBtnActive]} onPress={() => setShowArchive(false)}>
-                        <Text style={[st.tabText, !showArchive && st.tabTextActive]}>Aktif Belgeler</Text>
+                        <Text style={[st.tabText, !showArchive && st.tabTextActive]}>Güncel Belgeler</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={[st.tabBtn, showArchive && st.tabBtnActive]} onPress={() => setShowArchive(true)}>
                         <Text style={[st.tabText, showArchive && st.tabTextActive]}>Arşiv Belgeler</Text>
                     </TouchableOpacity>
                 </View>
+                {showArchive && years.length > 1 && (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10 }}>
+                        {[0, ...years].map(y => (
+                            <TouchableOpacity key={y} style={[st.tabBtn, { flex: 0, paddingHorizontal: 16 }, year === y && st.tabBtnActive]} onPress={() => setYear(y)}>
+                                <Text style={[st.tabText, year === y && st.tabTextActive]}>{y || 'Tümü'}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </ScrollView>
+                )}
             </View>
 
             {loading ? (
@@ -327,14 +381,24 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                 <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={st.modalOverlay}>
                     <View style={st.modalContent}>
                         <View style={st.modalHeader}>
-                            <Text style={st.modalTitle}>Yeni Belge Yükle</Text>
+                            <Text style={st.modalTitle}>{renewing ? 'Belgeyi Yenile' : editingId ? 'Belgeyi Düzenle' : 'Yeni Belge Yükle'}</Text>
                             <TouchableOpacity onPress={() => setModalVisible(false)} style={st.modalClose}>
                                 <Icon name="close" size={24} color="#64748B" />
                             </TouchableOpacity>
                         </View>
                         <ScrollView style={{ padding: 20 }}>
                             <Text style={st.inputLabel}>BELGE TÜRÜ</Text>
-                            <FormField value={formData.document_type} onChangeText={t => setFormData({...formData, document_type: t})} placeholder="Örn: Ruhsat, Kasko" />
+                            {renewing && <Text style={[st.inputLabel, { marginBottom: 10 }]}>{renewing.title} silinmez, arşivde saklanır.</Text>}
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+                                {Object.keys(TYPES).map(type => {
+                                    const on = formData.document_type === type;
+                                    return (
+                                        <TouchableOpacity key={type} onPress={() => pickType(type)} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: on ? '#2272C8' : 'rgba(100,116,139,0.18)' }}>
+                                            <Text style={{ fontSize: 13, fontWeight: '700', color: on ? '#fff' : '#64748B' }}>{type}</Text>
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
                             
                             <Text style={st.inputLabel}>BELGE ADI / NUMARASI</Text>
                             <FormField value={formData.document_name} onChangeText={t => setFormData({...formData, document_name: t})} placeholder="Belge adını girin" />
@@ -345,7 +409,7 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                                     <DatePickerInput value={formData.start_date} onChange={d => setFormData({...formData, start_date: d})} />
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <Text style={st.inputLabel}>BİTİŞ</Text>
+                                    <Text style={st.inputLabel}>{TYPES[formData.document_type]?.[1] ? 'BİTİŞ *' : 'BİTİŞ'}</Text>
                                     <DatePickerInput value={formData.end_date} onChange={d => setFormData({...formData, end_date: d})} />
                                 </View>
                             </View>
@@ -353,8 +417,13 @@ export default function VehicleDocumentsScreen({ route, navigation }) {
                             <Text style={st.inputLabel}>BELGE DOSYASI</Text>
                             <TouchableOpacity style={st.fileBtn} onPress={pickImage}>
                                 <Icon name="camera-plus" size={24} color="#3B82F6" />
-                                <Text style={st.fileBtnText}>{file ? 'Resim Seçildi' : 'Dosya/Resim Seç'}</Text>
+                                <Text style={st.fileBtnText}>Fotoğraf Seç</Text>
                             </TouchableOpacity>
+                            <TouchableOpacity style={st.fileBtn} onPress={pickFile}>
+                                <Icon name="file-upload-outline" size={24} color="#3B82F6" />
+                                <Text style={st.fileBtnText}>PDF veya Dosya Seç</Text>
+                            </TouchableOpacity>
+                            {file && <Text style={[st.inputLabel, { marginBottom: 10 }]}>Seçilen: {file.name || file.fileName || 'fotoğraf'}</Text>}
 
                             <Text style={st.inputLabel}>NOTLAR</Text>
                             <FormField value={formData.notes} onChangeText={t => setFormData({...formData, notes: t})} placeholder="Açıklama..." multiline numberOfLines={3} style={{ height: 80, textAlignVertical: 'top' }} />

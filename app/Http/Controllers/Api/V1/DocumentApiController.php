@@ -4,7 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Document;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Fleet\Vehicle;
+use App\Services\VehicleDocuments;
 
 class DocumentApiController extends BaseApiController
 {
@@ -70,9 +71,18 @@ class DocumentApiController extends BaseApiController
             'document_name' => 'required|string|max:255',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date',
-            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx|max:20480',
             'notes' => 'nullable|string',
         ]);
+
+        if ($validated['owner_type'] === 'vehicle') {
+            [$vehicle, $data] = $this->vehicleInput($request, $validated['owner_id']);
+            if (!$vehicle) {
+                return $this->errorResponse('Araç bulunamadı.', 404);
+            }
+
+            return $this->successResponse(VehicleDocuments::store($vehicle, $data, $request->file('file')), 'Belge kaydı başarıyla eklendi.', 201);
+        }
 
         $validated['company_id'] = $this->getCompanyId();
         $validated['documentable_type'] = $validated['owner_type'] === 'vehicle' ? \App\Models\Fleet\Vehicle::class : \App\Models\Fleet\Driver::class;
@@ -112,18 +122,26 @@ class DocumentApiController extends BaseApiController
             'document_name' => 'required|string|max:255',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date',
-            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx|max:20480',
             'notes' => 'nullable|string',
         ]);
+
+        if ($document->isVehicleDocument()) {
+            [$vehicle, $data] = $this->vehicleInput($request, $document->documentable_id);
+            if (!$vehicle) {
+                return $this->errorResponse('Araç bulunamadı.', 404);
+            }
+            VehicleDocuments::update($document, $data, $request->file('file'));
+
+            return $this->successResponse($document, 'Belge kaydı başarıyla güncellendi.');
+        }
 
         $validated['documentable_type'] = $validated['owner_type'] === 'vehicle' ? \App\Models\Fleet\Vehicle::class : \App\Models\Fleet\Driver::class;
         $validated['documentable_id'] = $validated['owner_id'];
         unset($validated['owner_type'], $validated['owner_id']);
 
+        // Yüklenmiş eski dosya silinmez, diskte kalır
         if ($request->hasFile('file')) {
-            if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
-                Storage::disk('public')->delete($document->file_path);
-            }
             $file = $request->file('file');
             $path = $file->store("documents/{$this->getCompanyId()}", 'public');
             $validated['file_path'] = $path;
@@ -132,6 +150,15 @@ class DocumentApiController extends BaseApiController
         $document->update($validated);
 
         return $this->successResponse($document, 'Belge kaydı başarıyla güncellendi.');
+    }
+
+    /** Araç belgelerinde web ile aynı kurallar geçerlidir. */
+    private function vehicleInput(Request $request, $vehicleId): array
+    {
+        return [
+            Vehicle::where('company_id', $this->getCompanyId())->find($vehicleId),
+            $request->validate(VehicleDocuments::rules($request->input('document_type')), VehicleDocuments::MESSAGES),
+        ];
     }
 
     /**
