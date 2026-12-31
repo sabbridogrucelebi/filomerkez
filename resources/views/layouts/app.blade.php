@@ -164,7 +164,7 @@
         @endunless
         <div @class(['top-title', 'is-lead' => View::hasSection('eyebrow')])>
             @hasSection('eyebrow')<span class="top-eyebrow">@yield('eyebrow')</span>@endif
-            <h1>@yield('title', $pageName)</h1>
+            <h1>@yield('title', $pageName)@hasSection('badge')<span class="top-badge">@yield('badge')</span>@endif</h1>
             <p>@yield('subtitle', 'Mehmet Çelebi Turizm')</p>
         </div>
         @hasSection('actions')<div class="top-actions">@yield('actions')</div>@endif

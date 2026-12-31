@@ -2,6 +2,7 @@
 
 @section('title', $vehicle->plate)
 @section('eyebrow', 'Araçlar')
+@section('badge', 'Araç Detay Sayfası')
 @section('subtitle', implode(' · ', array_filter([trim("{$vehicle->brand} {$vehicle->model}") ?: 'Marka girilmemiş', $vehicle->vehicle_type, $vehicle->model_year ? "{$vehicle->model_year} model" : null, $vehicle->seat_count ? "{$vehicle->seat_count} koltuk" : null, $vehicle->is_active ? null : 'Pasif'])))
 @section('actions')
     @if(auth()->user()->hasPermission('vehicles.edit'))<a class="v-btn is-main" href="{{ route('vehicles.edit', $vehicle) }}"><x-ico name="edit" />Düzenle</a>@endif

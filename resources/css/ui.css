@@ -280,6 +280,36 @@ details.v-more[open] > summary { margin-bottom: 10px; }
 .is-kpi .v-stat.is-late small { justify-self: start; margin: 5px 0 -3px -4px; padding: 3px 9px; border-radius: 10px; background: #fff; color: #b3261e; font-weight: 700; text-shadow: none; }
 .v-flash.is-soft { background: rgb(var(--bg-gold-100)); color: rgb(var(--tx-gold-800)); font-weight: 500; }
 .v-trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+/* Süre tüpleri: yatay cam tüp, sıvısı soldan dolu */
+.v-tubes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 10px; }
+.v-tube { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 9px 10px; border-radius: 14px; color: rgb(var(--tx-n-900)); text-decoration: none; transition: background .2s; }
+a.v-tube:hover { background: rgb(var(--tone) / .1); }
+.v-tube em { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 14px; font-style: normal; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.v-tube em img { flex: none; width: 22px; height: 22px; filter: drop-shadow(0 2px 2px rgb(7 25 54 / .22)); }
+.v-tube b { order: 1; font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v-tube small { color: rgb(var(--tx-n-500)); font-size: 13px; font-weight: 600; letter-spacing: 0; }
+.v-tube time { order: 2; margin-top: -6px; color: rgb(var(--tx-n-500)); font-size: 13px; font-variant-numeric: tabular-nums; }
+.v-glass { position: relative; height: 18px; overflow: hidden; border-radius: 9px 5px 5px 9px; background: rgb(var(--tone) / .1); box-shadow: inset 0 0 0 1.5px rgb(var(--tone) / .3), 0 6px 10px -7px rgb(var(--tone) / .5); transform: translateZ(0); }
+.v-glass::before { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: inherit; background: linear-gradient(180deg, transparent 12%, rgb(255 255 255 / .55) 20%, rgb(255 255 255 / .12) 42%, transparent 46%); }
+.v-glass i { position: absolute; inset: 0 auto 0 0; width: var(--fill); min-width: 6px; background: linear-gradient(90deg, rgb(var(--tone)), rgb(var(--tone) / .82)); animation: tube-drain 1.5s cubic-bezier(.22, 1, .36, 1); }
+.v-glass i::before { content: ''; position: absolute; top: 0; left: calc(100% - .5px); width: 4px; height: 54px; background: rgb(var(--tone) / .82); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 28' preserveAspectRatio='none'%3E%3Cpath d='M3 0Q9 7 3 14T3 28H0V0Z'/%3E%3C/svg%3E") 0 0 / 4px 18px repeat-y; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 28' preserveAspectRatio='none'%3E%3Cpath d='M3 0Q9 7 3 14T3 28H0V0Z'/%3E%3C/svg%3E") 0 0 / 4px 18px repeat-y; animation: tube-wave 2.4s linear infinite; }
+.v-glass i::after { content: ''; position: absolute; left: 16px; bottom: 2px; width: 4px; height: 4px; border-radius: 50%; background: rgb(255 255 255 / .65); box-shadow: 22px -2px 0 -1px rgb(255 255 255 / .6), 47px 1px 0 -.5px rgb(255 255 255 / .55); animation: tube-bubble 3.2s ease-in infinite; }
+@keyframes tube-drain { from { width: 100%; } }
+@keyframes tube-wave { to { transform: translateY(-18px); } }
+@keyframes tube-bubble { 0% { opacity: 0; transform: none; } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px); } }
+.v-tube.is-warn :is(b, small) { color: rgb(var(--tx-gold-700)); }
+.v-tube.is-bad { --tone: 226 66 58 !important; }
+.v-tube.is-bad :is(b, small) { color: rgb(var(--tx-crimson-600)); }
+.v-tube.is-bad .v-glass i::after { display: none; }
+.v-tube.is-none { --tone: 142 142 147 !important; }
+.v-tube.is-none em img { filter: grayscale(1); opacity: .5; }
+.v-tube.is-none .v-glass { box-shadow: inset 0 0 0 2px rgb(var(--tone) / .25); }
+.v-tube.is-none .v-glass i { display: none; }
+.v-tube.is-none :is(em, b) { color: rgb(var(--tx-n-500)); }
+.v-tube.is-none b { font-size: 14.5px; font-weight: 600; letter-spacing: 0; line-height: 1.4; }
+@media (max-width: 1365px) { .v-tubes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .v-tubes { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 6px; } }
+@media (prefers-reduced-motion: reduce) { .v-glass i, .v-glass i::before, .v-glass i::after { animation: none; } }
 .v-person { display: flex; align-items: center; gap: 14px; padding: 4px 0 10px; }
 .v-person > img { flex: none; width: 52px; height: 52px; filter: drop-shadow(0 5px 5px rgb(7 25 54 / .25)); }
 .v-person strong { font-size: 18px; font-weight: 700; }

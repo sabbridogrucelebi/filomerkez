@@ -27,6 +27,37 @@ const getVehicleImage = (type) => {
 const fmtKm = (v) => new Intl.NumberFormat('tr-TR').format(v || 0);
 const fmtMoney = (v) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 0 }).format(v || 0);
 import { AuthContext } from '../context/AuthContext';
+const formatDate = (d) => d ? new Date(d).toLocaleDateString('tr-TR') : '-';
+
+// Süre tüpü: dolusu bir yıl, gün geçtikçe sıvısı azalır. Girilmemiş olanlar sona dizilir (web ile aynı).
+function Tube({ label, date, info, icon, tone }) {
+    const days = date ? Math.round((new Date(`${String(date).slice(0, 10)}T00:00:00`) - new Date().setHours(0, 0, 0, 0)) / 86400000) : null;
+    const late = days !== null && days < 0;
+    const colors = late ? ['#F26A62', '#E2423A'] : tone;
+    const level = useRef(new Animated.Value(1)).current;
+    useEffect(() => {
+        Animated.timing(level, { toValue: Math.max(0.03, Math.min(1, (days || 0) / 365)), duration: 1500, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    }, [days]);
+    return (
+        <View style={st.tube} accessible accessibilityLabel={`${label}: ${date ? info.text : 'girilmemiş'}`}>
+            <View style={st.tubeTop}>
+                <Image source={emoji(icon)} style={[{ width: 22, height: 22 }, !date && { opacity: 0.4 }]} resizeMode="contain" />
+                <Text style={[st.dateLabel, !date && st.dateNone]} numberOfLines={1}>{label}</Text>
+            </View>
+            <View style={[st.glass, { borderColor: date ? `${colors[0]}66` : 'rgba(142,142,147,0.4)' }]}>
+                {!!date && (
+                    <Animated.View style={{ height: '100%', width: level.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }}>
+                        <LinearGradient colors={colors} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ flex: 1, borderRightWidth: 2, borderRightColor: 'rgba(255,255,255,0.5)' }} />
+                    </Animated.View>
+                )}
+                <View style={st.shine} />
+            </View>
+            <Text style={[st.dateValue, !date && [st.dateNone, { fontSize: 14, fontWeight: '600' }], late && { color: '#FF8A80' }, days !== null && days >= 0 && days <= 30 && { color: '#FBBF24' }]}>{!date ? 'Girilmemiş' : days === 0 ? 'Bugün bitiyor' : `${Math.abs(days)} gün ${late ? 'geçti' : 'kaldı'}`}</Text>
+            <Text style={[st.dateNote, st.dateNone]}>{date ? `Bitiş ${formatDate(date)}` : 'Tarih yok'}</Text>
+        </View>
+    );
+}
+
 function CopyRow({ label, value, first }) {
     const [copied, setCopied] = useState(false);
     const empty = value === null || value === undefined || value === '';
@@ -115,7 +146,6 @@ export default function VehicleDetailScreen({ route, navigation }) {
         return { text: `${diff} gün kaldı`, days: diff, color: '#10B981' };
     };
 
-    const formatDate = (d) => d ? new Date(d).toLocaleDateString('tr-TR') : '-';
 
     if (!v) return <View style={st.loaderWrap}><Text style={{ color: '#94A3B8', fontSize: 16 }}>Araç bulunamadı</Text></View>;
 
@@ -248,16 +278,7 @@ export default function VehicleDetailScreen({ route, navigation }) {
                                 { label: 'İMM', date: v.imm_end_date, info: imm, icon: 'Objects/Page Facing Up', tone: ['#A873F3', '#804DCA'] },
                                 { label: 'Koltuk sigortası', date: v.seat_insurance_end_date, info: seat, icon: 'Travel and places/Seat', tone: ['#3BB4CA', '#128BA1'] },
                                 { label: 'Egzoz', date: v.exhaust_date, info: exhaust, icon: 'Travel and places/Automobile', tone: ['#5C92F6', '#346CCB'] },
-                            ].map((item) => (
-                                <LinearGradient key={item.label} colors={item.date ? item.tone : ['#1C1C1E', '#1C1C1E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.dateCard}>
-                                    <View style={st.dateTop}>
-                                        <Text style={[st.dateLabel, !item.date && st.dateNone]} numberOfLines={1}>{item.label}</Text>
-                                        <Image source={emoji(item.icon)} style={[{ width: 26, height: 26 }, !item.date && { opacity: 0.45 }]} resizeMode="contain" />
-                                    </View>
-                                    <Text style={[st.dateValue, !item.date && st.dateNone]}>{item.date ? item.info.text : 'Girilmemiş'}</Text>
-                                    <Text style={[st.dateNote, !item.date && st.dateNone]}>{item.date ? formatDate(item.date) : 'Tarih yok'}</Text>
-                                </LinearGradient>
-                            ))}
+                            ].sort((a, b) => (a.date ? 0 : 1) - (b.date ? 0 : 1)).map((item) => <Tube key={item.label} {...item} />)}
                         </View>
                     </View>
 
@@ -426,12 +447,14 @@ const st = StyleSheet.create({
     sectionTitle: { fontSize: 18, fontWeight: '900', color: '#F8FAFC', marginBottom: 16, letterSpacing: -0.3, textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 4 },
 
     // Date cards
-    dateGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-    dateCard: { width: '48%', flexGrow: 1, minHeight: 108, padding: 14, borderRadius: 18 },
-    dateTop: { flex: 1, flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
-    dateLabel: { flex: 1, color: '#FFF', fontSize: 13, fontWeight: '700' },
-    dateValue: { color: '#FFF', fontSize: 18, fontWeight: '800' },
-    dateNote: { color: '#FFF', fontSize: 13, fontWeight: '500', marginTop: 2 },
+    dateGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 18, padding: 8, paddingVertical: 14, borderRadius: 18, backgroundColor: '#1C1C1E' },
+    tube: { width: '50%', paddingHorizontal: 8, gap: 6 },
+    tubeTop: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+    glass: { height: 18, overflow: 'hidden', borderWidth: 1.5, borderTopLeftRadius: 9, borderBottomLeftRadius: 9, borderTopRightRadius: 5, borderBottomRightRadius: 5, backgroundColor: 'rgba(255,255,255,0.05)' },
+    shine: { position: 'absolute', top: 3, left: 8, right: 5, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.28)' },
+    dateLabel: { flex: 1, color: '#F8FAFC', fontSize: 14, fontWeight: '600' },
+    dateValue: { color: '#F8FAFC', fontSize: 16, fontWeight: '800' },
+    dateNote: { fontSize: 13, fontWeight: '500' },
     person: { padding: 16, paddingBottom: 4, borderRadius: 18, backgroundColor: '#1C1C1E' },
     personName: { color: '#F8FAFC', fontSize: 18, fontWeight: '700', marginBottom: 8 },
     copyRow: { flexDirection: 'row', gap: 10, minHeight: 46, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.14)' },

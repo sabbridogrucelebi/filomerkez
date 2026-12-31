@@ -3,16 +3,42 @@
     $tabUrl = fn (string $key) => route('vehicles.show', ['vehicle' => $vehicle, 'tab' => $key]);
     $seesDocuments = in_array('documents', $tabs);
     $inspection = $left($deadlines[0][2])[1];
+    // Girilmemiş olanlar en sağda toplanır
+    $deadlines = collect($deadlines)->sortBy(fn ($d) => $d[2] ? 0 : 1);
 @endphp
-{{-- 1. Süreler: kaç gün kaldı ya da geçti --}}
-<div class="v-stats is-kpi is-two" aria-label="Belge süreleri">
+{{-- 1. Süreler: her tüp bir yıldır, gün geçtikçe sıvısı azalır --}}
+<section class="v-card v-tubes" aria-label="Belge süreleri">
     @foreach($deadlines as [$label, $image, $date, $tone])
-        @php [$text, $state] = $left($date); $parts = explode(' ', $text); @endphp
-        <x-kpi :label="$label" icon="emoji/{{ $image }}" :tone="$tone" :empty="!$date" :class="$state === 'is-bad' ? 'is-late' : ''" :href="$seesDocuments ? $tabUrl('documents') : null"
-            :value="!$date ? 'Girilmemiş' : (count($parts) === 3 ? $parts[0] . ' gün' : 'Bugün')"
-            :note="!$date ? 'Tarih yok' : ($state === 'is-bad' ? 'geçti' : (count($parts) === 3 && $parts[1] === 'gün' ? 'kaldı' : 'bitiyor')) . ' · ' . $date->format('d.m.Y')" />
+        @php
+            $days = $date ? (int) now()->startOfDay()->diffInDays($date->copy()->startOfDay(), false) : null;
+            $state = $left($date)[1];
+            $tag = $seesDocuments ? 'a' : 'div';
+        @endphp
+        <{{ $tag }} @if($seesDocuments) href="{{ $tabUrl('documents') }}" @endif @class(['v-tube', $state, 'is-none' => !$date]) style="--tone:{{ $tone }};--fill:{{ $date ? max(0, min(100, round($days / 365 * 100, 1))) : 0 }}%">
+            <em><img src="{{ asset("assets/emoji/{$image}.webp") }}" alt="">{{ $label }}</em>
+            @if($date)
+                <b><span data-days="{{ abs($days) }}">{{ $days === 0 ? 'Bugün' : abs($days) }}</span>{{ $days === 0 ? '' : ' gün' }} <small>{{ $days < 0 ? 'geçti' : ($days === 0 ? 'bitiyor' : 'kaldı') }}</small></b>
+            @else
+                <b>Girilmemiş</b>
+            @endif
+            <span class="v-glass" aria-hidden="true"><i></i></span>
+            @if($date)<time datetime="{{ $date->toDateString() }}">Bitiş {{ $date->format('d.m.Y') }}</time>@else<time>Tarih yok</time>@endif
+        </{{ $tag }}>
     @endforeach
-</div>
+</section>
+<script>
+    // Açılışta sayılar sıvıyla birlikte geri sayar
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.v-tube:not(.is-bad) [data-days]').forEach((el) => {
+        const end = +el.dataset.days, from = Math.max(365, end), start = performance.now();
+        if (!end) return;
+        const step = (now) => {
+            const t = Math.min(1, Math.max(0, now - start) / 1500);
+            el.textContent = Math.round(from + (end - from) * (1 - (1 - t) ** 3));
+            if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    });
+</script>
 @if(in_array($inspection, ['is-warn', 'is-bad']))
     <p class="v-flash is-soft">Muayene {{ $inspection === 'is-bad' ? 'süresi geçti' : 'zamanı yaklaşıyor' }}. <a class="v-link" href="https://www.tuvturk.com.tr/hizmetlerimiz/hizli-islemler/arac-muayene-randevusu-alma" target="_blank" rel="noopener">TÜVTÜRK'ten randevu al</a></p>
 @endif

@@ -200,6 +200,8 @@ html { overflow-anchor: none; }
 .top-title { flex: 1; min-width: 0; font-family: Montserrat, Inter, sans-serif; }
 .top-title h1 { margin: 0; overflow: hidden; color: rgb(var(--tx-n-900)); font-size: clamp(22px, 2.2vw, 30px); font-weight: 700; letter-spacing: -.022em; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 /* Üst yazılı büyük başlık: bölüm adı, sayfa adı, açıklama */
+.top-badge { margin-left: .45em; color: #2272C8; font: inherit; letter-spacing: inherit; }
+[data-theme='dark'] .top-badge { color: #60A5FA; }
 .top-eyebrow { display: block; color: rgb(var(--tx-n-500)); font-size: 13px; font-weight: 600; line-height: 1.3; }
 .top-title.is-lead h1 { font-family: inherit; font-size: clamp(27px, 2.7vw, 36px); font-weight: 800; letter-spacing: -.035em; line-height: 1.2; }
 .top-title.is-lead p { margin-top: 3px; font-size: 15px; white-space: normal; }
@@ -331,6 +333,8 @@ html { overflow-anchor: none; }
 .is-theme { display: none !important; }
 @media (max-width: 767px) {
   .top { padding-left: 14px; padding-right: 14px; }
+  .top-badge { display: block; margin-left: 0; }
+  .app-shell.is-scrolled .top-badge { display: none; }
   .top-title.is-lead p { font-size: 13px; line-height: 1.35; }
   .top-tools { gap: 8px; }
   .app-shell:not(.is-scrolled) .top:has(.top-actions) .top-tools { grid-area: 1 / 2; align-self: center; }
