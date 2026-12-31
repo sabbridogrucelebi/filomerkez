@@ -63,6 +63,12 @@ class CorporateMailer
         ]) : null;
     }
 
+    /** Sunucunun ret yanıtı (yalnız kod ve kısa metin); sorunun yerini bulmayı kolaylaştırır */
+    private static function reply(string $message): string
+    {
+        return preg_match('/with message "(\d{3}[^"]{0,120})/', $message, $m) ? ' (Sunucu yanıtı: '.trim(preg_replace('/\s+/', ' ', $m[1])).')' : '';
+    }
+
     /**
      * @param  list<string>  $to
      * @param  list<string>  $cc
@@ -92,7 +98,7 @@ class CorporateMailer
             Log::warning('Kurumsal mail gönderilemedi: '.get_class($e).': '.Str::limit(str_replace($s['password'], '***', $e->getMessage()), 400));
             $message = strtolower($e->getMessage());
             throw ValidationException::withMessages(['mail' => match (true) {
-                str_contains($message, '535') || str_contains($message, 'authenticat') => 'Mail adresi veya şifre kabul edilmedi. Ayarlar → Kurumsal mail bölümünden kontrol edin.',
+                str_contains($message, '535') || str_contains($message, 'authenticat') => "Mail sunucusu {$s['username']} için girilen şifreyi kabul etmedi. Bu adresin webmail’e girerken kullandığınız şifresini Ayarlar → Kurumsal mail bölümüne yeniden yazıp kaydedin.".self::reply($e->getMessage()),
                 str_contains($message, 'connection') || str_contains($message, 'timed out') => 'Mail sunucusuna bağlanılamadı. Sunucu adresini ve portu kontrol edin.',
                 default => 'Mail gönderilemedi. Alıcı adresini ve mail ayarlarını kontrol edin.',
             }]);

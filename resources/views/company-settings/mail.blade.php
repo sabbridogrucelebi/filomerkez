@@ -7,12 +7,12 @@
 @section('content')
 @php
     $v = fn ($key) => old($key, $s[$key]);
-    $on = fn ($key) => old('_token') ? (bool) old($key) : $s[$key];
+    // Deneme maili formundan dönüşte anahtarlar kayıtlı haliyle kalır
+    $on = fn ($key) => old('host') !== null ? (bool) old($key) : $s[$key];
 @endphp
 <div class="v">
     @include('company-settings.tabs')
     @include('vehicles.partials.flash')
-    @error('mail')<p class="v-flash is-bad" role="alert">{{ $message }}</p>@enderror
 
     <div class="m-cols">
         <form class="v" method="POST" action="{{ route('company-settings.mail.update') }}" autocomplete="off">
@@ -27,8 +27,8 @@
                         ['from_name', 'Gönderen adı *', 'text', '', ''],
                         ['reply_to', 'Yanıt adresi', 'email', '', 'Boşsa yanıtlar gönderen adrese gelir.'],
                     ] as [$key, $label, $type, $hint, $note])
-                        <label class="v-field"><span>{{ $label }}</span><input type="{{ $type }}" name="{{ $key }}" value="{{ $type === 'password' ? '' : $v($key) }}" placeholder="{{ $hint }}" @if($type === 'password') autocomplete="new-password" @elseif($type === 'email') autocapitalize="none" @endif>
-                            @if($note)<small>{{ $note }}</small>@endif @error($key)<small class="is-bad">{{ $message }}</small>@enderror</label>
+                        <label class="v-field" @if($type === 'password') x-data="{ show: false, has: false }" @endif><span>{{ $label }}</span><input type="{{ $type }}" name="{{ $key }}" value="{{ $type === 'password' ? '' : $v($key) }}" placeholder="{{ $hint }}" @if($type === 'password') :type="show ? 'text' : 'password'" @input="has = $el.value !== ''" autocomplete="new-password" autocapitalize="none" spellcheck="false" @elseif($type === 'email') autocapitalize="none" @endif>
+                            @if($type === 'password')<button type="button" class="v-btn is-small" x-show="has" x-cloak @click.prevent="show = !show" x-text="show ? 'Şifreyi gizle' : 'Yazdığım şifreyi göster'"></button>@endif @if($note)<small>{{ $note }}</small>@endif @error($key)<small class="is-bad">{{ $message }}</small>@enderror</label>
                     @endforeach
                 </div>
                 <details class="v-more" style="margin-top:14px" @if($errors->hasAny(['host', 'port', 'encryption'])) open @endif>

@@ -23,7 +23,7 @@ class MailSettingsController extends Controller
     public function update(Request $request)
     {
         $old = CorporateMailer::settings();
-        $request->merge(['host' => mb_strtolower(trim((string) $request->input('host'))), 'username' => mb_strtolower(trim((string) $request->input('username')))]);
+        $request->merge(['host' => mb_strtolower(trim((string) $request->input('host'))), 'username' => mb_strtolower(trim((string) $request->input('username'))), 'password' => trim((string) $request->input('password')) ?: null]);
         // Sunucu ya da hesap değişirse kayıtlı şifre yeni sunucuya gönderilmesin
         $moved = $old['password'] === '' || $old['host'] !== $request->input('host') || $old['username'] !== $request->input('username');
         $data = $request->validate([

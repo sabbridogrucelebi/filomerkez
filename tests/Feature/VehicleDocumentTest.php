@@ -167,6 +167,13 @@ class VehicleDocumentTest extends TestCase
         $this->post('/company-settings/mail/test', ['to' => 'a@ornek.test'])->assertSessionHas('success');
         $this->assertCount(1, Mail::mailer('corporate')->getSymfonyTransport()->messages());
 
+        // Şifrenin başına/sonuna kopyalanan boşluk atılır; deneme maili hatasında anahtarlar kapanmaz, hata bir kez yazar
+        $this->put('/company-settings/mail', $form + ['password' => ' yeni-gizli-2 '])->assertSessionHasNoErrors();
+        $this->assertSame('yeni-gizli-2', CorporateMailer::settings()['password']);
+        $page = $this->withSession(['_old_input' => ['_token' => 'x', 'to' => 'a@ornek.test'], 'errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['mail' => 'RET-MESAJI']))])->get('/company-settings/mail')->assertOk()->getContent();
+        $this->assertSame(1, substr_count($page, 'RET-MESAJI'));
+        $this->assertMatchesRegularExpression('/name="enabled" value="1"\s+checked/', $page);
+
         $this->actingAs(new User(['company_id' => 2, 'role' => 'staff', 'user_type' => 'staff', 'is_active' => true]));
         $this->get('/company-settings/mail')->assertForbidden();
     }
