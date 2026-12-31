@@ -91,7 +91,7 @@ class FuelController extends Controller
 
         Fuel::create($validated);
 
-        return redirect()->route('fuels.index')->with('success', 'Yakıt kaydı başarıyla eklendi.');
+        return $this->after($request, $validated)->with('success', 'Yakıt kaydı başarıyla eklendi.');
     }
 
     public function show(Fuel $fuel)
@@ -152,7 +152,15 @@ class FuelController extends Controller
 
         $fuel->update($validated);
 
-        return redirect()->route('fuels.index')->with('success', 'Yakıt kaydı güncellendi.');
+        return $this->after($request, $validated)->with('success', 'Yakıt kaydı güncellendi.');
+    }
+
+    /** Araç sayfasındaki Yakıt sekmesinden gelindiyse aynı aracın o ayına dönülür */
+    private function after(Request $request, array $fuel)
+    {
+        return $request->input('back') === 'vehicle' && $request->user()->hasPermission('vehicles.view')
+            ? redirect()->route('vehicles.show', ['vehicle' => $fuel['vehicle_id'], 'tab' => 'fuels', 'fuel_month' => date('Y-m', strtotime($fuel['date']))])
+            : redirect()->route('fuels.index');
     }
 
     public function destroy(Fuel $fuel)

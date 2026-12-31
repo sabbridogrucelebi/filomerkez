@@ -906,11 +906,22 @@ class VehicleController extends Controller
             $lastKm = $row->km ?: $lastKm;
         }
 
-        $months = $rows->filter(fn ($r) => $r->date)->groupBy(fn ($r) => $r->date->format('Y-m'))->keys()->sortDesc()->values();
+        $sum = function ($part) {
+            $measured = $part->whereNotNull('km_per_liter');
+
+            return [
+                'count' => $part->count(),
+                'cost' => (float) $part->sum('total_cost'),
+                'liters' => (float) $part->sum('liters'),
+                'distance' => (float) $part->sum('km_difference'),
+                'average' => $measured->sum('liters') > 0 ? $measured->sum('km_difference') / $measured->sum('liters') : null,
+            ];
+        };
+        $months = $rows->filter(fn ($r) => $r->date)->groupBy(fn ($r) => $r->date->format('Y-m'))->map($sum)->sortKeysDesc();
         if ($filters['from'] || $filters['to']) {
             $filters['month'] = null;
-        } elseif (!$months->contains($filters['month'])) {
-            $filters['month'] = $months->first();
+        } elseif (!$months->has((string) $filters['month'])) {
+            $filters['month'] = $months->keys()->first();
         }
 
         $lower = fn ($text) => mb_strtolower(str_replace(['I', 'İ'], ['ı', 'i'], (string) $text));
@@ -924,17 +935,11 @@ class VehicleController extends Controller
                 && (!$filters['search'] || str_contains($lower("{$r->place} {$r->fuel_type} {$r->notes} {$r->km}"), $lower($filters['search'])));
         })->reverse()->values();
 
-        $measured = $shown->whereNotNull('km_per_liter');
-
-        return [
+        return $sum($shown) + [
             'filters' => $filters,
             'months' => $months,
             'stations' => $rows->pluck('place')->filter()->unique()->sort()->values(),
             'rows' => $shown,
-            'cost' => (float) $shown->sum('total_cost'),
-            'liters' => (float) $shown->sum('liters'),
-            'distance' => (float) $shown->sum('km_difference'),
-            'average' => $measured->sum('liters') > 0 ? $measured->sum('km_difference') / $measured->sum('liters') : null,
             'all_time' => (float) $rows->sum('total_cost'),
             'export' => [
                 'vehicle_id' => $vehicle->id,

@@ -7,6 +7,9 @@
 @php
     $fuelTypeOptions = ['Dizel', 'Benzin', 'LPG', 'Eurodiesel', 'AdBlue'];
     $stations = collect($stations ?? []);
+    // Araç sayfasından gelindiyse kayıttan sonra oraya dönülür
+    $fromVehicle = old('back', request('back')) === 'vehicle' && request('vehicle_id');
+    $backUrl = $fromVehicle ? route('vehicles.show', ['vehicle' => request('vehicle_id'), 'tab' => 'fuels']) : route('fuels.index');
 @endphp
 
 <div class="space-y-6">
@@ -29,7 +32,7 @@
                     <p class="mt-1 text-sm text-slate-500">Araç, km, litre, birim fiyat ve istasyon bazlı yakıt kaydı oluştur</p>
                 </div>
 
-                <a href="{{ route('fuels.index') }}"
+                <a href="{{ $backUrl }}"
                    class="inline-flex items-center rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                     Listeye Dön
                 </a>
@@ -38,6 +41,7 @@
 
         <form action="{{ route('fuels.store') }}" method="POST" class="p-6 space-y-6" id="fuelCreateForm">
             @csrf
+            @if($fromVehicle)<input type="hidden" name="back" value="vehicle">@endif
 
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                 <div>
@@ -147,7 +151,7 @@
             </div>
 
             <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                <a href="{{ route('fuels.index') }}"
+                <a href="{{ $backUrl }}"
                    class="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                     Vazgeç
                 </a>

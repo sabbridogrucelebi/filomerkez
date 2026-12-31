@@ -12,6 +12,24 @@ import { LinearGradient } from 'expo-linear-gradient';
 const fmtMoney = (v) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2 }).format(v || 0);
 const fmtNum = (v) => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2 }).format(v || 0);
 
+// Araç için girilen en az km/L sınırının altındaki tüketim kırmızı yanıp söner (web ile aynı)
+function LowRate({ value, limit }) {
+    const blink = useRef(new Animated.Value(1)).current;
+    useEffect(() => {
+        const loop = Animated.loop(Animated.sequence([
+            Animated.timing(blink, { toValue: 0.25, duration: 500, delay: 200, useNativeDriver: true }),
+            Animated.timing(blink, { toValue: 1, duration: 500, useNativeDriver: true }),
+        ]));
+        loop.start();
+        return () => loop.stop();
+    }, []);
+    return (
+        <Animated.View style={{ opacity: blink, alignSelf: 'flex-start', maxWidth: '100%', backgroundColor: '#D92D2A', borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2 }} accessibilityLabel={`${fmtNum(value)} kilometre, sınırın altında, en az ${fmtNum(limit)}`}>
+            <Text style={{ fontSize: 13, fontWeight: '800', color: '#fff' }} numberOfLines={1} adjustsFontSizeToFit>{fmtNum(value)}</Text>
+        </Animated.View>
+    );
+}
+
 export default function VehicleFuelsScreen({ route, navigation }) {
     const { hasPermission } = useContext(AuthContext);
     const { vehicleId, vehicle } = route.params || {};
@@ -165,7 +183,8 @@ export default function VehicleFuelsScreen({ route, navigation }) {
                         <View style={st.dateDivider} />
                         <View style={st.dateGroup}>
                             <Text style={st.dateLabel}>KM/L</Text>
-                            <Text style={st.dateValue} numberOfLines={1} adjustsFontSizeToFit>{fmtNum(item.km_per_liter)}</Text>
+                            {item.below_limit ? <LowRate value={item.km_per_liter} limit={item.min_km_per_liter} />
+                                : <Text style={st.dateValue} numberOfLines={1} adjustsFontSizeToFit>{fmtNum(item.km_per_liter)}</Text>}
                         </View>
                     </View>
 

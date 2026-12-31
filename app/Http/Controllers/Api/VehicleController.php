@@ -312,6 +312,8 @@ class VehicleController extends Controller
                 'km' => (int)$row->km,
                 'km_diff' => (int)$kmDiff,
                 'km_per_liter' => (float)number_format($kmPerLiter, 2, '.', ''),
+                'below_limit' => $kmPerLiter > 0 && $vehicle->min_km_per_liter > 0 && $kmPerLiter < $vehicle->min_km_per_liter,
+                'min_km_per_liter' => $vehicle->min_km_per_liter > 0 ? (float) $vehicle->min_km_per_liter : null,
                 'liters' => (float)$row->liters,
                 'price_per_liter' => (float)$row->price_per_liter,
                 'fuel_type' => $row->fuel_type,

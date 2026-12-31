@@ -542,6 +542,81 @@ button.d-open:hover strong { color: rgb(var(--tx-royal-600)); }
   .d-table .d-acts .v-actions { flex-wrap: nowrap; }
 }
 
+/* ---- Araç yakıtları ---- */
+/* Seçili ayın gideri, aylara göre grafik (sütuna dokununca o ay açılır) ve üç ölçü */
+.f-sum { display: grid; grid-template-columns: minmax(210px, 250px) minmax(0, 1fr); gap: 0 28px; }
+.f-hero { align-self: center; }
+.f-hero > span { display: flex; align-items: center; gap: 8px; color: rgb(var(--tx-n-600)); font-size: 14.5px; font-weight: 600; }
+.f-hero img { width: 26px; height: 26px; }
+.f-hero > strong { display: block; margin: 6px 0 10px; color: rgb(var(--tx-n-900)); font-size: 36px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; white-space: nowrap; }
+.f-hero > strong small { font-size: .62em; font-weight: 700; }
+.f-hero p { display: flex; justify-content: space-between; gap: 10px; margin: 5px 0 0; color: rgb(var(--tx-n-500)); font-size: 13.5px; }
+.f-hero p b { color: rgb(var(--tx-n-800)); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.f-chart { position: relative; min-width: 0; }
+.f-bars { display: flex; height: 172px; overflow-x: auto; scrollbar-width: none; }
+.f-bars::-webkit-scrollbar { display: none; }
+.f-bar { flex: 1 0 48px; max-width: 92px; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 7px; padding: 10px 0 3px; border-radius: 12px; color: rgb(var(--tx-n-500)); font-size: 13px; font-weight: 600; text-align: center; text-decoration: none; }
+.f-bar > span { display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--hair); }
+.f-bar i { width: min(26px, 56%); height: var(--part); min-height: 3px; border-radius: 6px 6px 0 0; background: rgb(34 114 200 / .38); transition: background .2s; animation: f-rise .6s cubic-bezier(.22, 1, .36, 1); transform-origin: bottom; }
+@keyframes f-rise { from { transform: scaleY(0); } }
+.f-bar em { font-style: normal; line-height: 1.25; }
+.f-bar em small { display: block; min-height: 15px; font-size: 12px; font-weight: 500; }
+a.f-bar:hover i { background: rgb(34 114 200 / .62); }
+a.f-bar:focus-visible { outline: 2px solid #2272c8; outline-offset: -2px; }
+.f-bar[aria-current] i { background: #2272c8; }
+.f-bar[aria-current] em { color: rgb(var(--tx-n-900)); font-weight: 700; }
+[data-theme='dark'] .f-bar i { background: rgb(96 165 250 / .38); }
+[data-theme='dark'] a.f-bar:hover i { background: rgb(96 165 250 / .62); }
+[data-theme='dark'] .f-bar[aria-current] i { background: #60a5fa; }
+.f-bar.is-none i { background: var(--hair) !important; }
+.f-tip { position: absolute; z-index: 3; top: -35px; left: 0; padding: 8px 12px; border-radius: 12px; background: rgb(var(--surface)); box-shadow: 0 0 0 .5px var(--hair), 0 10px 26px -8px rgb(7 25 54 / .45); color: rgb(var(--tx-n-600)); font-size: 13px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+[data-theme='dark'] .f-tip { background: #3a3a3c; }
+.f-tip b { display: block; color: rgb(var(--tx-n-900)); font-size: 15px; }
+.f-facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; padding-top: 16px; border-top: .5px solid var(--hair); }
+.f-facts > div { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.f-facts > div + div { padding-left: 20px; border-left: .5px solid var(--hair); }
+.f-facts img { flex: none; width: 34px; height: 34px; }
+.f-facts dt { color: rgb(var(--tx-n-500)); font-size: 13.5px; }
+.f-facts dd { margin: 1px 0 0; color: rgb(var(--tx-n-900)); font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.f-facts dd small { margin-left: 5px; color: rgb(var(--tx-n-500)); font-size: 13px; font-weight: 500; letter-spacing: 0; }
+.f-low { display: inline-block; padding: 3px 10px; border-radius: 9px; background: #d92d2a; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; animation: f-blink 1.2s ease-in-out infinite; }
+.f-table .f-low { font-size: 13px; }
+@keyframes f-blink { 0%, 45%, 100% { opacity: 1; box-shadow: 0 0 0 4px rgb(217 45 42 / .2); } 72% { opacity: .25; box-shadow: 0 0 0 0 rgb(217 45 42 / 0); } }
+.f-facts dd.f-limit { margin-top: 3px; color: rgb(var(--tx-n-500)); font-size: 13px; font-weight: 500; letter-spacing: 0; }
+.f-facts dd.f-limit.is-bad { color: rgb(var(--tx-crimson-600)); font-weight: 700; }
+@media (max-width: 900px) { .f-sum { grid-template-columns: minmax(0, 1fr); gap: 14px; } .f-facts { margin-top: 0; } }
+@media (max-width: 600px) {
+  .f-facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .f-facts > div + div { padding-left: 0; border-left: 0; }
+  .f-facts > div > div { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .f-facts img { width: 28px; height: 28px; }
+  .f-facts > div > div { flex-wrap: wrap; }
+  .f-facts dd { font-size: 17px; text-align: right; }
+  .f-facts dd.f-limit { flex: 1 0 100%; margin-top: -4px; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .f-bar i, .f-low { animation: none; } }
+.f-find { padding: 2px 20px 18px; }
+.f-table .d-name { width: 34%; padding-left: 20px; }
+.f-table .d-open > span { min-width: 0; }
+.f-table td[data-th='Litre'] { grid-area: litre; }
+.f-table td[data-th='Km'] { grid-area: km; }
+.f-table td[data-th='Yapılan yol'] { grid-area: road; }
+.f-table td[data-th='Litreyle gidilen'] { grid-area: rate; }
+.f-table .f-cost { grid-area: cost; color: rgb(var(--tx-n-900)); font-size: 15.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) { .f-find { padding-inline: 16px; } }
+@container (max-width: 940px) {
+  .f-table tr { display: grid; grid-template: 'name name name name acts' 'cost litre km road rate' / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px 10px; }
+  .f-table .d-name { grid-area: name; width: auto; }
+  .f-table .d-acts { grid-area: acts; }
+  .f-table .is-num { text-align: left; }
+  .f-table td[data-th] small { font-size: 12.5px; }
+}
+@container (max-width: 560px) {
+  .f-table tr { grid-template: 'name name acts' 'cost litre litre' 'km road road' 'rate rate rate' / minmax(0, 1fr) minmax(0, 1fr) auto; padding: 14px 16px; }
+  .f-table td[data-th='Litreyle gidilen'] { display: flex; align-items: center; gap: 8px; }
+  .f-table td[data-th='Litreyle gidilen']::before { margin: 0; }
+}
+
 /* ---- Belge tarama ---- */
 .s-bar { display: grid; gap: 10px; margin-top: 10px; }
 .s-bar .v-tools { align-items: center; }
