@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import api from '../api/axios';
+import { askVehicleReport } from '../api/downloadVehicleList';
 import { AuthContext } from '../context/AuthContext';
 import { Header, EmptyState, FormField } from '../components';
 import DatePickerInput from '../components/DatePickerInput';
@@ -356,6 +357,9 @@ export default function VehiclePenaltiesScreen({ route, navigation }) {
                         <Text style={st.headerTitle}>Trafik Cezaları</Text>
                         <Text style={st.headerSubtitle}>{vehicle?.plate || 'Ceza Takibi'}</Text>
                     </View>
+                    <TouchableOpacity style={[st.backBtn, { marginRight: 8 }]} accessibilityLabel="Ceza raporunu indir" onPress={() => askVehicleReport(vehicleId, vehicle?.plate, 'penalties', 'Ceza raporu')}>
+                        <Icon name="download-outline" size={22} color="#F8FAFC" />
+                    </TouchableOpacity>
                     <TouchableOpacity style={st.addHeaderBtn} onPress={openAdd}>
                         <Icon name="plus" size={24} color="#fff" style={{ textShadowColor: 'rgba(255,255,255,0.5)', textShadowRadius: 8 }} />
                     </TouchableOpacity>

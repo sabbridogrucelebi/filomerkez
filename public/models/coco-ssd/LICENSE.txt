@@ -1,0 +1,9 @@
+COCO-SSD (SSDLite MobileNet v2) — TensorFlow.js modeli
+Kaynak: https://storage.googleapis.com/tfjs-models/savedmodel/ssdlite_mobilenet_v2/
+Paket: @tensorflow-models/coco-ssd 2.2.3 — Copyright Google LLC
+Lisans: Apache License 2.0 — https://www.apache.org/licenses/LICENSE-2.0
+
+Değişiklik: float32 ağırlıklar TF.js uint8 afin nicemleme biçimine çevrildi
+(18 MB → 4,5 MB). Araç kutusu konumları orijinal modelle karşılaştırılarak doğrulandı.
+Kullanım: fotoğraf çekim sayfasında (/foto/...) aracın çizgilere oturduğunu cihaz içinde
+anlamak için. Görüntü hiçbir sunucuya gönderilmez.

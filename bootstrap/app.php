@@ -30,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'company_admin' => \App\Http\Middleware\EnsureCompanyAdmin::class,
         ]);
 
+        // Fotoğraf çekim ekranı girişsizdir ve bağlantı anahtarıyla korunur; sayfa saatlerce açık kalsa da yükleme sürsün
+        $middleware->validateCsrfTokens(except: ['foto/*', 'vehicle-photo-upload/*']);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\BlockDangerousUploads::class);
         $middleware->appendToGroup('api', \App\Http\Middleware\BlockDangerousUploads::class);

@@ -57,7 +57,7 @@
             <a href="{{ route('vehicles.show', ['vehicle' => $vehicle, 'tab' => $key]) }}" @if($tab === $key) aria-current="page" @endif><img src="{{ asset("assets/emoji/{$image}.webp") }}" alt="">{{ $label }}</a>
         @endforeach
     </nav>
-    <script>(() => { const a = document.querySelector('.v-tabs [aria-current]'); if (a) a.parentElement.scrollLeft = a.offsetLeft - (a.parentElement.clientWidth - a.offsetWidth) / 2; })();</script>
+    <script>(() => { const a = document.querySelector('.v-tabs [aria-current]'), go = () => { a.parentElement.scrollLeft = a.offsetLeft - (a.parentElement.clientWidth - a.offsetWidth) / 2; }; if (a) { go(); addEventListener('load', go); } })();</script>
 
     @if($fuelAlert)
         <p class="v-flash is-bad" role="status">Bu araç normalden %{{ $fuelAlert['percent'] }} fazla yakıyor. Son iki alımda litreyle {{ $number($fuelAlert['rate'], 1) }} km gitti, normali {{ $number($fuelAlert['normal'], 1) }} km.</p>

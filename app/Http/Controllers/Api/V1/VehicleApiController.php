@@ -199,7 +199,7 @@ class VehicleApiController extends BaseApiController
         }
 
         $request->validate([
-            'image' => 'required|image|max:5120',
+            'image' => \App\Services\VehiclePhotos::RULES,
             'type' => 'required|string|max:100',
             'title' => 'nullable|string|max:255',
             'is_featured' => 'nullable|in:0,1,true,false',
@@ -212,21 +212,7 @@ class VehicleApiController extends BaseApiController
             return $this->error('Araç bulunamadı veya yetkisiz erişim.', 404);
         }
 
-        $path = $request->file('image')->store('vehicle-images', 'public');
-        $isFeatured = filter_var($request->input('is_featured', false), FILTER_VALIDATE_BOOLEAN);
-
-        if ($isFeatured) {
-            $vehicle->images()->update(['is_featured' => false]);
-        }
-
-        $vehicle->images()->create([
-            'company_id' => $companyId,
-            'image_type_label' => $request->input('type'),
-            'title' => $request->input('title'),
-            'file_path' => $path,
-            'is_featured' => $isFeatured,
-            'source' => 'manual'
-        ]);
+        \App\Services\VehiclePhotos::add($vehicle, $request->file('image'), $request->input('type'), 'panel', $request->input('title'), filter_var($request->input('is_featured', false), FILTER_VALIDATE_BOOLEAN));
 
         return $this->success('Görsel başarıyla eklendi.', null, null, 201);
     }

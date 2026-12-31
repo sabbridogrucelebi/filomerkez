@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platfor
 import { useFocusEffect } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
 import api from '../api/axios';
+import { askVehicleReport } from '../api/downloadVehicleList';
 import { AuthContext } from '../context/AuthContext';
 import DatePickerInput from '../components/DatePickerInput';
 import PlainScreen, { apiError, day, km, money, today, ui } from '../components/PlainScreen';
@@ -78,7 +79,7 @@ export default function VehicleRecordsScreen({ navigation, route }) {
     ]);
 
     return (
-        <PlainScreen title={form.title} subtitle={vehicle?.plate} navigation={navigation} onAdd={hasPermission('maintenances.create') ? () => start(null) : null} addLabel={form.add}>
+        <PlainScreen title={form.title} subtitle={vehicle?.plate} navigation={navigation} onAdd={hasPermission('maintenances.create') ? () => start(null) : null} addLabel={form.add} onReport={data.rows.length ? () => askVehicleReport(vehicleId, vehicle?.plate, type, `${form.title} raporu`) : null}>
             <ScrollView contentContainerStyle={ui.list} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor="#FFF" />}>
                 {!loading && !data.rows.length && <Text style={ui.empty}>{form.empty}</Text>}
                 {data.rows.map((row) => {

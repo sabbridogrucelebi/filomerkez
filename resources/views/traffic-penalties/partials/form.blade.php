@@ -187,7 +187,7 @@
                     {{ $buttonText }}
                 </button>
 
-                <a href="{{ route('traffic-penalties.index') }}"
+                <a href="{{ old('back', request('back')) === 'vehicle' && ($backTo = $trafficPenalty->vehicle_id ?? request('vehicle_id')) ? route('vehicles.show', ['vehicle' => $backTo, 'tab' => 'penalties']) : route('traffic-penalties.index') }}"
                    class="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
                     Vazgeç
                 </a>

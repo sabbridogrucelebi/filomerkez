@@ -409,16 +409,28 @@ class VehicleReadService
         $vehicle = Vehicle::where('company_id', $companyId)->find($vehicleId);
         if (!$vehicle) return null;
 
-        $images = $vehicle->images()->latest()->get()->map(function($img) {
+        // Eski fotoğrafların küçük kopyası istek başına en çok 4 tane üretilir, liste beklemez
+        $left = 4;
+        $thumb = function (string $path) use (&$left) {
+            $small = VehiclePhotos::thumbPath($path);
+            if (! Storage::disk('public')->exists($small)) {
+                $small = $left-- > 0 ? VehiclePhotos::makeThumb($path) : null;
+            }
+
+            return $small ? asset("storage/{$small}") : null;
+        };
+        $images = $vehicle->images()->latest()->get()->map(function($img) use ($thumb) {
             return [
                 'id' => $img->id,
                 'title' => $img->title ?: $img->image_type_label,
                 'type_label' => $img->image_type_label,
                 'type' => $img->image_type_label,
                 'is_featured' => $img->is_featured,
-                'source' => $img->source ?? 'manual',
+                'type_key' => $img->image_type,
+                'source' => $img->upload_source === 'driver_link' ? 'driver' : 'manual',
                 'created_at' => $img->created_at ? $img->created_at->toISOString() : null,
                 'url' => asset('storage/' . $img->file_path),
+                'thumb_url' => $thumb($img->file_path),
             ];
         });
 
@@ -429,7 +441,8 @@ class VehicleReadService
 
         return [
             'images' => $images,
-            'driver_upload_link' => $uploadLink
+            'driver_upload_link' => $uploadLink,
+            'types' => \App\Models\Fleet\VehicleImage::TYPES,
         ];
     }
 

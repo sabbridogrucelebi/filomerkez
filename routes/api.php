@@ -242,9 +242,14 @@ Route::prefix('v1')->middleware(['auth:sanctum', \App\Http\Middleware\CheckCompa
     Route::get('/vehicles/{id}/documents', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'documents']);
     Route::post('/vehicles/{id}/documents/mail', [\App\Http\Controllers\VehicleDocumentController::class, 'mailApi'])->middleware('throttle:20,1');
     Route::get('/vehicles/{id}/fuels', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'fuels']);
-    Route::get('/vehicles/{id}/{section}/{format}', \App\Http\Controllers\VehicleReportController::class)->whereNumber('id')->whereIn('section', ['fuels', 'maintenances'])->whereIn('format', ['excel', 'pdf']);
+    Route::get('/vehicles/{id}/{section}/{format}', \App\Http\Controllers\VehicleReportController::class)->whereNumber('id')->whereIn('section', array_keys(\App\Http\Controllers\VehicleReportController::SECTIONS))->whereIn('format', ['excel', 'pdf']);
     Route::get('/vehicles/{id}/maintenances', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'maintenances']);
     Route::get('/vehicles/{id}/penalties', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'penalties']);
+    Route::controller(\App\Http\Controllers\VehiclePhotoController::class)->whereNumber(['vehicle', 'link'])->group(function () {
+        Route::get('/vehicles/{vehicle}/photo-links', 'links');
+        Route::post('/vehicles/{vehicle}/photo-links', 'createLink');
+        Route::delete('/vehicles/{vehicle}/photo-links/{link}', 'revokeLink');
+    });
     Route::get('/vehicles/{id}/gallery', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'gallery']);
     Route::post('/vehicles/{id}/gallery', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'storeGallery']);
     Route::delete('/vehicles/{id}/gallery/{imageId}', [\App\Http\Controllers\Api\V1\VehicleApiController::class, 'deleteGallery']);

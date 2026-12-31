@@ -201,9 +201,7 @@ class TrafficPenaltyController extends Controller
             'notes' => $data['notes'] ?? null,
         ]);
 
-        return redirect()
-            ->route('traffic-penalties.index')
-            ->with('success', 'Trafik cezası kaydı başarıyla oluşturuldu.');
+        return $this->after($request, $data['vehicle_id'] ?? null)->with('success', 'Trafik cezası kaydı başarıyla oluşturuldu.');
     }
 
     public function edit(TrafficPenalty $trafficPenalty)
@@ -295,9 +293,15 @@ class TrafficPenaltyController extends Controller
             'notes' => $data['notes'] ?? null,
         ]);
 
-        return redirect()
-            ->route('traffic-penalties.index')
-            ->with('success', 'Trafik cezası kaydı güncellendi.');
+        return $this->after($request, $data['vehicle_id'] ?? null)->with('success', 'Trafik cezası kaydı güncellendi.');
+    }
+
+    /** Araç sayfasındaki Cezalar sekmesinden gelindiyse aynı araca dönülür */
+    private function after(Request $request, $vehicleId)
+    {
+        return $request->input('back') === 'vehicle' && $vehicleId && $request->user()->hasPermission('vehicles.view')
+            ? redirect()->route('vehicles.show', ['vehicle' => $vehicleId, 'tab' => 'penalties'])
+            : redirect()->route('traffic-penalties.index');
     }
 
     public function destroy(TrafficPenalty $trafficPenalty)

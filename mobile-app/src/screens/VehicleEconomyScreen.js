@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import api from '../api/axios';
+import { askVehicleReport } from '../api/downloadVehicleList';
 import PlainScreen, { apiError, km, money, ui } from '../components/PlainScreen';
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -26,7 +27,7 @@ export default function VehicleEconomyScreen({ navigation, route }) {
     const line = (label, value, tone) => <View key={label} style={ui.line}><Text style={ui.muted}>{label}</Text><Text style={[ui.value, tone]}>{value}</Text></View>;
 
     return (
-        <PlainScreen title="Kazanç" subtitle={vehicle?.plate} navigation={navigation}>
+        <PlainScreen title="Kazanç" subtitle={vehicle?.plate} navigation={navigation} onReport={months.length ? () => askVehicleReport(vehicleId, vehicle?.plate, 'economy', 'Kazanç raporu') : null}>
             <ScrollView contentContainerStyle={ui.list} refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor="#FFF" />}>
                 {!!data && (
                     <View style={ui.card}>

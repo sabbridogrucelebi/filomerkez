@@ -1,4 +1,4 @@
-{{-- Kurumsal PDF şablonu: logolu üst bant, dönem, alt bilgi. Kullanan: vehicles/fuel-pdf, vehicles/care-pdf --}}
+{{-- Kurumsal PDF şablonu: logolu üst bant, dönem, alt bilgi. Araç raporlarının (fuel, care, sheet) hepsi kullanır --}}
 @php
     $car = implode(' · ', array_filter([trim("{$vehicle->brand} {$vehicle->model}"), $vehicle->vehicle_type, $vehicle->model_year ? "{$vehicle->model_year} model" : null]));
     // Sunucuda görsel eklentisi yoksa logo yerine firma adı yazılır

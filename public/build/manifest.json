@@ -1,4 +1,62 @@
 {
+  "__commonjsHelpers-BosuxZz1.js": {
+    "file": "assets/_commonjsHelpers-BosuxZz1.js",
+    "name": "_commonjsHelpers"
+  },
+  "_coco-ssd.es2017.esm.min-BUzdwsZD.js": {
+    "file": "assets/coco-ssd.es2017.esm.min-BUzdwsZD.js",
+    "name": "coco-ssd.es2017.esm.min",
+    "isDynamicEntry": true,
+    "imports": [
+      "__commonjsHelpers-BosuxZz1.js",
+      "_index-laEumwai.js"
+    ]
+  },
+  "_index-laEumwai.js": {
+    "file": "assets/index-laEumwai.js",
+    "name": "index",
+    "isDynamicEntry": true,
+    "imports": [
+      "__commonjsHelpers-BosuxZz1.js"
+    ]
+  },
+  "_preload-helper-C1FmrZbK.js": {
+    "file": "assets/preload-helper-C1FmrZbK.js",
+    "name": "preload-helper"
+  },
+  "_shared-BHvX47nt.js": {
+    "file": "assets/shared-BHvX47nt.js",
+    "name": "shared",
+    "imports": [
+      "_index-laEumwai.js"
+    ]
+  },
+  "_shrink-ChZUxuLm.js": {
+    "file": "assets/shrink-ChZUxuLm.js",
+    "name": "shrink"
+  },
+  "node_modules/@tensorflow/tfjs-backend-cpu/dist/index.js": {
+    "file": "assets/index-Bi5mWotp.js",
+    "name": "index",
+    "src": "node_modules/@tensorflow/tfjs-backend-cpu/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_index-laEumwai.js",
+      "_shared-BHvX47nt.js",
+      "__commonjsHelpers-BosuxZz1.js"
+    ]
+  },
+  "node_modules/@tensorflow/tfjs-backend-webgl/dist/index.js": {
+    "file": "assets/index-BxU_B7Zu.js",
+    "name": "index",
+    "src": "node_modules/@tensorflow/tfjs-backend-webgl/dist/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_index-laEumwai.js",
+      "_shared-BHvX47nt.js",
+      "__commonjsHelpers-BosuxZz1.js"
+    ]
+  },
   "node_modules/pdfjs-dist/legacy/build/pdf.mjs": {
     "file": "assets/pdf-ZbZmwU4y.js",
     "name": "pdf",
@@ -10,31 +68,59 @@
     "src": "node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs"
   },
   "resources/css/app.css": {
-    "file": "assets/app-C4eIBC0Q.css",
+    "file": "assets/app-DhY7rXBQ.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/css/photo.css": {
+    "file": "assets/photo-CN8BanOM.css",
+    "src": "resources/css/photo.css",
+    "isEntry": true
+  },
   "resources/css/shell.css": {
-    "file": "assets/shell-BS8mvj76.css",
+    "file": "assets/shell-Ce_3279l.css",
     "src": "resources/css/shell.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CTQD0f65.js",
+    "file": "assets/app-NnCqOiIF.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "__commonjsHelpers-BosuxZz1.js",
+      "_shrink-ChZUxuLm.js"
+    ]
   },
   "resources/js/insurer-preview.js": {
-    "file": "assets/insurer-preview-C2zNhIbr.js",
+    "file": "assets/insurer-preview-Cw58ylSP.js",
     "name": "insurer-preview",
     "src": "resources/js/insurer-preview.js",
     "isEntry": true,
+    "imports": [
+      "_preload-helper-C1FmrZbK.js"
+    ],
     "dynamicImports": [
       "node_modules/pdfjs-dist/legacy/build/pdf.mjs"
     ],
     "assets": [
       "assets/pdf.worker-B5Yc7dP4.js"
+    ]
+  },
+  "resources/js/photo/capture.js": {
+    "file": "assets/capture-C-9lzZF2.js",
+    "name": "capture",
+    "src": "resources/js/photo/capture.js",
+    "isEntry": true,
+    "imports": [
+      "_shrink-ChZUxuLm.js",
+      "_preload-helper-C1FmrZbK.js"
+    ],
+    "dynamicImports": [
+      "_index-laEumwai.js",
+      "node_modules/@tensorflow/tfjs-backend-webgl/dist/index.js",
+      "node_modules/@tensorflow/tfjs-backend-cpu/dist/index.js",
+      "_coco-ssd.es2017.esm.min-BUzdwsZD.js"
     ]
   }
 }

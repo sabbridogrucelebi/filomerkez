@@ -564,28 +564,13 @@ class VehicleController extends Controller
         }
 
         $request->validate([
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'image' => \App\Services\VehiclePhotos::RULES,
             'title' => 'nullable|string|max:255',
             'image_type' => 'required|string',
             'is_featured' => 'nullable|boolean',
         ]);
 
-        $path = $request->file('image')->store('vehicle-images', 'public');
-        
-        $isFeatured = $request->boolean('is_featured');
-        if ($isFeatured || $vehicle->images()->count() === 0) {
-            $vehicle->images()->update(['is_featured' => false]);
-            $isFeatured = true;
-        }
-
-        $image = $vehicle->images()->create([
-            'title' => $request->title,
-            'file_path' => $path,
-            'is_featured' => $isFeatured,
-            'sort_order' => 0,
-            'image_type' => $request->image_type,
-            'upload_source' => 'panel',
-        ]);
+        \App\Services\VehiclePhotos::add($vehicle, $request->file('image'), $request->image_type, 'panel', $request->title, $request->boolean('is_featured'));
 
         return response()->json(['message' => 'Resim başarıyla yüklendi.']);
     }

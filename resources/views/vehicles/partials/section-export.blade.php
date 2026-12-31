@@ -1,0 +1,1 @@
+@foreach(['excel' => 'Excel', 'pdf' => 'PDF'] as $format => $label)<a class="v-btn is-small" href="{{ route('vehicles.report', ['id' => $vehicle->id, 'section' => $section, 'format' => $format] + $r['export']) }}" title="Ekranda görünen kayıtları {{ $label }} olarak indir"><x-ico name="down" />{{ $label }}</a>@endforeach

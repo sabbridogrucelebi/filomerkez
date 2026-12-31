@@ -10,7 +10,10 @@ import { Picker } from '@react-native-picker/picker';
 import api from '../api/axios';
 import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
-import { Header, EmptyState } from '../components';
+import { EmptyState } from '../components';
+import { apiError, ui } from '../components/PlainScreen';
+
+const LINK_STATE = { active: ['Açık', ui.good], expired: ['Süresi doldu', null], revoked: ['İptal edildi', ui.bad], full: ['Sınır doldu', ui.bad] };
 
 export default function VehicleGalleryScreen() {
     const navigation = useNavigation();
@@ -27,8 +30,16 @@ export default function VehicleGalleryScreen() {
     const [uploading, setUploading] = useState(false);
     const [selectedImage, setSelectedImage] = useState(null);
     const [imageTitle, setImageTitle] = useState('');
-    const [imageType, setImageType] = useState('Araç Ön Resmi');
+    const [imageType, setImageType] = useState('front');
     const [isFeatured, setIsFeatured] = useState(false);
+    const [types, setTypes] = useState({ front: 'Ön görünüm', other: 'Diğer' });
+
+    // Süreli çekim bağlantıları
+    const [linksOpen, setLinksOpen] = useState(false);
+    const [links, setLinks] = useState([]);
+    const [days, setDays] = useState(7);
+    const [note, setNote] = useState('');
+    const [linkBusy, setLinkBusy] = useState(false);
 
     useEffect(() => {
         fetchGallery();
@@ -41,6 +52,7 @@ export default function VehicleGalleryScreen() {
             if (response.data && response.data.data) {
                 setImages(response.data.data.images || []);
                 setUploadLink(response.data.data.driver_upload_link || '');
+                if (response.data.data.types) setTypes(response.data.data.types);
             }
         } catch (e) {
             console.error('Fetch gallery error:', e);
@@ -50,11 +62,19 @@ export default function VehicleGalleryScreen() {
         }
     };
 
-    const copyToClipboard = async () => {
-        if (!uploadLink) return;
-        await Clipboard.setStringAsync(uploadLink);
-        Alert.alert('Kopyalandı', 'Şoför yükleme linki panoya kopyalandı.');
+    const linkCall = async (method, path = '', body) => {
+        setLinkBusy(true);
+        try { setLinks((await api({ method, url: `/v1/vehicles/${vehicleId}/photo-links${path}`, data: body })).data.data); return true; }
+        catch (e) { Alert.alert('Yapılamadı', apiError(e, 'Bağlantınızı kontrol edip tekrar deneyin.')); return false; }
+        finally { setLinkBusy(false); }
     };
+    const openLinks = () => { setLinksOpen(true); linkCall('get'); };
+    const createLink = async () => { if (await linkCall('post', '', { days, note })) setNote(''); };
+    const revokeLink = (link) => Alert.alert('Bağlantı iptal edilsin mi?', 'Hemen kapanır. Yüklenen fotoğraflar kalır.', [
+        { text: 'Vazgeç', style: 'cancel' },
+        { text: 'İptal et', style: 'destructive', onPress: () => linkCall('delete', `/${link.id}`) },
+    ]);
+    const copyLink = async (link) => { await Clipboard.setStringAsync(link.message); Alert.alert('Kopyalandı', 'Bağlantı mesajı panoya kopyalandı.'); };
 
     const setAsFeatured = async (imageId) => {
         try {
@@ -151,7 +171,7 @@ export default function VehicleGalleryScreen() {
             <Animated.View style={{ opacity: opacityAnim, transform: [{ translateY: slideAnim }], marginBottom: 16 }}>
                 <View style={s.card}>
                     <View style={s.imageBox}>
-                        <Image source={{ uri: item.url }} style={s.image} contentFit="cover" transition={500} cachePolicy="disk" />
+                        <Image source={{ uri: item.thumb_url || item.url }} style={s.image} contentFit="cover" transition={500} cachePolicy="disk" />
                         
                         <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.9)']} style={StyleSheet.absoluteFillObject} />
                         
@@ -165,7 +185,7 @@ export default function VehicleGalleryScreen() {
                                 ) : <View/>}
                                 <BlurView intensity={40} tint="dark" style={[s.sourceBadge, { overflow: 'hidden' }]}>
                                     <Icon name={item.source === 'driver' ? 'steering' : 'account-cog'} size={10} color={item.source === 'driver' ? '#60A5FA' : '#94A3B8'} />
-                                    <Text style={[s.sourceTxt, { color: item.source === 'driver' ? '#60A5FA' : '#94A3B8' }]}>{item.source === 'driver' ? 'Şoför Linki' : 'Manuel'}</Text>
+                                    <Text style={[s.sourceTxt, { color: item.source === 'driver' ? '#60A5FA' : '#94A3B8' }]}>{item.source === 'driver' ? 'Bağlantı' : 'Manuel'}</Text>
                                 </BlurView>
                             </View>
                             
@@ -205,23 +225,14 @@ export default function VehicleGalleryScreen() {
 
     const renderHeader = () => (
         <View style={s.listHeader}>
-            {/* Driver Link Card */}
-            <View style={s.driverLinkCard}>
-                <LinearGradient colors={['#4F46E5', '#3B82F6']} style={s.driverLinkGradient} start={{x:0, y:0}} end={{x:1, y:1}}>
-                    <View style={s.driverLinkContent}>
-                        <View style={s.driverLinkIconBox}>
-                            <Icon name="link-variant" size={24} color="#fff" />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                            <Text style={s.driverLinkTitle}>Şoför İçin Hızlı Yükleme</Text>
-                            <Text style={s.driverLinkDesc}>Şoföre özel linki göndererek araca ait resimleri kendi kamerasından yüklemesini sağlayın.</Text>
-                        </View>
-                    </View>
-                    <TouchableOpacity style={s.copyBtn} onPress={copyToClipboard}>
-                        <Icon name="content-copy" size={16} color="#4F46E5" />
-                        <Text style={s.copyBtnText}>LİNKİ KOPYALA</Text>
-                    </TouchableOpacity>
-                </LinearGradient>
+            {/* Rehberli çekim ve süreli bağlantı (web'deki Fotoğraflar sekmesiyle aynı) */}
+            <View style={[ui.card, { marginBottom: 24 }]}>
+                <Text style={ui.strong}>Fotoğraf çektir</Text>
+                <Text style={ui.muted}>Ekrandaki araç çizgileri her açıyı sırayla gösterir, araç oturunca fotoğraf kendiliğinden çekilir.</Text>
+                <View style={[ui.row, { marginTop: 14 }]}>
+                    <TouchableOpacity style={[ui.button, { flex: 1, marginTop: 0 }]} disabled={!uploadLink} onPress={() => Linking.openURL(uploadLink)}><Text style={ui.buttonText}>Şimdi çek</Text></TouchableOpacity>
+                    <TouchableOpacity style={[ui.button, { flex: 1, marginTop: 0, backgroundColor: 'rgba(118,118,128,0.24)' }]} onPress={openLinks}><Text style={ui.buttonText}>Bağlantı gönder</Text></TouchableOpacity>
+                </View>
             </View>
 
             <View style={s.sectionHeader}>
@@ -261,6 +272,39 @@ export default function VehicleGalleryScreen() {
                 />
             )}
 
+            <Modal visible={linksOpen} transparent animationType="slide" onRequestClose={() => setLinksOpen(false)}>
+                <KeyboardAvoidingView style={ui.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                    <View style={ui.sheet}>
+                        <Text style={ui.title}>Fotoğraf çektirme bağlantısı</Text>
+                        <ScrollView keyboardShouldPersistTaps="handled">
+                            <Text style={ui.muted}>Bağlantıyı şoföre gönderin, giriş yapması gerekmez. Fotoğraflar doğrudan bu araca yüklenir.</Text>
+                            <Text style={ui.label}>Kaç gün geçerli olsun?</Text>
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                                {[1, 3, 7, 14, 30].map((d) => <TouchableOpacity key={d} style={[ui.chip, days === d && ui.chipOn]} onPress={() => setDays(d)}><Text style={ui.chipText}>{d} gün</Text></TouchableOpacity>)}
+                            </View>
+                            <Text style={ui.label}>Not (isteğe bağlı)</Text>
+                            <TextInput style={ui.input} value={note} onChangeText={setNote} maxLength={160} placeholder="Gündüz ışığında çekin" placeholderTextColor="#98989F" />
+                            <TouchableOpacity style={ui.button} onPress={createLink} disabled={linkBusy}>{linkBusy ? <ActivityIndicator color="#FFF" /> : <Text style={ui.buttonText}>Yeni bağlantı oluştur</Text>}</TouchableOpacity>
+                            {links.map((link) => (
+                                <View key={link.id} style={{ paddingVertical: 14 }}>
+                                    <View style={ui.row}><Text style={[ui.strong, { flex: 1 }]}>{link.uploads} fotoğraf</Text><Text style={[ui.value, LINK_STATE[link.status]?.[1]]}>{LINK_STATE[link.status]?.[0]}</Text></View>
+                                    <Text style={ui.muted}>{[`Son: ${link.expires_at}`, link.note].filter(Boolean).join(' · ')}</Text>
+                                    {link.status === 'active' && (
+                                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                                            <TouchableOpacity style={[ui.chip, ui.chipOn]} onPress={() => Linking.openURL(`https://wa.me/?text=${encodeURIComponent(link.message)}`)}><Text style={ui.chipText}>WhatsApp</Text></TouchableOpacity>
+                                            <TouchableOpacity style={ui.chip} onPress={() => Share.share({ message: link.message })}><Text style={ui.chipText}>Paylaş</Text></TouchableOpacity>
+                                            <TouchableOpacity style={ui.chip} onPress={() => copyLink(link)}><Text style={ui.chipText}>Kopyala</Text></TouchableOpacity>
+                                            <TouchableOpacity style={[ui.chip, ui.danger]} onPress={() => revokeLink(link)}><Text style={[ui.chipText, ui.bad]}>İptal et</Text></TouchableOpacity>
+                                        </View>
+                                    )}
+                                </View>
+                            ))}
+                            <TouchableOpacity style={{ padding: 14, alignItems: 'center' }} onPress={() => setLinksOpen(false)}><Text style={ui.muted}>Kapat</Text></TouchableOpacity>
+                        </ScrollView>
+                    </View>
+                </KeyboardAvoidingView>
+            </Modal>
+
             {/* Upload Modal */}
             <Modal visible={uploadModalVisible} animationType="slide" transparent={true} onRequestClose={() => setUploadModalVisible(false)}>
                 <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.modalOverlay}>
@@ -276,15 +320,7 @@ export default function VehicleGalleryScreen() {
                             <Text style={s.inputLabel}>RESİM TİPİ *</Text>
                             <View style={s.pickerContainer}>
                                 <Picker selectedValue={imageType} onValueChange={(itemValue) => setImageType(itemValue)} style={s.picker}>
-                                    <Picker.Item label="Araç Ön Resmi" value="Araç Ön Resmi" />
-                                    <Picker.Item label="Sağ Yan" value="Sağ Yan" />
-                                    <Picker.Item label="Sol Yan" value="Sol Yan" />
-                                    <Picker.Item label="Arka" value="Arka" />
-                                    <Picker.Item label="İç Resim 1" value="İç Resim 1" />
-                                    <Picker.Item label="İç Resim 2" value="İç Resim 2" />
-                                    <Picker.Item label="Göğüs" value="Göğüs" />
-                                    <Picker.Item label="Ruhsat Resmi" value="Ruhsat Resmi" />
-                                    <Picker.Item label="Diğer" value="Diğer" />
+                                    {Object.entries(types).map(([key, label]) => <Picker.Item key={key} label={label} value={key} />)}
                                 </Picker>
                             </View>
 
@@ -345,14 +381,6 @@ const s = StyleSheet.create({
     listContent: { padding: 16, paddingBottom: 100 },
     listHeader: { marginBottom: 20 },
 
-    driverLinkCard: { borderRadius: 24, overflow: 'hidden', marginBottom: 24, borderWidth: 1, borderColor: 'rgba(99, 102, 241, 0.3)', shadowColor: '#4F46E5', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 16, elevation: 6 },
-    driverLinkGradient: { padding: 20 },
-    driverLinkContent: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 16 },
-    driverLinkIconBox: { width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
-    driverLinkTitle: { fontSize: 16, fontWeight: '800', color: '#fff', marginBottom: 4 },
-    driverLinkDesc: { fontSize: 12, color: 'rgba(255,255,255,0.7)', lineHeight: 18 },
-    copyBtn: { backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: 12, paddingVertical: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 },
-    copyBtnText: { color: '#fff', fontSize: 13, fontWeight: '800', letterSpacing: 0.5 },
 
     sectionHeader: { marginBottom: 12 },
     sectionTitle: { fontSize: 18, fontWeight: '800', color: '#F8FAFC' },

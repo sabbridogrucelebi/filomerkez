@@ -3,18 +3,17 @@
 namespace App\Http\Controllers;
 
 use ZipArchive;
-use App\Models\VehicleAccident;
-use App\Models\VehicleTire;
 use App\Services\VehicleAlerts;
 use App\Services\VehicleCare;
 use App\Services\VehicleEconomy;
 use App\Services\VehicleFuels;
+use App\Services\VehiclePhotos;
+use App\Services\VehicleSections;
 use App\Services\VehicleListPdf;
 use App\Models\Trip;
 use App\Models\Document;
 use App\Services\VehicleDocuments;
 use App\Models\FuelStation;
-use App\Models\TrafficPenalty;
 use Illuminate\Http\Request;
 use App\Exports\VehiclesExport;
 use App\Models\Fleet\Vehicle;
@@ -277,15 +276,15 @@ class VehicleController extends Controller
         }
 
         $economy = null;
-        if (in_array($tab, ['general', 'economy'], true) && $user->hasPermission('financials.view')) {
+        if ($tab === 'general' && $user->hasPermission('financials.view')) {
             $months = app(VehicleEconomy::class)->monthly($vehicle->company_id, [$vehicle->id], now()->startOfMonth()->subMonths(11), now())[$vehicle->id];
             $economy = ['months' => $months, 'total' => VehicleEconomy::sum($months)];
         }
         $fuelAlert = in_array($tab, ['general', 'fuels'], true) && $user->hasPermission('fuels.view') ? VehicleAlerts::fuel($vehicle->company_id, $vehicle->id)->first() : null;
-        $tires = $tab === 'tires' ? VehicleTire::where('vehicle_id', $vehicle->id)->orderByRaw('removed_at is not null')->orderByDesc('installed_at')->get() : null;
-        $accidents = $tab === 'accidents' ? VehicleAccident::with('driver:id,full_name')->where('vehicle_id', $vehicle->id)->orderByDesc('happened_at')->get() : null;
         $accidentDrivers = $tab === 'accidents' ? Driver::orderBy('full_name')->get(['id', 'full_name']) : null;
 
+        $sectionData = in_array($tab, ['tires', 'accidents', 'penalties', 'economy', 'reports'], true) ? VehicleSections::{$tab}($vehicle, request()->query(), $user) : null;
+        $photoLinks = $tab === 'images' && ($user->hasPermission('vehicles.create') || $user->hasPermission('vehicles.edit')) ? VehiclePhotoController::linkRows($vehicle) : [];
         $careData = $tab === 'maintenances' ? VehicleCare::report($vehicle, request()->query()) : null;
         $fuelData = $tab === 'fuels' ? VehicleFuels::report($vehicle, request()->query()) : null;
 
@@ -293,82 +292,10 @@ class VehicleController extends Controller
 
         $assignedDrivers = $vehicle->drivers()->where('is_active', true)->latest('id')->get();
 
-        $vehiclePenalties = TrafficPenalty::query()
-            ->where('vehicle_id', $vehicle->id)
-            ->latest('penalty_date')
-            ->latest('id')
-            ->get();
-
         $vehicleImages = $vehicle->images()
             ->orderBy('sort_order')
             ->orderByDesc('id')
             ->get();
-
-        // Raporlar Sekmesi Verisi: Ay Ay Müşteri Bazlı Puantaj (Çalışma)
-        $reportsMonth = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) request('reports_month')) ? request('reports_month') : now()->format('Y-m');
-        $reportsStartDate = \Carbon\Carbon::parse($reportsMonth . '-01')->startOfMonth();
-        $reportsEndDate = $reportsStartDate->copy()->endOfMonth();
-
-        $vehicleTrips = Trip::with(['serviceRoute.customer'])
-            ->where(function ($q) use ($vehicle) {
-                $q->where('vehicle_id', $vehicle->id)
-                  ->orWhere('morning_vehicle_id', $vehicle->id)
-                  ->orWhere('evening_vehicle_id', $vehicle->id);
-            })
-            ->whereBetween('trip_date', [$reportsStartDate, $reportsEndDate])
-            ->get();
-
-        $monthlyReports = [];
-        $reportTotals = ['morning' => 0, 'evening' => 0, 'income' => 0];
-
-        foreach ($vehicleTrips as $trip) {
-            $route = $trip->serviceRoute;
-            if (!$route) continue;
-            $customer = $route->customer;
-            $customerId = $customer ? $customer->id : 0;
-            $customerName = $customer ? $customer->company_name : 'Diğer Seferler';
-
-            if (!isset($monthlyReports[$customerId])) {
-                $monthlyReports[$customerId] = [
-                    'customer_name' => $customerName,
-                    'morning_count' => 0,
-                    'evening_count' => 0,
-                    'total_price' => 0,
-                ];
-            }
-
-            $didMorning = false;
-            if ($trip->morning_vehicle_id == $vehicle->id) {
-                $didMorning = true;
-            } elseif ($trip->vehicle_id == $vehicle->id && !$trip->morning_vehicle_id && ($route->service_type == 'morning' || $route->service_type == 'both')) {
-                $didMorning = true;
-            }
-
-            $didEvening = false;
-            if ($trip->evening_vehicle_id == $vehicle->id) {
-                $didEvening = true;
-            } elseif ($trip->vehicle_id == $vehicle->id && !$trip->evening_vehicle_id && ($route->service_type == 'evening' || $route->service_type == 'both')) {
-                $didEvening = true;
-            }
-
-            if ($didMorning) {
-                $monthlyReports[$customerId]['morning_count']++;
-                $reportTotals['morning']++;
-            }
-            if ($didEvening) {
-                $monthlyReports[$customerId]['evening_count']++;
-                $reportTotals['evening']++;
-            }
-
-            // Aracın asıl trip'i ise trip_price'ı da ekleyelim (ya da sabah/akşam fiyatını)
-            if ($trip->vehicle_id == $vehicle->id) {
-                $price = $trip->trip_price ?? 0;
-                $monthlyReports[$customerId]['total_price'] += $price;
-                $reportTotals['income'] += $price;
-            }
-        }
-
-        $monthlyReports = collect($monthlyReports)->values();
 
         $allVehicleTrips = Trip::with(['morningDriver', 'eveningDriver', 'driver'])
             ->where('company_id', $vehicle->company_id)
@@ -470,8 +397,6 @@ class VehicleController extends Controller
             'vehicle',
             'economy',
             'fuelAlert',
-            'tires',
-            'accidents',
             'accidentDrivers',
             'tab',
             'tabs',
@@ -482,12 +407,10 @@ class VehicleController extends Controller
             'archivedVehicleDocuments',
             'assignedDrivers',
             'currentKm',
-            'vehiclePenalties',
             'vehicleImages',
             'publicImageUploadUrl',
-            'reportsMonth',
-            'monthlyReports',
-            'reportTotals',
+            'photoLinks',
+            'sectionData',
             'driverHistory'
         ));
     }
@@ -595,32 +518,16 @@ class VehicleController extends Controller
 
     public function uploadImage(Request $request, Vehicle $vehicle)
     {
+        abort_unless(auth()->user()->hasPermission('vehicles.create') || auth()->user()->hasPermission('vehicles.edit'), 403);
+
         $data = $request->validate([
             'title' => 'nullable|string|max:255',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'image' => VehiclePhotos::RULES,
             'is_featured' => 'nullable|boolean',
             'image_type' => 'nullable|string|max:50',
         ]);
 
-        $path = $request->file('image')->store('vehicle-images', 'public');
-
-        $isFeatured = $request->boolean('is_featured');
-
-        if ($isFeatured || $vehicle->images()->count() === 0) {
-            $vehicle->images()->update(['is_featured' => false]);
-            $isFeatured = true;
-        }
-
-        $imageType = $data['image_type'] ?? 'other';
-
-        $image = $vehicle->images()->create([
-            'title' => $data['title'] ?? $this->resolveImageTypeLabel($imageType),
-            'file_path' => $path,
-            'is_featured' => $isFeatured,
-            'sort_order' => 0,
-            'image_type' => $imageType,
-            'upload_source' => 'panel',
-        ]);
+        VehiclePhotos::add($vehicle, $request->file('image'), $data['image_type'] ?? null, 'panel', $data['title'] ?? null, $request->boolean('is_featured'));
 
         \App\Models\ActivityLog::create([
             'company_id'   => auth()->user()->company_id,
@@ -635,62 +542,13 @@ class VehicleController extends Controller
             'user_agent'   => request()->userAgent(),
         ]);
 
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true], 201);
+        }
+
         return redirect()
             ->route('vehicles.show', ['vehicle' => $vehicle->id, 'tab' => 'images'])
-            ->with('success', 'Araç resmi başarıyla yüklendi.');
-    }
-
-    public function publicImageUploadForm(Vehicle $vehicle, string $token)
-    {
-        abort_unless($vehicle->public_image_upload_token && hash_equals($vehicle->public_image_upload_token, $token), 404);
-
-        $imageTypeOptions = $this->imageTypeOptions();
-
-        return view('vehicles.public-upload', compact('vehicle', 'token', 'imageTypeOptions'));
-    }
-
-    public function publicImageUploadStore(Request $request, Vehicle $vehicle, string $token)
-    {
-        abort_unless($vehicle->public_image_upload_token && hash_equals($vehicle->public_image_upload_token, $token), 404);
-
-        $data = $request->validate([
-            'image_type' => 'required|string|in:front,right_side,left_side,rear,interior_1,interior_2,dashboard,other',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:20480',
-        ]);
-
-        $path = $request->file('image')->store('vehicle-images', 'public');
-
-        $imageType = $data['image_type'];
-        $typeLabel = $this->resolveImageTypeLabel($imageType);
-
-        $existingCount = $vehicle->images()
-            ->where('image_type', $imageType)
-            ->count();
-
-        $title = $typeLabel;
-        if ($existingCount > 0 && $imageType === 'other') {
-            $title .= ' #' . ($existingCount + 1);
-        }
-
-        $isFeatured = $vehicle->images()->count() === 0;
-
-        if ($isFeatured) {
-            $vehicle->images()->update(['is_featured' => false]);
-        }
-
-        $vehicle->images()->create([
-            'company_id' => $vehicle->company_id,
-            'title' => $title,
-            'file_path' => $path,
-            'is_featured' => $isFeatured,
-            'sort_order' => 0,
-            'image_type' => $imageType,
-            'upload_source' => 'driver_link',
-        ]);
-
-        return redirect()
-            ->route('vehicles.public-images.form', ['vehicle' => $vehicle->id, 'token' => $token])
-            ->with('success', $typeLabel . ' başarıyla yüklendi.');
+            ->with('success', 'Fotoğraf yüklendi.');
     }
 
     public function adminFastPhotoUpload()
@@ -707,6 +565,7 @@ class VehicleController extends Controller
 
     public function setFeaturedImage(Vehicle $vehicle, VehicleImage $image)
     {
+        abort_unless(auth()->user()->hasPermission('vehicles.edit'), 403);
         if ($image->vehicle_id !== $vehicle->id) {
             abort(404);
         }
@@ -716,11 +575,12 @@ class VehicleController extends Controller
 
         return redirect()
             ->route('vehicles.show', ['vehicle' => $vehicle->id, 'tab' => 'images'])
-            ->with('success', 'Vitrin resmi güncellendi.');
+            ->with('success', 'Kapak fotoğrafı değişti.');
     }
 
     public function deleteImage(Vehicle $vehicle, VehicleImage $image)
     {
+        abort_unless(auth()->user()->hasPermission('vehicles.delete'), 403);
         if ((int) $image->vehicle_id !== (int) $vehicle->id) {
             abort(404);
         }
@@ -751,7 +611,7 @@ class VehicleController extends Controller
 
         return redirect()
             ->route('vehicles.show', ['vehicle' => $vehicle->id, 'tab' => 'images'])
-            ->with('success', 'Araç resmi silindi.');
+            ->with('success', 'Fotoğraf geri dönüşüm kutusuna taşındı.');
     }
 
     public function deleteDocument(Vehicle $vehicle, Document $document)
@@ -910,25 +770,6 @@ class VehicleController extends Controller
             'current_km' => 'nullable|integer|min:0',
             'status' => 'nullable|string|max:50',
         ];
-    }
-
-    protected function imageTypeOptions(): array
-    {
-        return [
-            'front' => 'Araç Ön Resmi',
-            'right_side' => 'Sağ Yan',
-            'left_side' => 'Sol Yan',
-            'rear' => 'Arka',
-            'interior_1' => 'İç Resim 1',
-            'interior_2' => 'İç Resim 2',
-            'dashboard' => 'Göğüs',
-            'other' => 'Diğer Resimler',
-        ];
-    }
-
-    protected function resolveImageTypeLabel(?string $type): string
-    {
-        return $this->imageTypeOptions()[$type] ?? 'Araç Görseli';
     }
 
     public function bulkDelete(Request $request)

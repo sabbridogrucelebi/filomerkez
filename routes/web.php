@@ -101,11 +101,13 @@ Route::get('/cron/maintenance-check', function (\Illuminate\Http\Request $reques
 | PUBLIC VEHICLE IMAGE UPLOAD
 |--------------------------------------------------------------------------
 */
-Route::get('/vehicle-photo-upload/{vehicle}/{token}', [VehicleController::class, 'publicImageUploadForm'])
-    ->name('vehicles.public-images.form');
-
-Route::post('/vehicle-photo-upload/{vehicle}/{token}', [VehicleController::class, 'publicImageUploadStore'])
-    ->name('vehicles.public-images.store');
+Route::controller(\App\Http\Controllers\VehiclePhotoController::class)->middleware('throttle:60,1')->group(function () {
+    Route::get('/foto/{token}', 'show')->where('token', '[A-Za-z0-9]{40}')->name('photo-links.show');
+    Route::post('/foto/{token}', 'store')->where('token', '[A-Za-z0-9]{40}')->name('photo-links.store');
+    // Süresiz eski bağlantılar (mobil uygulama ve daha önce gönderilenler)
+    Route::get('/vehicle-photo-upload/{vehicle}/{token}', 'showVehicle')->whereNumber('vehicle')->name('vehicles.public-images.form');
+    Route::post('/vehicle-photo-upload/{vehicle}/{token}', 'storeVehicle')->whereNumber('vehicle')->name('vehicles.public-images.store');
+});
 
 Route::get('/dashboard', \App\Http\Controllers\HomeController::class)
     ->middleware(['auth', 'verified', 'permission:dashboard.view'])->name('dashboard');
@@ -327,6 +329,12 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:vehicles.view')
         ->name('vehicles.images.store');
 
+    Route::controller(\App\Http\Controllers\VehiclePhotoController::class)->middleware('permission:vehicles.view')->whereNumber(['vehicle', 'image', 'link'])->group(function () {
+        Route::get('/vehicles/{vehicle}/images/{image}/kucuk', 'thumb')->name('vehicles.images.thumb');
+        Route::post('/vehicles/{vehicle}/photo-links', 'createLink')->name('vehicles.photo-links.store');
+        Route::delete('/vehicles/{vehicle}/photo-links/{link}', 'revokeLink')->name('vehicles.photo-links.destroy');
+    });
+
     Route::patch('/vehicles/{vehicle}/images/{image}/featured', [VehicleController::class, 'setFeaturedImage'])
         ->middleware('permission:vehicles.view')
         ->name('vehicles.images.featured');
@@ -342,7 +350,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/vehicles/{vehicle}/documents/{document}/file', 'file')->name('vehicles.documents.file');
     });
 
-    Route::get('/vehicles/{id}/{section}/{format}', \App\Http\Controllers\VehicleReportController::class)->whereNumber('id')->whereIn('section', ['fuels', 'maintenances'])->whereIn('format', ['excel', 'pdf'])
+    Route::get('/vehicles/{id}/{section}/{format}', \App\Http\Controllers\VehicleReportController::class)->whereNumber('id')->whereIn('section', array_keys(\App\Http\Controllers\VehicleReportController::SECTIONS))->whereIn('format', ['excel', 'pdf'])
         ->middleware('permission:vehicles.view')->name('vehicles.report');
 
     Route::delete('/vehicles/{vehicle}/documents/{document}', [VehicleController::class, 'deleteDocument'])

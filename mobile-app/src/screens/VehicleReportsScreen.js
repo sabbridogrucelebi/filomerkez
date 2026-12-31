@@ -4,6 +4,7 @@ import { BlurView } from 'expo-blur';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import api from '../api/axios';
+import { askVehicleReport } from '../api/downloadVehicleList';
 
 const { width: W } = Dimensions.get('window');
 
@@ -74,7 +75,9 @@ export default function VehicleReportsScreen({ route, navigation }) {
                         <Text style={st.headerTitle}>Aylık Çalışma Raporu</Text>
                         <Text style={st.headerSub}>{vehicle?.plate || 'Araç'}</Text>
                     </View>
-                    <View style={{ width: 44 }} />
+                    <TouchableOpacity style={st.backBtn} accessibilityLabel="Sefer raporunu indir" onPress={() => askVehicleReport(vehicleId, vehicle?.plate, 'reports', 'Sefer raporu', `?reports_month=${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}`)}>
+                        <Icon name="download-outline" size={22} color="#F8FAFC" />
+                    </TouchableOpacity>
                 </View>
 
                 {/* Month Picker */}

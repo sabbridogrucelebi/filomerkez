@@ -3,8 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 
-// Başlık + geri düğmesi olan sade koyu ekran. onAdd verilirse sağda artı düğmesi çıkar.
-export default function PlainScreen({ title, subtitle, navigation, onAdd, addLabel, children }) {
+// Başlık + geri düğmesi olan sade koyu ekran. onAdd verilirse sağda artı, onReport verilirse rapor indirme düğmesi çıkar.
+export default function PlainScreen({ title, subtitle, navigation, onAdd, addLabel, onReport, children }) {
     return (
         <SafeAreaView style={ui.screen} edges={['top']}>
             <View style={ui.header}>
@@ -13,6 +13,7 @@ export default function PlainScreen({ title, subtitle, navigation, onAdd, addLab
                     <Text style={ui.title} numberOfLines={1}>{title}</Text>
                     {!!subtitle && <Text style={ui.muted} numberOfLines={1}>{subtitle}</Text>}
                 </View>
+                {!!onReport && <TouchableOpacity style={ui.round} onPress={onReport} accessibilityLabel="Rapor indir"><Icon name="download-outline" size={22} color="#F8FAFC" /></TouchableOpacity>}
                 {!!onAdd && <TouchableOpacity style={[ui.round, { backgroundColor: '#2272C8' }]} onPress={onAdd} accessibilityLabel={addLabel || 'Ekle'}><Icon name="plus" size={24} color="#FFF" /></TouchableOpacity>}
             </View>
             {children}

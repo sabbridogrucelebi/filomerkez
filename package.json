@@ -8,6 +8,11 @@
     },
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.10",
+        "@tensorflow-models/coco-ssd": "^2.2.3",
+        "@tensorflow/tfjs-backend-cpu": "^4.22.0",
+        "@tensorflow/tfjs-backend-webgl": "^4.22.0",
+        "@tensorflow/tfjs-converter": "^4.22.0",
+        "@tensorflow/tfjs-core": "^4.22.0",
         "alpinejs": "^3.14.0",
         "autoprefixer": "^10.4.20",
         "axios": "^1.7.9",
