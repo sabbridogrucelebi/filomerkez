@@ -393,5 +393,6 @@ Route::middleware('throttle:120,1')->get('/entegrasyon/maas/araclar', [\App\Http
 Route::middleware('throttle:120,1')->get('/entegrasyon/maas/soforler', [\App\Http\Controllers\Api\Integration\MaasVehicleController::class, 'drivers']);
 Route::middleware('throttle:30,1')->post('/entegrasyon/maas/arac-sofor', [\App\Http\Controllers\Api\Integration\MaasVehicleController::class, 'assignDriver']);
 
-// Çelebi Takip (araç takip) bağlantısı (anahtar ile — config/takip.php): km, son yakıt, belge ve bakım bilgisi; yalnızca okur
+// Çelebi Takip (araç takip) bağlantısı (anahtar ile — config/takip.php): km, son yakıt, belge ve bakım bilgisini okur; araca yazılan şoförü gönderir
 Route::middleware('throttle:30,1')->get('/entegrasyon/takip/araclar', [\App\Http\Controllers\Api\Integration\TakipVehicleController::class, 'index']);
+Route::middleware('throttle:30,1')->post('/entegrasyon/takip/soforler', [\App\Http\Controllers\Api\Integration\TakipVehicleController::class, 'drivers']);

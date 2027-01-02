@@ -2,7 +2,8 @@
 
 /*
  | Çelebi Takip (araç takip) bağlantısı
- | Takip programı araçların km, son yakıt, belge ve bakım bilgilerini kullanıcı girişi olmadan, yalnızca okur.
+ | Takip programı araçların km, son yakıt, belge ve bakım bilgilerini kullanıcı girişi olmadan okur;
+ | takipte araca yazılan şoförü gönderir, şoför burada da değişir (app/Services/TakipDriverSync.php).
  | Burada anahtarın kendisi değil SHA-256 özeti durur; anahtar yalnızca takip sunucusundadır.
  | Bağlantıyı kapatmak için .env içine TAKIP_ANAHTAR_OZETI= (boş) yazmak yeterlidir.
  */

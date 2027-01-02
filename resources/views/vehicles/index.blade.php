@@ -29,6 +29,18 @@
 <div class="v">
     @include('vehicles.partials.flash')
 
+    @if($takipProblems->isNotEmpty())
+        <details class="v-flash is-soft v-takip">
+            <summary>Takip sistemindeki {{ $takipProblems->count() }} şoför buraya geçirilemedi</summary>
+            <ul>
+                @foreach($takipProblems as $row)
+                    <li><a href="{{ route('vehicles.show', $row['vehicle_id']) }}">{{ $row['plate'] }}</a> <b>{{ $row['driver'] }}</b> <span>{{ $row['reason'] }}</span></li>
+                @endforeach
+            </ul>
+            <p>Takipteki ad ile Personeller sayfasındaki ad aynı yazılınca şoför kendiliğinden değişir.</p>
+        </details>
+    @endif
+
     <nav class="v-stats is-kpi" aria-label="Filo özeti">
         <x-kpi label="Toplam" icon="menu3d/otobus2" tone="62 128 242" :value="$kpi['total']" :note="($kpi['total'] - $kpi['passive']) . ' aktif · ' . $kpi['passive'] . ' pasif'" :href="route('vehicles.index')" :on="!$filter && !$status && !$type && empty($filters['search'])" />
         @foreach([

@@ -279,6 +279,11 @@ details.v-more[open] > summary { margin-bottom: 10px; }
 .is-kpi .v-stat.is-none img { filter: grayscale(1); opacity: .6; }
 .is-kpi .v-stat.is-late small { justify-self: start; margin: 5px 0 -3px -4px; padding: 3px 9px; border-radius: 10px; background: #fff; color: #b3261e; font-weight: 700; text-shadow: none; }
 .v-flash.is-soft { background: rgb(var(--bg-gold-100)); color: rgb(var(--tx-gold-800)); font-weight: 500; }
+.v-takip summary { cursor: pointer; font-weight: 600; }
+.v-takip ul { display: grid; gap: 8px; margin: 12px 0 10px; padding: 0; list-style: none; }
+.v-takip li { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 14.5px; }
+.v-takip li a { min-width: 92px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.v-takip p { margin: 0; font-size: 13.5px; }
 .v-trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
 /* Süre tüpleri: yatay cam tüp, sıvısı soldan dolu */
 .v-tubes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 10px; }

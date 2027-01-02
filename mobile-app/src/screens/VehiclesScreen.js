@@ -158,6 +158,7 @@ export default function VehiclesScreen({ navigation }) {
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('active');
     const [kpiFilter, setKpiFilter] = useState(null);
+    const [takipProblems, setTakipProblems] = useState([]);
     const [showFilter, setShowFilter] = useState(false);
     
     const [editingId, setEditingId] = useState(null);
@@ -219,6 +220,8 @@ export default function VehiclesScreen({ navigation }) {
 
             setKpi(r.data.data.kpi || { total:0, upcoming_inspection:0, upcoming_insurance:0, active_count:0 });
             
+            setTakipProblems(r.data.data.takip_problems || []);
+
             const meta = r.data.meta;
             if (meta) {
                 setHasMore(meta.current_page < meta.last_page);
@@ -400,6 +403,20 @@ export default function VehiclesScreen({ navigation }) {
                             <TouchableOpacity key={key} style={[ui.chip, kpiFilter === key && ui.chipOn]} onPress={() => { setKpiFilter(kpiFilter === key ? null : key); setStatusFilter('all'); }}><Text style={ui.chipText}>{label} {kpi[key]}</Text></TouchableOpacity>
                         ))}
                     </View>
+                )}
+
+                {/* Takipte yazılan ama personelde bulunamayan şoförler (web ile aynı uyarı) */}
+                {takipProblems.length > 0 && (
+                    <TouchableOpacity
+                        style={[ui.chip, { marginHorizontal: 16, marginBottom: 10, alignSelf: 'flex-start' }]}
+                        accessibilityRole="button"
+                        onPress={() => Alert.alert(
+                            'Buraya geçirilemeyen şoförler',
+                            takipProblems.map(p => `${p.plate}: ${p.driver}\n${p.reason}`).join('\n\n') + '\n\nTakipteki ad ile Personeller sayfasındaki ad aynı yazılınca şoför kendiliğinden değişir.'
+                        )}
+                    >
+                        <Text style={ui.chipText}>Takipteki {takipProblems.length} şoför buraya geçirilemedi</Text>
+                    </TouchableOpacity>
                 )}
 
                 {/* Search & Filter */}

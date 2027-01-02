@@ -18,6 +18,7 @@ class VehiclePlateOrderTest extends TestCase
         DB::statement('CREATE TABLE vehicles (id INTEGER PRIMARY KEY, company_id INTEGER, plate TEXT, is_active INTEGER, vehicle_type TEXT, inspection_date TEXT, insurance_end_date TEXT, deleted_at TEXT)');
         DB::statement('CREATE TABLE documents (id INTEGER PRIMARY KEY, company_id INTEGER, documentable_type TEXT, documentable_id INTEGER, document_type TEXT, end_date TEXT, archived_at TEXT, created_at TEXT)');
         DB::statement('CREATE TABLE drivers (id INTEGER PRIMARY KEY, company_id INTEGER, vehicle_id INTEGER, full_name TEXT, phone TEXT, is_active INTEGER, created_at TEXT, deleted_at TEXT)');
+        DB::statement('CREATE TABLE takip_driver_links (id INTEGER PRIMARY KEY, company_id INTEGER, vehicle_id INTEGER, driver_name TEXT, status TEXT)');
         foreach (['fuels', 'vehicle_maintenances', 'traffic_penalties', 'vehicle_images', 'vehicle_maintenance_settings'] as $table) {
             DB::statement("CREATE TABLE $table (id INTEGER PRIMARY KEY, company_id INTEGER, vehicle_id INTEGER, km INTEGER, date TEXT, is_featured INTEGER, sort_order INTEGER, maintenance_type TEXT, service_date TEXT, status TEXT)");
         }

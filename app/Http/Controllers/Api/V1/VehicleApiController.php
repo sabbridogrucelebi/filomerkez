@@ -50,7 +50,7 @@ class VehicleApiController extends BaseApiController
 
         return $this->success(
             'Araç listesi getirildi.',
-            ['vehicles' => $result['vehicles'], 'kpi' => $result['kpi']],
+            ['vehicles' => $result['vehicles'], 'kpi' => $result['kpi'], 'takip_problems' => $result['takip_problems']],
             $result['pagination']
         );
     }

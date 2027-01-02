@@ -108,6 +108,7 @@ class VehicleReadService
         return [
             'vehicles' => $formattedVehicles->toArray(),
             'kpi' => $kpi,
+            'takip_problems' => auth()->user()?->hasPermission('drivers.view') ? TakipDriverSync::problems($companyId)->all() : [],
             'pagination' => [
                 'current_page' => $paginator->currentPage(),
                 'last_page' => $paginator->lastPage(),

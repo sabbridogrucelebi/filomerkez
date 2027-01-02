@@ -119,7 +119,9 @@ class VehicleController extends Controller
             default => [],
         };
 
-        return view('vehicles.index', compact('vehicles', 'filters', 'kpi', 'reasons'));
+        $takipProblems = auth()->user()->hasPermission('drivers.view') ? \App\Services\TakipDriverSync::problems($companyId) : collect();
+
+        return view('vehicles.index', compact('vehicles', 'filters', 'kpi', 'reasons', 'takipProblems'));
     }
 
     /** Bütün araçların seçilen aydaki kazancı ve km maliyeti. */

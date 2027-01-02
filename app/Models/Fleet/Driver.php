@@ -167,7 +167,7 @@ class Driver extends Model
     }
 
     /** Şoförü başka araca geçirir (null: araçsız bırakır); zimmet geçmişi de güncellenir. */
-    public function moveToVehicle(?int $vehicleId): void
+    public function moveToVehicle(?int $vehicleId, ?string $note = null): void
     {
         $today = now()->toDateString();
         \App\Models\DriverVehicleAssignment::where('driver_id', $this->id)->whereNull('unassigned_at')->get()
@@ -180,6 +180,7 @@ class Driver extends Model
                 'vehicle_id' => $vehicleId,
                 'assigned_at' => $today,
                 'assigned_shift' => 'morning',
+                'notes' => $note,
             ]);
         }
 

@@ -9,3 +9,4 @@ deployment:
     - php artisan migrate --force --path=database/migrations/2026_12_30_100000_create_trash_items_table.php
     - php artisan migrate --force --path=database/migrations/2026_12_30_110000_create_vehicle_tires_and_accidents.php
     - php artisan migrate --force --path=database/migrations/2026_12_31_170000_create_vehicle_photo_links_table.php
+    - php artisan migrate --force --path=database/migrations/2027_01_02_120000_create_takip_driver_links_table.php

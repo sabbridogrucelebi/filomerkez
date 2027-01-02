@@ -6,29 +6,63 @@ use App\Http\Controllers\Controller;
 use App\Models\Fleet\Vehicle;
 use App\Models\Fuel;
 use App\Models\VehicleMaintenance;
+use App\Services\TakipDriverSync;
 use App\Services\TelegramFleetMeasurements;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 /**
- * Çelebi Takip (araç takip) bağlantısı; yalnızca okur.
+ * Çelebi Takip (araç takip) bağlantısı. Araç bilgisi okunur, araca yazılan şoför buraya gelir.
  * Kimlik doğrulama: X-Takip-Anahtari başlığı (config/takip.php).
  *
  *  GET /api/entegrasyon/takip/araclar → plaka, güncel km, son yakıt, km/L ve alt sınırı, muayene, sigorta, kasko, bakım
+ *  POST /api/entegrasyon/takip/soforler → takipte araca yazılan şoförler; değişen aracın şoförü burada da değişir
  */
 class TakipVehicleController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    /** Anahtarı doğrular; hata varsa yanıtı döndürür. */
+    private function guard(Request $request): ?JsonResponse
     {
         $hash = (string) config('takip.anahtar_ozeti');
-        $companyId = (int) config('maas.firma_id');
-        if ($hash === '' || $companyId <= 0) {
+        if ($hash === '' || (int) config('maas.firma_id') <= 0) {
             return response()->json(['success' => false, 'message' => 'Takip bağlantısı kapalı.'], 503);
         }
         if (! hash_equals($hash, hash('sha256', (string) $request->header('X-Takip-Anahtari', '')))) {
             return response()->json(['success' => false, 'message' => 'Geçersiz anahtar.'], 401);
         }
+
+        return null;
+    }
+
+    public function drivers(Request $request, TakipDriverSync $sync): JsonResponse
+    {
+        if ($denied = $this->guard($request)) {
+            return $denied;
+        }
+        $rows = $request->validate([
+            'vehicles' => ['required', 'array', 'max:500'],
+            'vehicles.*.plate' => ['required', 'string', 'max:20'],
+            'vehicles.*.driver' => ['nullable', 'string', 'max:80'],
+            'vehicles.*.phone' => ['nullable', 'string', 'max:30'],
+            'vehicles.*.since' => ['nullable', 'date'],
+        ])['vehicles'];
+
+        // Üst üste gelen iki gönderim aynı şoförü iki kez taşımasın
+        $result = Cache::lock('takip-soforler', 60)->get(fn () => $sync->apply((int) config('maas.firma_id'), $rows));
+
+        return $result === false
+            ? response()->json(['success' => false, 'message' => 'Önceki gönderim sürüyor.'], 409)
+            : response()->json(['success' => true, 'data' => $result]);
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        if ($denied = $this->guard($request)) {
+            return $denied;
+        }
+        $companyId = (int) config('maas.firma_id');
 
         $today = Carbon::today(config('app.timezone'));
         $vehicles = Vehicle::withoutGlobalScope('company')
